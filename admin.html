@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ht"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Touli Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#262a33;--tx:#eef0f4;--mu:#8b92a1;--ac:#e8b24a;--ok:#3ecf8e;--bad:#ef5b5b}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:#0f1115;border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+.btn{background:var(--ac);color:#1a1405;border:0;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer}
+.btn.g{background:transparent;color:var(--tx);border:1px solid var(--line)}.btn.r{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.center{min-height:100vh;display:grid;place-items:center;padding:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;width:100%;max-width:380px;display:grid;gap:12px;text-align:center}
+.box h1{margin:0;font-size:22px}.mu{color:var(--mu);font-size:13px}.logo{font-size:34px}
+header{display:flex;gap:6px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);overflow-x:auto;z-index:5}
+header b{margin-right:10px;color:var(--ac);white-space:nowrap}
+.tab{background:none;border:0;padding:8px 14px;border-radius:9px;color:var(--mu);cursor:pointer;white-space:nowrap}.tab.on{background:var(--card);color:var(--tx)}
+main{max-width:1000px;margin:0 auto;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card small{color:var(--mu)}.card .n{font-size:28px;font-weight:700;margin-top:4px}
+.bars{display:flex;gap:8px;align-items:flex-end;height:130px}.bars div{flex:1;text-align:center;font-size:11px;color:var(--mu)}
+.bars i{display:block;background:var(--ac);border-radius:6px 6px 0 0;min-height:3px;margin-bottom:4px}
+.row{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:center}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.pr{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}.pr img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#0f1115}
+.tag{padding:2px 9px;border-radius:99px;font-size:12px;background:#262a33}
+h2{margin:6px 0 14px;font-size:18px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:99px;display:none;z-index:9}
+</style></head><body>
+<div id="app"></div><div class="toast" id="t"></div>
+<script>
+// ====== KONFIGirasyon: kole valè Supabase ou yo (Project Settings > API) ======
+const SUPA_URL='https://TON-PROJET.supabase.co', SUPA_KEY='TON-ANON-PUBLIC-KEY';
+// =============================================================================
+const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
+const $=id=>document.getElementById(id), app=$('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('t');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)};
+const money=n=>'$'+Number(n||0).toFixed(2);
+let tab='dash',carriers=[];
+
+/* ---------- Face ID / Touch ID (WebAuthn, sou aparèy sa a) ---------- */
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))), unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function bioRegister(){
+  try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Touli Admin',id:location.hostname},
+    user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'admin',displayName:'Admin'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
+    localStorage.setItem('bioId',b64(c.rawId));toast('Face ID / Touch ID aktive ✓');render()}catch(e){toast('Pa mache: '+e.message)}}
+async function bioCheck(){
+  try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,userVerification:'required',
+    allowCredentials:[{type:'public-key',id:unb64(localStorage.getItem('bioId')),transports:['internal']}],timeout:60000}});return true}catch(e){return false}}
+
+/* ---------- Login ---------- */
+function lockScreen(){app.innerHTML=`<div class="center"><div class="box"><div class="logo">🔒</div><h1>Touli Admin</h1><p class="mu">Konfime idantite ou</p>
+<button class="btn" id="unl">Louvri ak Face ID / Touch ID</button><button class="btn g" id="out">Dekonekte</button></div></div>`;
+  $('unl').onclick=async()=>{if(await bioCheck())start();else toast('Echèk. Eseye ankò.')};
+  $('out').onclick=async()=>{await sb.auth.signOut();localStorage.removeItem('bioId');loginScreen()};}
+function loginScreen(msg){app.innerHTML=`<div class="center"><div class="box"><div class="logo">🛍️</div><h1>Touli Admin</h1><p class="mu">${msg||'Konekte pou jere boutik la'}</p>
+<input id="em" type="email" placeholder="Imèl" autocomplete="username"><input id="pw" type="password" placeholder="Modpas" autocomplete="current-password">
+<button class="btn" id="go">Konekte</button></div></div>`;
+  $('go').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('em').value,password:$('pw').value});if(error)toast(error.message);else start()}}
+
+async function start(){
+  const{data:{session}}=await sb.auth.getSession();if(!session)return loginScreen();
+  const{data:ok}=await sb.rpc('is_admin');if(!ok){await sb.auth.signOut();return loginScreen('Kont sa a pa admin.')}
+  const{data}=await sb.from('carriers').select('*').order('name');carriers=data||[];render()}
+
+/* ---------- Layout ---------- */
+const TABS=[['dash','📊 Tablobò'],['orders','📦 Kòmand'],['prod','🏷️ Pwodwi'],['car','🚚 Livrezon'],['page','✏️ Paj']];
+function render(){
+  app.innerHTML=`<header><b>Touli Admin</b>${TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-t="${k}">${l}</button>`).join('')}
+  <span style="flex:1"></span>${localStorage.getItem('bioId')?'':'<button class="btn g" id="bio">🔐 Aktive Face ID</button>'}<button class="btn g" id="so">Soti</button></header><main id="m">Chajman…</main>`;
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  if($('bio'))$('bio').onclick=bioRegister;
+  $('so').onclick=async()=>{await sb.auth.signOut();loginScreen()};
+  ({dash,orders,prod,car,page})[tab]();}
+
+/* ---------- Tablobò ---------- */
+async function dash(){
+  const day=d=>{const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-d);return x};
+  const cnt=async(a,b)=>{let q=sb.from('page_views').select('*',{count:'exact',head:true}).gte('created_at',a.toISOString());if(b)q=q.lt('created_at',b.toISOString());return(await q).count||0};
+  const days=await Promise.all([6,5,4,3,2,1,0].map(d=>cnt(day(d),d?day(d-1):null)));
+  const{data:os}=await sb.from('orders').select('total,status,created_at');const o=os||[];
+  const rev=o.reduce((s,x)=>s+Number(x.total||0),0),nw=o.filter(x=>x.status==='nouvo').length,mx=Math.max(1,...days);
+  $('m').innerHTML=`<div class="grid">
+  <div class="card"><small>Vizit jodi a</small><div class="n">${days[6]}</div></div>
+  <div class="card"><small>Vizit 7 jou</small><div class="n">${days.reduce((a,b)=>a+b,0)}</div></div>
+  <div class="card"><small>Kòmand total</small><div class="n">${o.length}</div></div>
+  <div class="card"><small>Kòmand nouvo</small><div class="n" style="color:var(--ac)">${nw}</div></div>
+  <div class="card"><small>Revni (peman)</small><div class="n" style="color:var(--ok)">${money(rev)}</div></div></div>
+  <div class="card"><small>Vizit chak jou (7 dènye jou)</small><div class="bars" style="margin-top:12px">${days.map((v,i)=>`<div><i style="height:${v/mx*100}px"></i>${v}<br>${day(6-i).toLocaleDateString('fr',{weekday:'short'})}</div>`).join('')}</div></div>`}
+
+/* ---------- Kòmand ---------- */
+const ST=['nouvo','peye','nan fabrikasyon','voye','livre','anile'];
+async function orders(){
+  const{data}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(100);
+  $('m').innerHTML='<h2>Kòmand yo</h2>'+((data||[]).map(o=>{const c=o.customer||{};return`<div class="item" data-id="${esc(o.id)}">
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(o.id)}</b><span>${money(o.total)} · ${esc(o.method||'')} · ${new Date(o.created_at).toLocaleString('fr')}</span></div>
+  <div class="mu">${esc(c.n)} · ${esc(c.e)} · ${esc([c.a,c.c,c.s,c.z].filter(Boolean).join(', '))}</div>
+  <div class="mu">${(o.items||[]).map(i=>esc(i.name)+' ×'+(i.qty||i.q||1)).join(' · ')}</div>
+  <div class="row" style="margin-top:10px"><select class="st">${ST.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
+  <select class="ca"><option value="">— Konpayi livrezon —</option>${carriers.map(c=>`<option value="${c.id}" ${c.id===o.carrier_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <input class="tr" placeholder="Nimewo swivi" value="${esc(o.tracking||'')}">
+  <button class="btn sv">Sove</button><button class="btn g sd">📤 Voye bay livrezon</button></div></div>`}).join('')||'<p class="mu">Poko gen kòmand.</p>');
+  document.querySelectorAll('.item').forEach(el=>{const id=el.dataset.id,o=data.find(x=>x.id===id);
+    const get=()=>({status:el.querySelector('.st').value,carrier_id:el.querySelector('.ca').value||null,tracking:el.querySelector('.tr').value});
+    el.querySelector('.sv').onclick=async()=>{const{error}=await sb.from('orders').update(get()).eq('id',id);toast(error?error.message:'Sove ✓')};
+    el.querySelector('.sd').onclick=async()=>{const g=get(),c=carriers.find(x=>x.id==g.carrier_id);if(!c)return toast('Chwazi yon konpayi dabò');
+      await sb.from('orders').update({...g,status:g.status==='nouvo'||g.status==='peye'?'nan fabrikasyon':g.status}).eq('id',id);
+      const cu=o.customer||{},msg=`Kòmand ${id}\nKliyan: ${cu.n} (${cu.e||''} ${cu.p||''})\nAdrès: ${[cu.a,cu.c,cu.s,cu.z,cu.k].filter(Boolean).join(', ')}\nPwodwi: ${(o.items||[]).map(i=>i.name+' x'+(i.qty||i.q||1)).join(', ')}`;
+      const ph=(c.phone||'').replace(/\D/g,'');
+      if(ph)window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg));else if(c.email)location.href='mailto:'+c.email+'?subject='+encodeURIComponent('Kòmand '+id)+'&body='+encodeURIComponent(msg);else toast('Konpayi a pa gen imèl ni telefòn')}})}
+
+/* ---------- Pwodwi + foto (konprese anvan voye pou ekonomize espas) ---------- */
+function shrink(file){return new Promise(res=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(res,'image/webp',.8)};im.src=URL.createObjectURL(file)})}
+async function prod(){
+  const{data}=await sb.from('products').select('*').order('id');
+  $('m').innerHTML=`<h2>Pwodwi <button class="btn" id="new" style="float:right">+ Nouvo</button></h2>`+(data||[]).map(p=>`<div class="item" data-id="${p.id}"><div class="pr"><img src="${esc(p.img)}" onerror="this.style.opacity=.2">
+  <div class="row"><input class="nm" value="${esc(p.name)}"><input class="pc" type="number" step="0.01" value="${p.price}"><input class="bn" placeholder="Bonis" value="${esc(p.bonus||'')}">
+  <label class="mu"><input type="checkbox" class="ac" style="width:auto" ${p.active?'checked':''}> Aktif</label>
+  <input type="file" accept="image/*" class="ph"><button class="btn sv">Sove</button></div></div></div>`).join('');
+  const save=async(id,el)=>{const row={name:el.querySelector('.nm').value,price:+el.querySelector('.pc').value,bonus:el.querySelector('.bn').value,active:el.querySelector('.ac').checked};
+    const f=el.querySelector('.ph').files[0];if(f){const path=`p${id}-${Date.now()}.webp`,{error:e}=await sb.storage.from('photos').upload(path,await shrink(f),{contentType:'image/webp'});if(e)return toast(e.message);row.img=sb.storage.from('photos').getPublicUrl(path).data.publicUrl}
+    const{error}=await sb.from('products').update(row).eq('id',id);toast(error?error.message:'Sove ✓');if(!error&&f)prod()};
+  document.querySelectorAll('.item').forEach(el=>el.querySelector('.sv').onclick=()=>save(+el.dataset.id,el));
+  $('new').onclick=async()=>{const id=Date.now()%1e9,{error}=await sb.from('products').insert({id,name:'Nouvo pwodwi',cat:'Lòt',price:0});error?toast(error.message):prod()}}
+
+/* ---------- Konpayi livrezon ---------- */
+async function car(){
+  const{data}=await sb.from('carriers').select('*').order('name');carriers=data||[];
+  $('m').innerHTML=`<h2>Konpayi livrezon</h2><div class="item"><div class="row"><input id="cn" placeholder="Non"><input id="ce" placeholder="Imèl"><input id="cp" placeholder="WhatsApp (ex 509xxxxxxxx)"><button class="btn" id="ca">+ Ajoute</button></div></div>`+
+  carriers.map(c=>`<div class="item" style="display:flex;justify-content:space-between;align-items:center"><span><b>${esc(c.name)}</b> <span class="mu">${esc(c.email||'')} ${esc(c.phone||'')}</span></span><button class="btn r" data-d="${c.id}">Efase</button></div>`).join('');
+  $('ca').onclick=async()=>{if(!$('cn').value)return;const{error}=await sb.from('carriers').insert({name:$('cn').value,email:$('ce').value,phone:$('cp').value});error?toast(error.message):car()};
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(confirm('Efase?')){await sb.from('carriers').delete().eq('id',b.dataset.d);car()}})}
+
+/* ---------- Paj (tèks sit la) ---------- */
+const KEYS=[['banner_title','Gwo tit paj dakèy'],['banner_sub','Sou-tit'],['announce','Anons (ba anwo sit la)']];
+async function page(){
+  const{data}=await sb.from('settings').select('*');const m=Object.fromEntries((data||[]).map(r=>[r.key,r.value]));
+  $('m').innerHTML=`<h2>Edite paj la</h2><div class="item" style="display:grid;gap:10px">${KEYS.map(([k,l])=>`<label class="mu">${l}<input data-k="${k}" value="${esc(m[k]||'')}"></label>`).join('')}<button class="btn" id="sp">Sove</button></div>`;
+  $('sp').onclick=async()=>{const rows=[...document.querySelectorAll('[data-k]')].map(i=>({key:i.dataset.k,value:i.value}));const{error}=await sb.from('settings').upsert(rows);toast(error?error.message:'Sove ✓')}}
+
+/* ---------- Demaraj ---------- */
+(async()=>{const{data:{session}}=await sb.auth.getSession();
+  if(session&&localStorage.getItem('bioId'))lockScreen();else if(session)start();else loginScreen()})();
+</script></body></html>
