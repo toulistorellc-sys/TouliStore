@@ -226,6 +226,13 @@ html{scroll-behavior:smooth}
 #rtbar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#ff7900,#ffc46b);z-index:99;border-radius:0 3px 3px 0;pointer-events:none}
 #rtbar.go{animation:bar .8s var(--ease) forwards}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;translate:none}}
+
+/* free shipping — shown with the products */
+.shipbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 6px;padding:12px 16px;border-radius:14px;background:linear-gradient(100deg,#fff3df,#ffe2bd 60%,#fbd29c);border:1px solid #f5c388;color:#7a3d00;font-size:14px}
+.shipbar .ic{width:22px;height:22px;stroke-width:2;color:#d96a00;flex:none}.shipbar b{font-weight:800}
+.shipbar span{margin-left:auto;background:#fff;color:#c75a00;border-radius:999px;padding:4px 14px;font-weight:800;font-size:12.5px;box-shadow:0 1px 4px #c75a0026}
+.pc .fship{display:inline-flex;align-items:center;gap:5px;color:var(--green);font-size:11.5px;font-weight:700}.pc .fship .ic{width:14px;height:14px;stroke-width:2}
+@media(max-width:640px){.shipbar{font-size:12.5px;padding:10px 12px}.shipbar span{margin-left:0}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
@@ -247,7 +254,6 @@ html{scroll-behavior:smooth}
 <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
 </defs></svg>
 
-<div class="topline" id="topline"></div>
 <header class="header"><div class="hrow">
 <a class="logoa" href="#/"><img class="logo" src="assets/logo.png" alt="Touli Store"></a>
 <form class="search" id="sf" onsubmit="doSearch(event)"><select id="scat"></select><input id="sq" type="search" autocomplete="off"><button aria-label="Search"><svg class="ic"><use href="#i-search"/></svg></button></form>
@@ -329,9 +335,9 @@ es:{promo:'REGALOS PERSONALIZADOS • ENVÍO GRATIS · SOLO EE. UU.',search:'Bus
 fr:{promo:'CADEAUX PERSONNALISÉS • LIVRAISON GRATUITE · ÉTATS-UNIS UNIQUEMENT',search:'Rechercher des cadeaux personnalisés…',all:'Tout',hello:'Bonjour, connectez-vous',acctL:'Compte et commandes',cart:'Panier',shop:'Boutique',allGifts:'Tous les cadeaux',home:'Accueil',addCart:'Ajouter au panier',buyNow:'Acheter',qty:'Quantité',color:'Couleur',size:'Taille',model:'Modèle de téléphone',yourText:'Votre nom ou message',yourPhoto:'Ajoutez votre photo',preview:'Aperçu de votre création',photo:'Photo du produit',desc:'À propos de cet article',reviews:'Avis clients',noRev:'Aucun avis pour le moment. Soyez le premier.',writeRev:'Écrire un avis',similar:'Produits similaires',viewAll:'Tout voir',sub:'Sous-total',ship:'Livraison',total:'Total',free:'GRATUIT',checkout:'Passer la commande',empty:'Votre panier est vide',keep:'Continuer vos achats',remove:'Supprimer',signIn:'Se connecter',create:'Créer un compte',email:'E-mail',pw:'Mot de passe',name:'Nom complet',google:'Continuer avec Google',apple:'Continuer avec Apple',or:'ou utilisez votre e-mail',out:'Se déconnecter',orders:'Vos commandes',placed:'Passer la commande',thanks:'Merci ! Votre commande est confirmée',stepA:'Adresse de livraison',stepD:'Mode de livraison',stepP:'Paiement',stepR:'Vérifier les articles',secure:'Paiement sécurisé — nous ne gardons jamais vos données de carte.',sort:'Trier par',feat:'Sélection',lo:'Prix croissant',hi:'Prix décroissant',results:'résultats',help:'Centre d’aide',stdd:'Livraison standard',expd:'Livraison express'},
 };
 
-Object.assign(T.en,{freeUS:'Free shipping · USA only',customO:'Custom orders',top:'Back to top',from:'from',bonusL:'Bonus',vBack:'Back',vFront:'Front',vSide:'Side',vTop:'Top',vDetail:'Detail',vPrev:'Your design',vPhoto:'Photo',usNote:'Free standard shipping applies to addresses in the United States only.'});
-Object.assign(T.es,{freeUS:'Envío gratis · solo EE. UU.',customO:'Pedidos personalizados',top:'Volver arriba',from:'desde',bonusL:'Bono',vBack:'Reverso',vFront:'Frente',vSide:'Lateral',vTop:'Superior',vDetail:'Detalle',vPrev:'Tu diseño',vPhoto:'Foto',usNote:'El envío estándar gratuito aplica solo a direcciones en Estados Unidos.'});
-Object.assign(T.fr,{freeUS:'Livraison gratuite · États-Unis uniquement',customO:'Commandes personnalisées',top:'Haut de page',from:'dès',bonusL:'Bonus',vBack:'Dos',vFront:'Face',vSide:'Côté',vTop:'Dessus',vDetail:'Détail',vPrev:'Votre création',vPhoto:'Photo',usNote:'La livraison standard gratuite s’applique uniquement aux adresses aux États-Unis.'});
+Object.assign(T.en,{promoShort:'Personalized gifts, made to mean more',freeUS:'Free shipping · USA only',customO:'Custom orders',top:'Back to top',from:'from',bonusL:'Bonus',vBack:'Back',vFront:'Front',vSide:'Side',vTop:'Top',vDetail:'Detail',vPrev:'Your design',vPhoto:'Photo',usNote:'Free standard shipping applies to addresses in the United States only.'});
+Object.assign(T.es,{promoShort:'Regalos personalizados que significan más',freeUS:'Envío gratis · solo EE. UU.',customO:'Pedidos personalizados',top:'Volver arriba',from:'desde',bonusL:'Bono',vBack:'Reverso',vFront:'Frente',vSide:'Lateral',vTop:'Superior',vDetail:'Detalle',vPrev:'Tu diseño',vPhoto:'Foto',usNote:'El envío estándar gratuito aplica solo a direcciones en Estados Unidos.'});
+Object.assign(T.fr,{promoShort:'Cadeaux personnalisés qui comptent plus',freeUS:'Livraison gratuite · États-Unis uniquement',customO:'Commandes personnalisées',top:'Haut de page',from:'dès',bonusL:'Bonus',vBack:'Dos',vFront:'Face',vSide:'Côté',vTop:'Dessus',vDetail:'Détail',vPrev:'Votre création',vPhoto:'Photo',usNote:'La livraison standard gratuite s’applique uniquement aux adresses aux États-Unis.'});
 let lang=localStorage.getItem('toulilang')||((navigator.language||'en').slice(0,2));if(!T[lang])lang='en';
 const t=k=>(T[lang]&&T[lang][k])||T.en[k]||k;
 const flag=c=>`<img class="flag" src="https://flagcdn.com/w40/${c}.png" alt="">`;
@@ -350,7 +356,7 @@ let draft={};   // current customizer state
 
 /* ================= CHROME ================= */
 function renderChrome(){
- document.documentElement.lang=lang;$('topline').innerHTML=`${ic('truck')}<span class="fs">${t('freeUS')}</span><span class="pm">${t('promo')}</span>`;$('sq').placeholder=t('search');
+ document.documentElement.lang=lang;$('sq').placeholder=t('search');
  $('scat').innerHTML=`<option value="">${t('all')}</option>`+CATS.map(c=>`<option>${c}</option>`).join('');
  $('langcur').innerHTML=flag(LANGS[lang][1])+' '+lang.toUpperCase();
  $('langmenu').innerHTML=Object.entries(LANGS).map(([k,v])=>`<button onclick="setLang('${k}')">${flag(v[1])} ${v[2]}</button>`).join('');
@@ -373,14 +379,14 @@ function doSearch(e){e.preventDefault();let q=$('sq').value.trim(),c=$('scat').v
 /* ================= HELPERS ================= */
 const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
 const rate=id=>{let r=reviews[id]||[];return r.length?r.reduce((a,b)=>a+b.stars,0)/r.length:0};
-function card(p){let r=reviews[p.id]||[];return `<a class="pc" href="#/product/${p.id}"><div class="im"><span class="tag">${p.cat}</span><img src="${p.img}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.opacity=.15"></div><div class="in"><h3>${esc(p.name)}</h3>${r.length?`<div class="stars">${stars(rate(p.id))} <span class="small">(${r.length})</span></div>`:''}<div class="price"><small>${t('from')}</small> ${money(p.price)}</div><span class="pill">${ic('gift')} ${esc(p.bonus)}</span></div></a>`}
+function card(p){let r=reviews[p.id]||[];return `<a class="pc" href="#/product/${p.id}"><div class="im"><span class="tag">${p.cat}</span><img src="${p.img}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.opacity=.15"></div><div class="in"><h3>${esc(p.name)}</h3>${r.length?`<div class="stars">${stars(rate(p.id))} <span class="small">(${r.length})</span></div>`:''}<div class="price"><small>${t('from')}</small> ${money(p.price)}</div><span class="pill">${ic('gift')} ${esc(p.bonus)}</span><span class="fship">${ic('truck')} ${t('freeUS')}</span></div></a>`}
 const shipCost=(sub,m='std')=>m==='exp'?STORE.exp:0; // free standard shipping, USA only
 function setTitle(s){document.title=s?s+' — Touli Store':'Touli Store — Make it personal'}
 
 /* ================= ROUTER ================= */
 function route(){
  let h=location.hash.slice(1)||'/';let [path,qs]=h.split('?');let q=new URLSearchParams(qs||'');let parts=path.split('/').filter(Boolean);
- let isCo=parts[0]==='checkout';document.querySelector('.header').style.display=isCo?'none':'';document.querySelector('.topline').style.display=isCo?'none':'';$('footer').style.display=isCo?'none':'';
+ let isCo=parts[0]==='checkout';document.querySelector('.header').style.display=isCo?'none':'';$('footer').style.display=isCo?'none':'';
  let v=parts[0]||'home';
  ({home:pgHome,shop:()=>pgShop(q),product:()=>pgProduct(+parts[1]),cart:pgCart,checkout:pgCheckout,account:pgAccount,orders:pgOrders,order:()=>pgDone(parts[1]),page:()=>pgInfo(parts[1])}[v]||pgHome)();
  document.documentElement.style.scrollBehavior='auto';scrollTo(0,0);document.documentElement.style.scrollBehavior='';
@@ -397,6 +403,7 @@ function pgHome(){setTitle('');
  <div class="wrap"><div class="cats">${['Drinkware','Apparel','Prints','Accessories'].map(tile).join('')}</div>
  <div class="trust"><div>${ic('spark')}Made personal</div><div>${ic('truck')}${t('freeUS')}</div><div>${ic('lock')}Secure checkout</div><div>${ic('heart')}Thoughtful gifts</div></div>
  <div class="ringband"><div class="sechead"><div><h2>Custom rings · Bagy</h2><p>Engraved with a name, date or photo — in gold, silver or rose gold.</p></div><a href="#/shop?cat=Rings">${t('viewAll')} ›</a></div><div class="grid">${products.filter(p=>p.id===16).map(card).join('')}</div></div>
+ <div class="shipbar">${ic('truck')}<b>${t('promoShort')}</b><span>${t('freeUS')}</span></div>
  <div class="sechead"><h2>Best gifts to personalize</h2><a href="#/shop">${t('viewAll')} ›</a></div><div class="grid">${products.slice(0,8).map(card).join('')}</div>
  <div class="sechead"><h2>Birthday & party favorites</h2><a href="#/shop">${t('viewAll')} ›</a></div><div class="grid">${products.filter(p=>[5,6,7,8].includes(p.id)).map(card).join('')}</div>
  <div class="sechead"><h2>New: caps, jerseys, jackets & more</h2><a href="#/shop">${t('viewAll')} ›</a></div><div class="grid">${products.filter(p=>p.id>=9&&p.cat!=='Rings').map(card).join('')}</div></div>`}
@@ -413,7 +420,7 @@ function pgShop(q){let cat=q.get('cat')||'',term=(q.get('q')||'').toLowerCase(),
  if(sort==='lo')list.sort((a,b)=>a.price-b.price);if(sort==='hi')list.sort((a,b)=>b.price-a.price);
  let base=t=>'#/shop?'+(t?t:'');
  $('app').innerHTML=`<div class="wrap"><div class="crumbs"><a href="#/">${t('home')}</a> › ${cat||t('shop')}${term?` › “${esc(term)}”`:''}</div><div class="shop"><aside class="side"><h4>Category</h4><a href="#/shop" class="${!cat?'on':''}">${t('allGifts')}</a>${CATS.map(c=>`<a href="#/shop?cat=${c}" class="${c===cat?'on':''}">${c}</a>`).join('')}${rf}</aside>
- <div><div class="toolbar"><b>${list.length} ${t('results')}</b><label>${t('sort')} <select onchange="sortBy(this.value)"><option value="">${t('feat')}</option><option value="lo" ${sort==='lo'?'selected':''}>${t('lo')}</option><option value="hi" ${sort==='hi'?'selected':''}>${t('hi')}</option></select></label></div>
+ <div><div class="shipbar">${ic('truck')}<b>${t('promoShort')}</b><span>${t('freeUS')}</span></div><div class="toolbar"><b>${list.length} ${t('results')}</b><label>${t('sort')} <select onchange="sortBy(this.value)"><option value="">${t('feat')}</option><option value="lo" ${sort==='lo'?'selected':''}>${t('lo')}</option><option value="hi" ${sort==='hi'?'selected':''}>${t('hi')}</option></select></label></div>
  ${list.length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${list.map(card).join('')}</div>`:`<div class="card empty">${ic('search')}<h3>No results</h3><a class="btn" href="#/shop">${t('allGifts')}</a></div>`}</div></div></div>`}
 function sortBy(v){let h=location.hash.split('?');let q=new URLSearchParams(h[1]||'');v?q.set('sort',v):q.delete('sort');location.hash=h[0]+'?'+q}
 
