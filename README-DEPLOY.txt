@@ -17,3 +17,7 @@ Vercel settings:
 Then Save and Redeploy. In Vercel, make sure the latest successful deployment is assigned to the domain toulistore.vercel.app.
 
 Images are referenced with relative paths such as assets/mug.jpg. Keep the assets folder beside index.html and preserve filenames/capitalization.
+
+
+R2 IMAGE STORAGE:
+See R2-SETUP-HT.txt for Cloudflare R2 bucket, CORS, Vercel environment variables, config.js, and deployment instructions. Admin product-image uploads use /api/r2-upload-url and do not use Supabase Storage.
