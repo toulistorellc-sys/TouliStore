@@ -1,4 +1,4 @@
 window.TOULI_CONFIG = {
-  supabaseUrl: "METE_PROJECT_URL_ISIT",
-  supabaseAnonKey: "METE_ANON_PUBLIC_KEY_ISIT"
+  supabaseUrl: "https://fnvaagitbtgldcgwnsaj.supabase.co/rest/v1/",
+  supabaseAnonKey: "sb_publishable_g-Stou9e-mRnkZUaqf0hvg_mzmCQe4g"
 };
