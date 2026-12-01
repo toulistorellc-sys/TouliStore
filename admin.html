@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ht"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Touli Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -31,20 +31,110 @@ h2{margin:6px 0 14px;font-size:18px}.toast{position:fixed;bottom:18px;left:50%;t
 </style></head><body>
 <div id="app"></div><div class="toast" id="t"></div>
 <script>
-// ====== Konfigirasyon Supabase ======
+// ====== Supabase configuration ======
 const SUPA_URL=String(window.TOULI_CONFIG?.supabaseUrl || '').trim();
 const SUPA_KEY=String(window.TOULI_CONFIG?.supabaseAnonKey || '').trim();
 const CONFIG_OK= /^https:\/\/[^\s]+\.supabase\.co$/i.test(SUPA_URL) && SUPA_KEY.length > 20;
 const sb=(CONFIG_OK && window.supabase?.createClient)
   ? window.supabase.createClient(SUPA_URL,SUPA_KEY) : null;
 const $=id=>document.getElementById(id), app=$('app');
+
+/* Admin interface languages: English, Spanish and French only. */
+const UI={
+ en:{
+  "Supabase is not configured. Open config.js in the project, add the Project URL and anon/public key, then redeploy on Vercel.":"Supabase is not configured. Open config.js, add your Project URL and anon/public key, then redeploy on Vercel.",
+  "Do not put service_role or the R2 Secret Key in config.js.":"Never put the service_role key or R2 Secret Access Key in config.js.",
+  "Confirm your identity":"Confirm your identity","Your admin session is active. Verify it is you.":"Your admin session is active. Confirm it is you.",
+  "Unlock with Face ID / Touch ID":"Unlock with Face ID / Touch ID","Use email and password instead":"Use email and password instead",
+  "Sign in to manage your store":"Sign in to manage your store","Administrator email":"Administrator email","Supabase password":"Supabase password",
+  "Sign in":"Sign in","Forgot password?":"Forgot password?","After your first sign-in, you can enable Face ID / Touch ID on this device.":"After your first sign-in, you can enable Face ID / Touch ID on this device.",
+  "Enter your email and password.":"Enter your email and password.","Signing in…":"Signing in…","Sending…":"Sending…",
+  "Email or password is incorrect. Check your account in Supabase Authentication > Users.":"Email or password is incorrect. Check your account in Supabase Authentication > Users.",
+  "If this email has an account, Supabase will send a password reset link. Check your inbox and spam folder.":"If this email belongs to an account, Supabase will send a password reset link. Check your inbox and spam folder.",
+  "Admin verification failed: ":"Admin verification failed: ","This account is not an admin. Check public.admins and the is_admin() function.":"This account is not an admin. Check public.admins and the is_admin() function.",
+  "Dashboard":"Dashboard","Orders":"Orders","Products":"Products","Shipping":"Shipping","Pages":"Pages","Storage":"Storage",
+  "Enable Face ID":"Enable Face ID","Sign out":"Sign out","Loading…":"Loading…","Visits today":"Visits today","Visits (7 days)":"Visits (7 days)",
+  "Total orders":"Total orders","New orders":"New orders","Revenue (payments)":"Revenue (payments)","Daily visits (last 7 days)":"Daily visits (last 7 days)",
+  "Order list":"Orders","No orders yet.":"No orders yet.","Save":"Save","Delete product":"Delete product","Active":"Active",
+  "New":"New","Edit page":"Edit page","Cloudflare R2 storage":"Cloudflare R2 storage","Total files":"Total files","In use":"In use","Unused":"Unused",
+  "Delete unused files":"Delete unused files","Add":"Add","Delete":"Delete","Delivery company":"Delivery company","Tracking number":"Tracking number",
+  "Save changes":"Save changes","Send to shipping":"Send to shipping","Choose a shipping company first.":"Choose a shipping company first.",
+  "The company has no email or phone number.":"The company has no email or phone number.","Session expired. Please sign in again.":"Session expired. Please sign in again.", "nouvo":"New", "peye":"Paid", "nan fabrikasyon":"In production", "voye":"Shipped", "livre":"Delivered", "anile":"Cancelled", "Could not activate: ":"Could not activate: ", "No response from the device.":"No response from the device.", "Activation failed: ":"Activation failed: ", "Verification failed. Please try again.":"Verification failed. Please try again.", "Verifying…":"Verifying…", "Admin session expired. Please sign in again.":"Admin session expired. Please sign in again.", "Error loading products: ":"Error loading products: ", "Analyzing…":"Analyzing…", "Saved ✓":"Saved ✓", "Could not connect to Supabase: ":"Could not connect to Supabase: ", "unused files":"unused files", "Deleting…":"Deleting…", "Error: ":"Error: "
+ },
+ es:{
+  "Supabase is not configured. Open config.js in the project, add the Project URL and anon/public key, then redeploy on Vercel.":"Supabase no está configurado. Abre config.js, añade la URL del proyecto y la clave anon/public, y vuelve a desplegar en Vercel.",
+  "Never put the service_role key or R2 Secret Access Key in config.js.":"Nunca pongas la clave service_role ni la clave secreta de R2 en config.js.",
+  "Confirm your identity":"Confirma tu identidad","Your admin session is active. Confirm it is you.":"Tu sesión de administrador está activa. Confirma que eres tú.",
+  "Unlock with Face ID / Touch ID":"Desbloquear con Face ID / Touch ID","Use email and password instead":"Usar correo y contraseña",
+  "Sign in to manage your store":"Inicia sesión para administrar tu tienda","Administrator email":"Correo del administrador","Supabase password":"Contraseña de Supabase",
+  "Sign in":"Iniciar sesión","Forgot password?":"¿Olvidaste tu contraseña?","After your first sign-in, you can enable Face ID / Touch ID on this device.":"Después de iniciar sesión por primera vez, puedes activar Face ID / Touch ID en este dispositivo.",
+  "Enter your email and password.":"Introduce tu correo y contraseña.","Signing in…":"Iniciando sesión…","Sending…":"Enviando…",
+  "Email or password is incorrect. Check your account in Supabase Authentication > Users.":"El correo o la contraseña no son correctos. Comprueba tu cuenta en Supabase Authentication > Users.",
+  "If this email belongs to an account, Supabase will send a password reset link. Check your inbox and spam folder.":"Si este correo pertenece a una cuenta, Supabase enviará un enlace para restablecer la contraseña. Revisa tu bandeja de entrada y spam.",
+  "Admin verification failed: ":"Falló la verificación del administrador: ","This account is not an admin. Check public.admins and the is_admin() function.":"Esta cuenta no es administradora. Comprueba public.admins y la función is_admin().",
+  "Dashboard":"Panel","Orders":"Pedidos","Products":"Productos","Shipping":"Envíos","Pages":"Páginas","Storage":"Almacenamiento",
+  "Enable Face ID":"Activar Face ID","Sign out":"Cerrar sesión","Loading…":"Cargando…","Visits today":"Visitas de hoy","Visits (7 days)":"Visitas (7 días)",
+  "Total orders":"Pedidos totales","New orders":"Pedidos nuevos","Revenue (payments)":"Ingresos (pagos)","Daily visits (last 7 days)":"Visitas diarias (últimos 7 días)",
+  "Order list":"Pedidos","No orders yet.":"Todavía no hay pedidos.","Save":"Guardar","Delete product":"Eliminar producto","Active":"Activo",
+  "New":"Nuevo","Edit page":"Editar página","Cloudflare R2 storage":"Almacenamiento Cloudflare R2","Total files":"Archivos totales","In use":"En uso","Unused":"Sin usar",
+  "Delete unused files":"Eliminar archivos sin usar","Add":"Añadir","Delete":"Eliminar","Delivery company":"Empresa de envío","Tracking number":"Número de seguimiento",
+  "Save changes":"Guardar cambios","Send to shipping":"Enviar a la empresa de envío","Choose a shipping company first.":"Primero selecciona una empresa de envío.",
+  "The company has no email or phone number.":"La empresa no tiene correo ni teléfono.","Session expired. Please sign in again.":"La sesión ha caducado. Inicia sesión de nuevo.", "nouvo":"Nuevo", "peye":"Pagado", "nan fabrikasyon":"En producción", "voye":"Enviado", "livre":"Entregado", "anile":"Cancelado", "Could not activate: ":"No se pudo activar: ", "No response from the device.":"El dispositivo no respondió.", "Activation failed: ":"La activación falló: ", "Verification failed. Please try again.":"La verificación falló. Inténtalo de nuevo.", "Verifying…":"Verificando…", "Admin session expired. Please sign in again.":"La sesión de administrador ha caducado. Inicia sesión de nuevo.", "Error loading products: ":"Error al cargar productos: ", "Analyzing…":"Analizando…", "Saved ✓":"Guardado ✓", "Could not connect to Supabase: ":"No se pudo conectar con Supabase: ", "unused files":"archivos sin usar", "Deleting…":"Eliminando…", "Error: ":"Error: "
+ },
+ fr:{
+  "Supabase is not configured. Open config.js in the project, add the Project URL and anon/public key, then redeploy on Vercel.":"Supabase n’est pas configuré. Ouvrez config.js, ajoutez l’URL du projet et la clé anon/public, puis redéployez sur Vercel.",
+  "Never put the service_role key or R2 Secret Access Key in config.js.":"Ne placez jamais la clé service_role ni la clé secrète R2 dans config.js.",
+  "Confirm your identity":"Confirmez votre identité","Your admin session is active. Confirm it is you.":"Votre session administrateur est active. Confirmez votre identité.",
+  "Unlock with Face ID / Touch ID":"Déverrouiller avec Face ID / Touch ID","Use email and password instead":"Utiliser l’e-mail et le mot de passe",
+  "Sign in to manage your store":"Connectez-vous pour gérer votre boutique","Administrator email":"E-mail administrateur","Supabase password":"Mot de passe Supabase",
+  "Sign in":"Se connecter","Forgot password?":"Mot de passe oublié ?","After your first sign-in, you can enable Face ID / Touch ID on this device.":"Après votre première connexion, vous pouvez activer Face ID / Touch ID sur cet appareil.",
+  "Enter your email and password.":"Saisissez votre e-mail et votre mot de passe.","Signing in…":"Connexion…","Sending…":"Envoi…",
+  "Email or password is incorrect. Check your account in Supabase Authentication > Users.":"L’e-mail ou le mot de passe est incorrect. Vérifiez votre compte dans Supabase Authentication > Users.",
+  "If this email belongs to an account, Supabase will send a password reset link. Check your inbox and spam folder.":"Si cet e-mail correspond à un compte, Supabase enverra un lien de réinitialisation. Vérifiez votre boîte de réception et les courriers indésirables.",
+  "Admin verification failed: ":"Échec de la vérification administrateur : ","This account is not an admin. Check public.admins and the is_admin() function.":"Ce compte n’est pas administrateur. Vérifiez public.admins et la fonction is_admin().",
+  "Dashboard":"Tableau de bord","Orders":"Commandes","Products":"Produits","Shipping":"Livraison","Pages":"Pages","Storage":"Stockage",
+  "Enable Face ID":"Activer Face ID","Sign out":"Déconnexion","Loading…":"Chargement…","Visits today":"Visites aujourd’hui","Visits (7 days)":"Visites (7 jours)",
+  "Total orders":"Total des commandes","New orders":"Nouvelles commandes","Revenue (payments)":"Revenus (paiements)","Daily visits (last 7 days)":"Visites quotidiennes (7 derniers jours)",
+  "Order list":"Commandes","No orders yet.":"Aucune commande pour le moment.","Save":"Enregistrer","Delete product":"Supprimer le produit","Active":"Actif",
+  "New":"Nouveau","Edit page":"Modifier la page","Cloudflare R2 storage":"Stockage Cloudflare R2","Total files":"Nombre total de fichiers","In use":"Utilisés","Unused":"Inutilisés",
+  "Delete unused files":"Supprimer les fichiers inutilisés","Add":"Addr","Delete":"Supprimer","Delivery company":"Transporteur","Tracking number":"Numéro de suivi",
+  "Save changes":"Enregistrer les modifications","Send to shipping":"Envoyer au transporteur","Choose a shipping company first.":"Veuillez d’abord choisir un transporteur.",
+  "The company has no email or phone number.":"Le transporteur n’a ni e-mail ni numéro de téléphone.","Session expired. Please sign in again.":"Session expirée. Veuillez vous reconnecter.", "nouvo":"Nouveau", "peye":"Payé", "nan fabrikasyon":"En production", "voye":"Expédié", "livre":"Livré", "anile":"Annulé", "Could not activate: ":"Impossible d’activer : ", "No response from the device.":"Aucune réponse de l’appareil.", "Activation failed: ":"Échec de l’activation : ", "Verification failed. Please try again.":"Échec de la vérification. Réessayez.", "Verifying…":"Vérification…", "Admin session expired. Please sign in again.":"La session administrateur a expiré. Veuillez vous reconnecter.", "Error loading products: ":"Erreur de chargement des produits : ", "Analyzing…":"Analyse…", "Saved ✓":"Enregistré ✓", "Could not connect to Supabase: ":"Impossible de se connecter à Supabase : ", "unused files":"fichiers inutilisés", "Deleting…":"Suppression…", "Error: ":"Erreur : "
+ }
+};
+let uiLang=localStorage.getItem('touliAdminLang')||'en';
+const uiText=s=>(UI[uiLang]&&UI[uiLang][s])||s;
+function addLanguagePicker(){
+ const sel=document.createElement('select');sel.id='adminLanguage';sel.setAttribute('aria-label','Language');
+ sel.style.cssText='width:auto;max-width:130px;padding:7px 9px;background:#181b22;border:1px solid #383d48;border-radius:9px;color:#eef0f4';
+ sel.innerHTML='<option value="en">English</option><option value="es">Español</option><option value="fr">Français</option>';
+ sel.value=uiLang;sel.onchange=()=>{uiLang=sel.value;localStorage.setItem('touliAdminLang',uiLang);document.documentElement.lang=uiLang;location.reload()};
+ return sel;
+}
+function installLanguagePicker(){
+ if(document.getElementById('adminLanguage'))return;
+ const sel=addLanguagePicker();
+ const header=document.querySelector('header');
+ if(header)header.appendChild(sel);
+ else {const box=document.querySelector('.box');if(box)box.insertBefore(sel,box.children[1]||null)}
+}
+function translateAdmin(){
+ const walker=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);
+ let n;while(n=walker.nextNode()){const raw=n.nodeValue.trim();if(raw&&UI[uiLang]?.[raw])n.nodeValue=n.nodeValue.replace(raw,UI[uiLang][raw])}
+ app.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{const v=el.getAttribute('placeholder');if(UI[uiLang]?.[v])el.setAttribute('placeholder',UI[uiLang][v])});
+ installLanguagePicker();
+}
+const adminObserver=new MutationObserver(()=>translateAdmin());
+adminObserver.observe(app,{childList:true,subtree:true,characterData:true});
+
 function configScreen(){
-  app.innerHTML=`<div class="center"><div class="box"><div class="logo">⚙️</div><h1>Touli Admin</h1><p class="mu">Supabase poko konfigire. Louvri <b>config.js</b> nan pwojè a, mete Project URL ak anon/public key, epi redeploy sou Vercel.</p><p class="mu">Pa mete service_role oswa R2 Secret Key nan config.js.</p></div></div>`;
+  app.innerHTML=`<div class="center"><div class="box"><div class="logo">⚙️</div><h1>Touli Admin</h1><p class="mu">Supabase is not configured. Open <b>config.js</b> in the project, add the Project URL and anon/public key, then redeploy on Vercel.</p><p class="mu">Never put the service_role key or R2 Secret Access Key in config.js.</p></div></div>`;
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('t');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)};
 const money=n=>'$'+Number(n||0).toFixed(2);
 let tab='dash',carriers=[];
+
 
 /* ---------- Face ID / Touch ID: déverrouillage local d'une session Supabase existante ---------- */
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))), unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -53,58 +143,58 @@ async function bioRegister(){
   try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Touli Admin',id:location.hostname},
     user:{id:crypto.getRandomValues(new Uint8Array(16)),name:localStorage.getItem('adminEmail')||'admin',displayName:'Touli Admin'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
     authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
-    if(!c)throw new Error('Pa gen repons nan aparèy la.');
+    if(!c)throw new Error('No response from the device.');
     localStorage.setItem('bioId',b64(c.rawId));toast('Face ID / Touch ID aktive sou aparèy sa a ✓');render()
-  }catch(e){toast('Aktivasyon an echwe: '+(e.message||'Eseye ankò.'))}}
+  }catch(e){toast('Activation failed: '+(e.message||'Eseye ankò.'))}}
 async function bioCheck(){
   try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,userVerification:'required',
     allowCredentials:[{type:'public-key',id:unb64(localStorage.getItem('bioId')),transports:['internal']}],timeout:60000}});return true}catch(e){return false}}
 
 /* ---------- Login ---------- */
-function lockScreen(){app.innerHTML=`<div class="center"><div class="box"><div class="logo">🔒</div><h1>Touli Admin</h1><p class="mu">Sesyon admin ou an toujou konekte. Konfime se ou menm.</p>
-<button class="btn" id="unl">Louvri ak Face ID / Touch ID</button><button class="btn g" id="pwlogin">Sèvi ak imèl ak modpas pito</button></div></div>`;
-  $('unl').onclick=async()=>{const b=$('unl');b.disabled=true;b.textContent='Ap verifye…';if(await bioCheck())start();else{toast('Verifikasyon an echwe. Eseye modpas ou.');b.disabled=false;b.textContent='Louvri ak Face ID / Touch ID'}};
+function lockScreen(){app.innerHTML=`<div class="center"><div class="box"><div class="logo">🔒</div><h1>Touli Admin</h1><p class="mu">Your admin session is active. Confirm it is you.</p>
+<button class="btn" id="unl">Unlock with Face ID / Touch ID</button><button class="btn g" id="pwlogin">Use email and password instead</button></div></div>`;
+  $('unl').onclick=async()=>{const b=$('unl');b.disabled=true;b.textContent='Verifying…';if(await bioCheck())start();else{toast('Verification failed. Try your password.');b.disabled=false;b.textContent='Unlock with Face ID / Touch ID'}};
   $('pwlogin').onclick=async()=>{await sb.auth.signOut();localStorage.removeItem('bioId');loginScreen()};
 }
-function loginScreen(msg){app.innerHTML=`<div class="center"><div class="box"><div class="logo">🛍️</div><h1>Touli Admin</h1><p class="mu">${esc(msg||'Konekte pou jere boutik la')}</p>
-<input id="em" type="email" placeholder="Imèl administratè a" autocomplete="username" value="${esc(localStorage.getItem('adminEmail')||'')}">
-<input id="pw" type="password" placeholder="Modpas Supabase la" autocomplete="current-password">
-<button class="btn" id="go">Konekte</button>
-<button class="btn g" id="forgot">Mwen bliye modpas mwen</button>
-<p class="mu">Apre premye koneksyon an, ou ka aktive Face ID / Touch ID sou aparèy sa a.</p></div></div>`;
+function loginScreen(msg){app.innerHTML=`<div class="center"><div class="box"><div class="logo">🛍️</div><h1>Touli Admin</h1><p class="mu">${esc(msg||'Sign in to manage your store')}</p>
+<input id="em" type="email" placeholder="Administrator email" autocomplete="username" value="${esc(localStorage.getItem('adminEmail')||'')}">
+<input id="pw" type="password" placeholder="Supabase password" autocomplete="current-password">
+<button class="btn" id="go">Sign in</button>
+<button class="btn g" id="forgot">Forgot password?</button>
+<p class="mu">After your first sign-in, you can enable Face ID / Touch ID on this device.</p></div></div>`;
   $('go').onclick=async()=>{const email=$('em').value.trim(),password=$('pw').value;
-    if(!email||!password)return toast('Antre imèl ak modpas ou.');
-    const b=$('go');b.disabled=true;b.textContent='Ap konekte…';
+    if(!email||!password)return toast('Enter your email and password.');
+    const b=$('go');b.disabled=true;b.textContent='Signing in…';
     const{error}=await sb.auth.signInWithPassword({email,password});
-    if(error){toast(error.message==='Invalid login credentials'?'Imèl oswa modpas la pa kòrèk. Verifye kont lan nan Supabase Authentication > Users.':error.message);b.disabled=false;b.textContent='Konekte'}
+    if(error){toast(error.message==='Invalid login credentials'?'Email or password is incorrect. Check your account in Supabase Authentication > Users.':error.message);b.disabled=false;b.textContent='Sign in'}
     else{localStorage.setItem('adminEmail',email);start()}};
   $('forgot').onclick=async()=>{const email=$('em').value.trim();if(!email)return toast('Mete imèl administratè a anvan.');
-    const b=$('forgot');b.disabled=true;b.textContent='Ap voye…';
+    const b=$('forgot');b.disabled=true;b.textContent='Sending…';
     const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/admin.html'});
-    toast(error?error.message:'Si imèl sa a gen yon kont, Supabase ap voye yon lyen pou chanje modpas la. Verifye bwat resepsyon ak Spam.');
-    b.disabled=false;b.textContent='Mwen bliye modpas mwen'};
+    toast(error?error.message:'If this email belongs to an account, Supabase will send a password reset link. Check your inbox and spam folder.');
+    b.disabled=false;b.textContent='Forgot password?'};
 }
 
 async function start(){
   const{data:{session}}=await sb.auth.getSession();if(!session)return loginScreen();
   const{data:ok,error:adminCheckError}=await sb.rpc('is_admin');
-  if(adminCheckError){return loginScreen('Verifikasyon admin echwe: '+adminCheckError.message)}
-  if(ok!==true){await sb.auth.signOut();return loginScreen('Kont sa a pa admin. Verifye public.admins ak fonksyon is_admin().')}
+  if(adminCheckError){return loginScreen('Admin verification failed: '+adminCheckError.message)}
+  if(ok!==true){await sb.auth.signOut();return loginScreen('This account is not an admin. Check public.admins and the is_admin() function.')}
   const{data,error:carrierError}=await sb.from('carriers').select('*').order('name');
   if(carrierError && carrierError.code!=='42P01'){console.warn('Carriers table:',carrierError.message)}
   carriers=data||[];render()}
 
 /* ---------- Layout ---------- */
-const TABS=[['dash','📊 Tablobò'],['orders','📦 Kòmand'],['prod','🏷️ Pwodwi'],['car','🚚 Livrezon'],['page','✏️ Paj'],['space','🧹 Espas']];
+const TABS=[['dash','📊 Dashboard'],['orders','📦 Orders'],['prod','🏷️ Products'],['car','🚚 Shipping'],['page','✏️ Pages'],['space','🧹 Storage']];
 function render(){
   app.innerHTML=`<header><b>Touli Admin</b>${TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-t="${k}">${l}</button>`).join('')}
-  <span style="flex:1"></span>${localStorage.getItem('bioId')?'':'<button class="btn g" id="bio">🔐 Aktive Face ID</button>'}<button class="btn g" id="so">Soti</button></header><main id="m">Chajman…</main>`;
+  <span style="flex:1"></span>${localStorage.getItem('bioId')?'':'<button class="btn g" id="bio">🔐 Enable Face ID</button>'}<button class="btn g" id="so">Sign out</button></header><main id="m">Loading…</main>`;
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   if($('bio'))$('bio').onclick=bioRegister;
   $('so').onclick=async()=>{await sb.auth.signOut();loginScreen()};
   ({dash,orders,prod,car,page,space})[tab]();}
 
-/* ---------- Tablobò ---------- */
+/* ---------- Dashboard ---------- */
 async function dash(){
   const day=d=>{const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-d);return x};
   const cnt=async(a,b)=>{let q=sb.from('page_views').select('*',{count:'exact',head:true}).gte('created_at',a.toISOString());if(b)q=q.lt('created_at',b.toISOString());return(await q).count||0};
@@ -112,54 +202,54 @@ async function dash(){
   const{data:os}=await sb.from('orders').select('total,status,created_at');const o=os||[];
   const rev=o.reduce((s,x)=>s+Number(x.total||0),0),nw=o.filter(x=>x.status==='nouvo').length,mx=Math.max(1,...days);
   $('m').innerHTML=`<div class="grid">
-  <div class="card"><small>Vizit jodi a</small><div class="n">${days[6]}</div></div>
-  <div class="card"><small>Vizit 7 jou</small><div class="n">${days.reduce((a,b)=>a+b,0)}</div></div>
-  <div class="card"><small>Kòmand total</small><div class="n">${o.length}</div></div>
-  <div class="card"><small>Kòmand nouvo</small><div class="n" style="color:var(--ac)">${nw}</div></div>
-  <div class="card"><small>Revni (peman)</small><div class="n" style="color:var(--ok)">${money(rev)}</div></div></div>
-  <div class="card"><small>Vizit chak jou (7 dènye jou)</small><div class="bars" style="margin-top:12px">${days.map((v,i)=>`<div><i style="height:${v/mx*100}px"></i>${v}<br>${day(6-i).toLocaleDateString('fr',{weekday:'short'})}</div>`).join('')}</div></div>`}
+  <div class="card"><small>Visits today</small><div class="n">${days[6]}</div></div>
+  <div class="card"><small>Visits (7 days)</small><div class="n">${days.reduce((a,b)=>a+b,0)}</div></div>
+  <div class="card"><small>Orders total</small><div class="n">${o.length}</div></div>
+  <div class="card"><small>Orders nouvo</small><div class="n" style="color:var(--ac)">${nw}</div></div>
+  <div class="card"><small>Revenue (payments)</small><div class="n" style="color:var(--ok)">${money(rev)}</div></div></div>
+  <div class="card"><small>Daily visits (last 7 days)</small><div class="bars" style="margin-top:12px">${days.map((v,i)=>`<div><i style="height:${v/mx*100}px"></i>${v}<br>${day(6-i).toLocaleDateString('fr',{weekday:'short'})}</div>`).join('')}</div></div>`}
 
-/* ---------- Kòmand ---------- */
+/* ---------- Orders ---------- */
 const ST=['nouvo','peye','nan fabrikasyon','voye','livre','anile'];
 async function orders(){
   const{data}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(100);
-  $('m').innerHTML='<h2>Kòmand yo</h2>'+((data||[]).map(o=>{const c=o.customer||{};return`<div class="item" data-id="${esc(o.id)}">
+  $('m').innerHTML='<h2>Orders yo</h2>'+((data||[]).map(o=>{const c=o.customer||{};return`<div class="item" data-id="${esc(o.id)}">
   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(o.id)}</b><span>${money(o.total)} · ${esc(o.method||'')} · ${new Date(o.created_at).toLocaleString('fr')}</span></div>
   <div class="mu">${esc(c.n)} · ${esc(c.e)} · ${esc([c.a,c.c,c.s,c.z].filter(Boolean).join(', '))}</div>
   <div class="mu">${(o.items||[]).map(i=>esc(i.name)+' ×'+(i.qty||i.q||1)).join(' · ')}</div>
   <div class="row" style="margin-top:10px"><select class="st">${ST.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
-  <select class="ca"><option value="">— Konpayi livrezon —</option>${carriers.map(c=>`<option value="${c.id}" ${c.id===o.carrier_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-  <input class="tr" placeholder="Nimewo swivi" value="${esc(o.tracking||'')}">
-  <button class="btn sv">Sove</button><button class="btn g sd">📤 Voye bay livrezon</button></div></div>`}).join('')||'<p class="mu">Poko gen kòmand.</p>');
+  <select class="ca"><option value="">— Delivery company —</option>${carriers.map(c=>`<option value="${c.id}" ${c.id===o.carrier_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <input class="tr" placeholder="Tracking number" value="${esc(o.tracking||'')}">
+  <button class="btn sv">Save</button><button class="btn g sd">📤 Send bay livrezon</button></div></div>`}).join('')||'<p class="mu">No orders yet.</p>');
   document.querySelectorAll('.item').forEach(el=>{const id=el.dataset.id,o=data.find(x=>x.id===id);
     const get=()=>({status:el.querySelector('.st').value,carrier_id:el.querySelector('.ca').value||null,tracking:el.querySelector('.tr').value});
-    el.querySelector('.sv').onclick=async()=>{const{error}=await sb.from('orders').update(get()).eq('id',id);toast(error?error.message:'Sove ✓')};
-    el.querySelector('.sd').onclick=async()=>{const g=get(),c=carriers.find(x=>x.id==g.carrier_id);if(!c)return toast('Chwazi yon konpayi dabò');
+    el.querySelector('.sv').onclick=async()=>{const{error}=await sb.from('orders').update(get()).eq('id',id);toast(error?error.message:'Save ✓')};
+    el.querySelector('.sd').onclick=async()=>{const g=get(),c=carriers.find(x=>x.id==g.carrier_id);if(!c)return toast('Choose a shipping company first.');
       await sb.from('orders').update({...g,status:g.status==='nouvo'||g.status==='peye'?'nan fabrikasyon':g.status}).eq('id',id);
-      const cu=o.customer||{},msg=`Kòmand ${id}\nKliyan: ${cu.n} (${cu.e||''} ${cu.p||''})\nAdrès: ${[cu.a,cu.c,cu.s,cu.z,cu.k].filter(Boolean).join(', ')}\nPwodwi: ${(o.items||[]).map(i=>i.name+' x'+(i.qty||i.q||1)).join(', ')}`;
+      const cu=o.customer||{},msg=`Orders ${id}\nKliyan: ${cu.n} (${cu.e||''} ${cu.p||''})\nAdrès: ${[cu.a,cu.c,cu.s,cu.z,cu.k].filter(Boolean).join(', ')}\nProducts: ${(o.items||[]).map(i=>i.name+' x'+(i.qty||i.q||1)).join(', ')}`;
       const ph=(c.phone||'').replace(/\D/g,'');
-      if(ph)window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg));else if(c.email)location.href='mailto:'+c.email+'?subject='+encodeURIComponent('Kòmand '+id)+'&body='+encodeURIComponent(msg);else toast('Konpayi a pa gen imèl ni telefòn')}})}
+      if(ph)window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg));else if(c.email)location.href='mailto:'+c.email+'?subject='+encodeURIComponent('Orders '+id)+'&body='+encodeURIComponent(msg);else toast('The company has no email or phone number.')}})}
 
-/* ---------- Pwodwi + foto (foto yo ale nan Cloudflare R2, pa Supabase Storage) ---------- */
-function shrink(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?resolve(b):reject(new Error('Konpresyon foto a echwe')),'image/webp',.82)};im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Foto a pa ka li'))};im.src=url})}
+/* ---------- Products + foto (foto yo ale nan Cloudflare R2, pa Supabase Storage) ---------- */
+function shrink(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?resolve(b):reject(new Error('Image compression failed')),'image/webp',.82)};im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Foto a pa ka li'))};im.src=url})}
 async function uploadProductImage(file){
-  if(!file || !file.type.startsWith('image/')) throw new Error('Chwazi yon foto valab.');
+  if(!file || !file.type.startsWith('image/')) throw new Error('Choose a valid image.');
   const blob=await shrink(file);
-  if(!blob) throw new Error('Konpresyon foto a echwe.');
-  if(blob.size>8*1024*1024) throw new Error('Foto a twò gwo. Maksimòm lan se 8 MB apre konpresyon.');
+  if(!blob) throw new Error('Image compression failed.');
+  if(blob.size>8*1024*1024) throw new Error('The image is too large. Maximum size is 8 MB after compression.');
   const{data:{session}}=await sb.auth.getSession();
-  if(!session?.access_token) throw new Error('Sesyon admin lan fini. Rekonekte.');
+  if(!session?.access_token) throw new Error('Session expired. Please sign in again.');
   const r=await fetch('/api/r2-upload-url',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({contentType:'image/webp',size:blob.size})});
   const payload=await r.json().catch(()=>({}));
-  if(!r.ok) throw new Error(payload.error||'Pa kapab prepare upload Cloudflare R2.');
+  if(!r.ok) throw new Error(payload.error||'Could not prepare the Cloudflare R2 upload.');
   const put=await fetch(payload.uploadUrl,{method:'PUT',headers:{'Content-Type':'image/webp'},body:blob});
-  if(!put.ok) throw new Error('Upload Cloudflare R2 echwe ('+put.status+'). Verifye CORS bucket R2 la.');
+  if(!put.ok) throw new Error('Cloudflare R2 upload failed ('+put.status+'). Verifye CORS bucket R2 la.');
   return payload.publicUrl;
 }
 async function deleteR2ProductImage(publicUrl){
   if(!publicUrl || !String(publicUrl).includes('.r2.dev/') && !String(publicUrl).includes('r2.cloudflarestorage.com/')) return true;
   const{data:{session}}=await sb.auth.getSession();
-  if(!session?.access_token) throw new Error('Sesyon admin lan fini. Rekonekte.');
+  if(!session?.access_token) throw new Error('Session expired. Please sign in again.');
   const r=await fetch('/api/r2-delete-object',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({publicUrl})});
   const payload=await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(payload.error||'Pa kapab efase foto a nan R2.');
@@ -167,15 +257,15 @@ async function deleteR2ProductImage(publicUrl){
 }
 async function prod(){
   const{data,error}=await sb.from('products').select('*').order('id');
-  if(error){$('m').innerHTML='<div class="item">Erè chaje pwodwi: '+esc(error.message)+'</div>';return}
-  $('m').innerHTML=`<h2>Pwodwi <button class="btn" id="new" style="float:right">+ Nouvo</button></h2>
+  if(error){$('m').innerHTML='<div class="item">Error loading products: '+esc(error.message)+'</div>';return}
+  $('m').innerHTML=`<h2>Products <button class="btn" id="new" style="float:right">+ Nouvo</button></h2>
   <p class="mu">Foto yo ale nan Cloudflare R2. Lè ou efase yon pwodwi oswa ranplase foto li, Admin ap eseye efase ansyen fichye R2 la tou pou ekonomize espas.</p>`+
   (data||[]).map(p=>`<div class="item" data-id="${esc(p.id)}" data-img="${esc(p.img||'')}"><div class="pr"><img src="${esc(p.img||'')}" onerror="this.style.opacity=.2">
   <div class="row"><input class="nm" value="${esc(p.name)}"><input class="pc" type="number" step="0.01" value="${p.price}"><select class="ct">${['Rings','Drinkware','Apparel','Prints','Accessories','Bags'].concat(['Rings','Drinkware','Apparel','Prints','Accessories','Bags'].includes(p.cat)?[]:[p.cat||'Lòt']).map(c=>`<option ${c===p.cat?'selected':''}>${esc(c)}</option>`).join('')}</select><input class="bn" placeholder="Bonis" value="${esc(p.bonus||'')}">
-  <label class="mu"><input type="checkbox" class="ac" style="width:auto" ${p.active?'checked':''}> Aktif</label>
-  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="ph"><button class="btn sv">Sove</button><button class="btn r del">Efase pwodwi</button></div></div></div>`).join('');
+  <label class="mu"><input type="checkbox" class="ac" style="width:auto" ${p.active?'checked':''}> Active</label>
+  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="ph"><button class="btn sv">Save</button><button class="btn r del">Delete product</button></div></div></div>`).join('');
   const save=async(id,el)=>{
-    const btn=el.querySelector('.sv');btn.disabled=true;btn.textContent='Ap sove…';
+    const btn=el.querySelector('.sv');btn.disabled=true;btn.textContent='Saving…';
     let newImageUrl=null;
     try{
       const row={name:el.querySelector('.nm').value,price:+el.querySelector('.pc').value,bonus:el.querySelector('.bn').value,cat:el.querySelector('.ct').value,active:el.querySelector('.ac').checked};
@@ -188,80 +278,80 @@ async function prod(){
         throw e;
       }
       if(newImageUrl && oldImageUrl && oldImageUrl!==newImageUrl){
-        try{await deleteR2ProductImage(oldImageUrl);toast('Pwodwi sove. Nouvo foto a mete, ansyen foto a efase ✓')}
-        catch(cleanErr){toast('Pwodwi sove, men ansyen foto a pa efase: '+cleanErr.message)}
-      }else toast('Pwodwi sove ✓'+(f?' Foto a sou R2.':''));
+        try{await deleteR2ProductImage(oldImageUrl);toast('Products sove. Nouvo foto a mete, ansyen foto a efase ✓')}
+        catch(cleanErr){toast('Products sove, men ansyen foto a pa efase: '+cleanErr.message)}
+      }else toast('Products sove ✓'+(f?' Foto a sou R2.':''));
       if(f)await prod();
     }catch(e){toast(e.message||'Erè pandan sove pwodwi a')}
-    finally{btn.disabled=false;btn.textContent='Sove'}
+    finally{btn.disabled=false;btn.textContent='Save'}
   };
   document.querySelectorAll('.item[data-id]').forEach(el=>{
     el.querySelector('.sv').onclick=()=>save(el.dataset.id,el);
     el.querySelector('.del').onclick=async()=>{
       const id=el.dataset.id, name=el.querySelector('.nm').value, imageUrl=el.dataset.img||'';
-      if(!confirm('Ou sèten ou vle efase pwodwi "'+name+'"? Foto pwodwi a ap efase nan R2 tou. Kòmand ki deja fèt yo pap efase.'))return;
-      const delBtn=el.querySelector('.del');delBtn.disabled=true;delBtn.textContent='Ap efase…';
+      if(!confirm('Ou sèten ou vle efase pwodwi "'+name+'"? Foto pwodwi a ap efase nan R2 tou. Orders ki deja fèt yo pap efase.'))return;
+      const delBtn=el.querySelector('.del');delBtn.disabled=true;delBtn.textContent='Deleting…';
       const{error:dbError}=await sb.from('products').delete().eq('id',id);
-      if(dbError){toast('Pwodwi a pa efase: '+dbError.message);delBtn.disabled=false;delBtn.textContent='Efase pwodwi';return}
+      if(dbError){toast('Products a pa efase: '+dbError.message);delBtn.disabled=false;delBtn.textContent='Delete product';return}
       if(imageUrl){
-        try{await deleteR2ProductImage(imageUrl);toast('Pwodwi ak foto li efase ✓')}
-        catch(cleanErr){toast('Pwodwi a efase, men foto a toujou nan R2: '+cleanErr.message)}
-      }else toast('Pwodwi efase ✓');
+        try{await deleteR2ProductImage(imageUrl);toast('Products ak foto li efase ✓')}
+        catch(cleanErr){toast('Products a efase, men foto a toujou nan R2: '+cleanErr.message)}
+      }else toast('Products efase ✓');
       await prod();
     };
   });
   $('new').onclick=async()=>{const id=Date.now()%1e9,{error}=await sb.from('products').insert({id,name:'Nouvo pwodwi',cat:'Accessories',price:0,active:true});error?toast(error.message):prod()}
 }
 
-/* ---------- Konpayi livrezon ---------- */
+/* ---------- Delivery company ---------- */
 async function car(){
   const{data}=await sb.from('carriers').select('*').order('name');carriers=data||[];
-  $('m').innerHTML=`<h2>Konpayi livrezon</h2><div class="item"><div class="row"><input id="cn" placeholder="Non"><input id="ce" placeholder="Imèl"><input id="cp" placeholder="WhatsApp (ex 509xxxxxxxx)"><button class="btn" id="ca">+ Ajoute</button></div></div>`+
-  carriers.map(c=>`<div class="item" style="display:flex;justify-content:space-between;align-items:center"><span><b>${esc(c.name)}</b> <span class="mu">${esc(c.email||'')} ${esc(c.phone||'')}</span></span><button class="btn r" data-d="${c.id}">Efase</button></div>`).join('');
+  $('m').innerHTML=`<h2>Delivery company</h2><div class="item"><div class="row"><input id="cn" placeholder="Non"><input id="ce" placeholder="Imèl"><input id="cp" placeholder="WhatsApp (ex 509xxxxxxxx)"><button class="btn" id="ca">+ Add</button></div></div>`+
+  carriers.map(c=>`<div class="item" style="display:flex;justify-content:space-between;align-items:center"><span><b>${esc(c.name)}</b> <span class="mu">${esc(c.email||'')} ${esc(c.phone||'')}</span></span><button class="btn r" data-d="${c.id}">Delete</button></div>`).join('');
   $('ca').onclick=async()=>{if(!$('cn').value)return;const{error}=await sb.from('carriers').insert({name:$('cn').value,email:$('ce').value,phone:$('cp').value});error?toast(error.message):car()};
-  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(confirm('Efase?')){await sb.from('carriers').delete().eq('id',b.dataset.d);car()}})}
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(confirm('Delete?')){await sb.from('carriers').delete().eq('id',b.dataset.d);car()}})}
 
-/* ---------- Paj (tèks sit la) ---------- */
+/* ---------- Pages (tèks sit la) ---------- */
 const KEYS=[['banner_title','Gwo tit paj dakèy'],['banner_sub','Sou-tit'],['announce','Anons (ba anwo sit la)']];
 async function page(){
   const{data}=await sb.from('settings').select('*');const m=Object.fromEntries((data||[]).map(r=>[r.key,r.value]));
-  $('m').innerHTML=`<h2>Edite paj la</h2><div class="item" style="display:grid;gap:10px">${KEYS.map(([k,l])=>`<label class="mu">${l}<input data-k="${k}" value="${esc(m[k]||'')}"></label>`).join('')}<button class="btn" id="sp">Sove</button></div>`;
-  $('sp').onclick=async()=>{const rows=[...document.querySelectorAll('[data-k]')].map(i=>({key:i.dataset.k,value:i.value}));const{error}=await sb.from('settings').upsert(rows);toast(error?error.message:'Sove ✓')}}
+  $('m').innerHTML=`<h2>Edit page</h2><div class="item" style="display:grid;gap:10px">${KEYS.map(([k,l])=>`<label class="mu">${l}<input data-k="${k}" value="${esc(m[k]||'')}"></label>`).join('')}<button class="btn" id="sp">Save</button></div>`;
+  $('sp').onclick=async()=>{const rows=[...document.querySelectorAll('[data-k]')].map(i=>({key:i.dataset.k,value:i.value}));const{error}=await sb.from('settings').upsert(rows);toast(error?error.message:'Save ✓')}}
 
-/* ---------- Espas R2 (netwaye fichye ki pa itilize ankò) ---------- */
+/* ---------- Storage R2 (netwaye unused files ankò) ---------- */
 const fmtMB=b=>(b/1048576).toFixed(2)+' MB';
 async function r2Cleanup(mode){
   const{data:{session}}=await sb.auth.getSession();
-  if(!session?.access_token)throw new Error('Sesyon admin lan fini. Rekonekte.');
+  if(!session?.access_token)throw new Error('Session expired. Please sign in again.');
   const r=await fetch('/api/r2-cleanup',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({mode})});
   const p=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(p.error||'Netwayaj R2 echwe.');
   return p}
 async function space(){
-  // Pa gen efasman otomatik. Itilizatè a dwe fè scan epi konfime efasman manyèlman.
+  // None efasman otomatik. Itilizatè a dwe fè scan epi konfime efasman manyèlman.
   localStorage.removeItem('autoClean');
-  $('m').innerHTML=`<h2>Espas Cloudflare R2</h2>
+  $('m').innerHTML=`<h2>Storage Cloudflare R2</h2>
   <p class="mu">Foto ki pa nan okenn pwodwi ankò (ansyen foto, upload ki pa fini) ka efase apre verifikasyon. Foto ki gen mwens pase 1 è pa janm touche. Efasman fèt sèlman lè ou peze bouton an epi konfime.</p>
-  <div class="item" id="sp-box">Ap analize…</div>`;
+  <div class="item" id="sp-box">Analyzing…</div>`;
   const box=$('sp-box');
   try{
     const s=await r2Cleanup('scan');
     box.innerHTML=`<div class="grid" style="margin:0 0 12px">
-      <div class="card"><small>Fichye total</small><div class="n">${s.total}</div><small>${fmtMB(s.totalBytes)}</small></div>
-      <div class="card"><small>Ap itilize</small><div class="n" style="color:var(--ok)">${s.used}</div></div>
-      <div class="card"><small>Pa itilize</small><div class="n" style="color:var(--ac)">${s.orphans}</div><small>${fmtMB(s.orphanBytes)}</small></div></div>
-      <button class="btn r" id="clean" ${s.orphans?'':'disabled'}>🗑️ Efase ${s.orphans} fichye ki pa itilize</button>`;
+      <div class="card"><small>Total files</small><div class="n">${s.total}</div><small>${fmtMB(s.totalBytes)}</small></div>
+      <div class="card"><small>In use</small><div class="n" style="color:var(--ok)">${s.used}</div></div>
+      <div class="card"><small>Unused</small><div class="n" style="color:var(--ac)">${s.orphans}</div><small>${fmtMB(s.orphanBytes)}</small></div></div>
+      <button class="btn r" id="clean" ${s.orphans?'':'disabled'}>🗑️ Delete ${s.orphans} unused files</button>`;
     $('clean').onclick=async()=>{
-      if(!confirm('Efase '+s.orphans+' fichye ('+fmtMB(s.orphanBytes)+') nèt nan R2? Sa pa ka anile.'))return;
-      const b=$('clean');b.disabled=true;b.textContent='Ap efase…';
-      try{const d=await r2Cleanup('delete');toast('Efase '+d.deleted+' fichye · '+fmtMB(d.freedBytes)+' libere ✓');space()}
+      if(!confirm('Delete '+s.orphans+' unused files ('+fmtMB(s.orphanBytes)+') permanently from R2? This cannot be undone.'))return;
+      const b=$('clean');b.disabled=true;b.textContent='Deleting…';
+      try{const d=await r2Cleanup('delete');toast('Delete '+d.deleted+' files · '+fmtMB(d.freedBytes)+' freed ✓');space()}
       catch(e){toast(e.message);b.disabled=false}}
-  }catch(e){box.textContent='Erè: '+e.message}}
+  }catch(e){box.textContent='Error: '+e.message}}
 /* ---------- Demaraj ---------- */
 (async()=>{
   if(!CONFIG_OK || !sb){configScreen();return}
   try{const{data:{session}}=await sb.auth.getSession();
     if(session&&localStorage.getItem('bioId'))lockScreen();else if(session)start();else loginScreen()
-  }catch(e){loginScreen('Pa kapab konekte ak Supabase: '+(e.message||e))}
+  }catch(e){loginScreen('Could not connect to Supabase: '+(e.message||e))}
 })();
 </script></body></html>
