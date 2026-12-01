@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Touli Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="./config.js"></script>
 <style>
 :root{--bg:#0f1115;--card:#181b22;--line:#262a33;--tx:#eef0f4;--mu:#8b92a1;--ac:#e8b24a;--ok:#3ecf8e;--bad:#ef5b5b}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
@@ -31,7 +32,8 @@ h2{margin:6px 0 14px;font-size:18px}.toast{position:fixed;bottom:18px;left:50%;t
 <div id="app"></div><div class="toast" id="t"></div>
 <script>
 // ====== KONFIGirasyon: kole valè Supabase ou yo (Project Settings > API) ======
-const SUPA_URL='https://TON-PROJET.supabase.co', SUPA_KEY='TON-ANON-PUBLIC-KEY';
+const SUPA_URL=window.TOULI_CONFIG?.supabaseUrl || 'https://YOUR-PROJECT.supabase.co';
+const SUPA_KEY=window.TOULI_CONFIG?.supabaseAnonKey || 'YOUR-SUPABASE-ANON-PUBLIC-KEY';
 // =============================================================================
 const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
 const $=id=>document.getElementById(id), app=$('app');
@@ -112,19 +114,78 @@ async function orders(){
       const ph=(c.phone||'').replace(/\D/g,'');
       if(ph)window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg));else if(c.email)location.href='mailto:'+c.email+'?subject='+encodeURIComponent('Kòmand '+id)+'&body='+encodeURIComponent(msg);else toast('Konpayi a pa gen imèl ni telefòn')}})}
 
-/* ---------- Pwodwi + foto (konprese anvan voye pou ekonomize espas) ---------- */
-function shrink(file){return new Promise(res=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(res,'image/webp',.8)};im.src=URL.createObjectURL(file)})}
+/* ---------- Pwodwi + foto (foto yo ale nan Cloudflare R2, pa Supabase Storage) ---------- */
+function shrink(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?resolve(b):reject(new Error('Konpresyon foto a echwe')),'image/webp',.82)};im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Foto a pa ka li'))};im.src=url})}
+async function uploadProductImage(file){
+  if(!file || !file.type.startsWith('image/')) throw new Error('Chwazi yon foto valab.');
+  const blob=await shrink(file);
+  if(!blob) throw new Error('Konpresyon foto a echwe.');
+  if(blob.size>8*1024*1024) throw new Error('Foto a twò gwo. Maksimòm lan se 8 MB apre konpresyon.');
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session?.access_token) throw new Error('Sesyon admin lan fini. Rekonekte.');
+  const r=await fetch('/api/r2-upload-url',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({contentType:'image/webp',size:blob.size})});
+  const payload=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(payload.error||'Pa kapab prepare upload Cloudflare R2.');
+  const put=await fetch(payload.uploadUrl,{method:'PUT',headers:{'Content-Type':'image/webp'},body:blob});
+  if(!put.ok) throw new Error('Upload Cloudflare R2 echwe ('+put.status+'). Verifye CORS bucket R2 la.');
+  return payload.publicUrl;
+}
+async function deleteR2ProductImage(publicUrl){
+  if(!publicUrl || !String(publicUrl).includes('.r2.dev/') && !String(publicUrl).includes('r2.cloudflarestorage.com/')) return true;
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session?.access_token) throw new Error('Sesyon admin lan fini. Rekonekte.');
+  const r=await fetch('/api/r2-delete-object',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({publicUrl})});
+  const payload=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(payload.error||'Pa kapab efase foto a nan R2.');
+  return true;
+}
 async function prod(){
-  const{data}=await sb.from('products').select('*').order('id');
-  $('m').innerHTML=`<h2>Pwodwi <button class="btn" id="new" style="float:right">+ Nouvo</button></h2>`+(data||[]).map(p=>`<div class="item" data-id="${p.id}"><div class="pr"><img src="${esc(p.img)}" onerror="this.style.opacity=.2">
+  const{data,error}=await sb.from('products').select('*').order('id');
+  if(error){$('m').innerHTML='<div class="item">Erè chaje pwodwi: '+esc(error.message)+'</div>';return}
+  $('m').innerHTML=`<h2>Pwodwi <button class="btn" id="new" style="float:right">+ Nouvo</button></h2>
+  <p class="mu">Foto yo ale nan Cloudflare R2. Lè ou efase yon pwodwi oswa ranplase foto li, Admin ap eseye efase ansyen fichye R2 la tou pou ekonomize espas.</p>`+
+  (data||[]).map(p=>`<div class="item" data-id="${esc(p.id)}" data-img="${esc(p.img||'')}"><div class="pr"><img src="${esc(p.img||'')}" onerror="this.style.opacity=.2">
   <div class="row"><input class="nm" value="${esc(p.name)}"><input class="pc" type="number" step="0.01" value="${p.price}"><input class="bn" placeholder="Bonis" value="${esc(p.bonus||'')}">
   <label class="mu"><input type="checkbox" class="ac" style="width:auto" ${p.active?'checked':''}> Aktif</label>
-  <input type="file" accept="image/*" class="ph"><button class="btn sv">Sove</button></div></div></div>`).join('');
-  const save=async(id,el)=>{const row={name:el.querySelector('.nm').value,price:+el.querySelector('.pc').value,bonus:el.querySelector('.bn').value,active:el.querySelector('.ac').checked};
-    const f=el.querySelector('.ph').files[0];if(f){const path=`p${id}-${Date.now()}.webp`,{error:e}=await sb.storage.from('photos').upload(path,await shrink(f),{contentType:'image/webp'});if(e)return toast(e.message);row.img=sb.storage.from('photos').getPublicUrl(path).data.publicUrl}
-    const{error}=await sb.from('products').update(row).eq('id',id);toast(error?error.message:'Sove ✓');if(!error&&f)prod()};
-  document.querySelectorAll('.item').forEach(el=>el.querySelector('.sv').onclick=()=>save(+el.dataset.id,el));
-  $('new').onclick=async()=>{const id=Date.now()%1e9,{error}=await sb.from('products').insert({id,name:'Nouvo pwodwi',cat:'Lòt',price:0});error?toast(error.message):prod()}}
+  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="ph"><button class="btn sv">Sove</button><button class="btn r del">Efase pwodwi</button></div></div></div>`).join('');
+  const save=async(id,el)=>{
+    const btn=el.querySelector('.sv');btn.disabled=true;btn.textContent='Ap sove…';
+    let newImageUrl=null;
+    try{
+      const row={name:el.querySelector('.nm').value,price:+el.querySelector('.pc').value,bonus:el.querySelector('.bn').value,active:el.querySelector('.ac').checked};
+      const oldImageUrl=el.dataset.img||'';
+      const f=el.querySelector('.ph').files[0];
+      if(f){newImageUrl=await uploadProductImage(f);row.img=newImageUrl}
+      const{error:e}=await sb.from('products').update(row).eq('id',id);
+      if(e){
+        if(newImageUrl){try{await deleteR2ProductImage(newImageUrl)}catch(cleanErr){console.warn('Could not clean newly uploaded R2 image:',cleanErr)}}
+        throw e;
+      }
+      if(newImageUrl && oldImageUrl && oldImageUrl!==newImageUrl){
+        try{await deleteR2ProductImage(oldImageUrl);toast('Pwodwi sove. Nouvo foto a mete, ansyen foto a efase ✓')}
+        catch(cleanErr){toast('Pwodwi sove, men ansyen foto a pa efase: '+cleanErr.message)}
+      }else toast('Pwodwi sove ✓'+(f?' Foto a sou R2.':''));
+      if(f)await prod();
+    }catch(e){toast(e.message||'Erè pandan sove pwodwi a')}
+    finally{btn.disabled=false;btn.textContent='Sove'}
+  };
+  document.querySelectorAll('.item[data-id]').forEach(el=>{
+    el.querySelector('.sv').onclick=()=>save(el.dataset.id,el);
+    el.querySelector('.del').onclick=async()=>{
+      const id=el.dataset.id, name=el.querySelector('.nm').value, imageUrl=el.dataset.img||'';
+      if(!confirm('Ou sèten ou vle efase pwodwi "'+name+'"? Foto pwodwi a ap efase nan R2 tou. Kòmand ki deja fèt yo pap efase.'))return;
+      const delBtn=el.querySelector('.del');delBtn.disabled=true;delBtn.textContent='Ap efase…';
+      const{error:dbError}=await sb.from('products').delete().eq('id',id);
+      if(dbError){toast('Pwodwi a pa efase: '+dbError.message);delBtn.disabled=false;delBtn.textContent='Efase pwodwi';return}
+      if(imageUrl){
+        try{await deleteR2ProductImage(imageUrl);toast('Pwodwi ak foto li efase ✓')}
+        catch(cleanErr){toast('Pwodwi a efase, men foto a toujou nan R2: '+cleanErr.message)}
+      }else toast('Pwodwi efase ✓');
+      await prod();
+    };
+  });
+  $('new').onclick=async()=>{const id=Date.now()%1e9,{error}=await sb.from('products').insert({id,name:'Nouvo pwodwi',cat:'Lòt',price:0});error?toast(error.message):prod()}
+}
 
 /* ---------- Konpayi livrezon ---------- */
 async function car(){
