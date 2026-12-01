@@ -1,320 +1,410 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0f13">
 <title>Touli Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="./config.js"></script>
 <style>
-:root{--bg:#0f1115;--card:#181b22;--line:#262a33;--tx:#eef0f4;--mu:#8b92a1;--ac:#e8b24a;--ok:#3ecf8e;--bad:#ef5b5b}
-*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+:root{--bg:#0d0f13;--side:#12151b;--card:#171a21;--card2:#1c2029;--line:#262b36;--tx:#eef0f4;--mu:#8d95a5;--ac:#e8b24a;--ac2:#f6cd7a;--ok:#3ecf8e;--bad:#ef5b5b;--info:#5aa7ff;--r:14px;--side-w:244px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{background:#0f1115;border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
-.btn{background:var(--ac);color:#1a1405;border:0;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer}
-.btn.g{background:transparent;color:var(--tx);border:1px solid var(--line)}.btn.r{background:transparent;color:var(--bad);border:1px solid var(--bad)}
-.center{min-height:100vh;display:grid;place-items:center;padding:20px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;width:100%;max-width:380px;display:grid;gap:12px;text-align:center}
-.box h1{margin:0;font-size:22px}.mu{color:var(--mu);font-size:13px}.logo{font-size:34px}
-header{display:flex;gap:6px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);overflow-x:auto;z-index:5}
-header b{margin-right:10px;color:var(--ac);white-space:nowrap}
-.tab{background:none;border:0;padding:8px 14px;border-radius:9px;color:var(--mu);cursor:pointer;white-space:nowrap}.tab.on{background:var(--card);color:var(--tx)}
-main{max-width:1000px;margin:0 auto;padding:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.card small{color:var(--mu)}.card .n{font-size:28px;font-weight:700;margin-top:4px}
-.bars{display:flex;gap:8px;align-items:flex-end;height:130px}.bars div{flex:1;text-align:center;font-size:11px;color:var(--mu)}
-.bars i{display:block;background:var(--ac);border-radius:6px 6px 0 0;min-height:3px;margin-bottom:4px}
-.row{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:center}
-.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
-.pr{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}.pr img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#0f1115}
-.tag{padding:2px 9px;border-radius:99px;font-size:12px;background:#262a33}
-h2{margin:6px 0 14px;font-size:18px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:99px;display:none;z-index:9}
+input,select,textarea{background:#0f1217;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0;outline:0;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px #e8b24a22}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238d95a5' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+input[type=file]{padding:7px 10px;font-size:13px;color:var(--mu)}
+input[type=checkbox]{width:auto;accent-color:var(--ac)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(180deg,var(--ac2),var(--ac));color:#1a1405;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;transition:transform .12s,filter .12s;white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.55;cursor:default}
+.btn.g{background:transparent;color:var(--tx);border:1px solid var(--line)}.btn.g:hover{background:var(--card2)}
+.btn.r{background:transparent;color:var(--bad);border:1px solid #ef5b5b66}.btn.r:hover{background:#ef5b5b14}
+.btn.sm{padding:7px 12px;font-size:13px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mu{color:var(--mu);font-size:13px}
+
+/* ---------- login / lock screens ---------- */
+.center{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 50% -10%,#e8b24a1c,transparent 70%)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px 26px;width:100%;max-width:400px;display:grid;gap:12px;text-align:center;box-shadow:0 20px 60px #0008}
+.box h1{margin:0;font-size:23px;letter-spacing:-.01em}.box .logo{width:58px;height:58px;margin:0 auto;border-radius:16px;background:linear-gradient(145deg,var(--ac2),var(--ac));display:grid;place-items:center;color:#1a1405}
+.box .logo svg{width:28px;height:28px}
+.langpick{position:fixed;top:14px;right:14px;z-index:30;width:auto}.langpick select{padding:8px 30px 8px 12px;font-size:13px;background-color:var(--card);border-radius:99px}
+
+/* ---------- app shell ---------- */
+.shell{display:grid;grid-template-columns:var(--side-w) 1fr;min-height:100vh;min-height:100dvh}
+.side{background:var(--side);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:6px 8px 16px}
+.brand .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,var(--ac2),var(--ac));display:grid;place-items:center;color:#1a1405}
+.brand b{font-size:16px;line-height:1.15;display:block}.brand small{color:var(--mu);font-size:12px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;border:0;background:none;color:var(--mu);cursor:pointer;text-align:left;font-weight:600;position:relative;transition:background .15s,color .15s}
+.nav button:hover{background:var(--card);color:var(--tx)}
+.nav button.on{background:var(--card2);color:var(--ac2)}
+.nav button.on::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--ac)}
+.nav .badge{margin-left:auto;background:var(--ac);color:#1a1405;border-radius:99px;font-size:11px;font-weight:800;padding:1px 8px}
+.sidefoot{margin-top:auto;display:grid;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.sidefoot select{font-size:13px;padding:9px 30px 9px 12px}
+.sidefoot .btn{justify-content:flex-start;width:100%}
+.content{min-width:0}
+.topbar{display:none}
+main{max-width:1040px;margin:0 auto;padding:26px 24px 40px}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;flex-wrap:wrap}
+.pagehead h2{margin:0;font-size:23px;letter-spacing:-.01em}
+.pagehead p{margin:2px 0 0}
+
+/* ---------- cards & lists ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stat{display:flex;gap:14px;align-items:center}
+.stat .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#e8b24a1a;color:var(--ac2);flex:none}
+.stat .ico.ok{background:#3ecf8e1a;color:var(--ok)}.stat .ico.info{background:#5aa7ff1a;color:var(--info)}
+.stat small{color:var(--mu);display:block;font-size:12.5px}.stat .n{font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.bars{display:flex;gap:10px;align-items:flex-end;height:150px;margin-top:14px}
+.bars div{flex:1;text-align:center;font-size:11.5px;color:var(--mu);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bars i{display:block;background:linear-gradient(180deg,var(--ac2),var(--ac));border-radius:7px 7px 0 0;min-height:4px;margin-bottom:5px}
+.bars b{color:var(--tx);font-size:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.ohead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.ohead b{font-size:15px}.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#262b36;color:var(--mu)}
+.pill.new{background:#e8b24a22;color:var(--ac2)}.pill.paid{background:#5aa7ff22;color:var(--info)}.pill.prod{background:#a78bfa22;color:#c4b5fd}
+.pill.ship{background:#38bdf822;color:#7dd3fc}.pill.done{background:#3ecf8e22;color:var(--ok)}.pill.cancel{background:#ef5b5b22;color:var(--bad)}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:center}
+.lbl{display:grid;gap:5px;font-size:12px;color:var(--mu)}
+.prod{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:start}
+.prod img{width:84px;height:84px;object-fit:cover;border-radius:12px;background:#0f1217;border:1px solid var(--line)}
+.prod .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);cursor:pointer;padding:10px 4px}
+.empty{text-align:center;padding:40px 16px;color:var(--mu)}
+.form3{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:11px 20px;border-radius:99px;display:none;z-index:99;max-width:92vw;box-shadow:0 8px 30px #0006;font-weight:600;font-size:14px;text-align:center}
+.skel{height:80px;border-radius:var(--r);background:linear-gradient(90deg,var(--card),var(--card2),var(--card));background-size:200% 100%;animation:sk 1.2s linear infinite;margin-bottom:12px}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* ---------- phone layout: top bar + bottom menu ---------- */
+@media(max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .side{display:none}
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;background:#0d0f13ee;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:20}
+  .topbar .brand{padding:0;flex:1}.topbar .brand .mark{width:32px;height:32px;border-radius:9px}.topbar .brand b{font-size:15px}.topbar .brand small{display:none}
+  .topbar select{width:auto;padding:7px 28px 7px 10px;font-size:13px;border-radius:99px}
+  .topbar .btn{padding:8px 10px}
+  main{padding:16px 14px calc(94px + env(safe-area-inset-bottom))}
+  .pagehead h2{font-size:20px}
+  .bottomnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:#12151bf2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:25}
+  .bottomnav button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--mu);font-size:10.5px;font-weight:600;padding:6px 2px;border-radius:10px;cursor:pointer;position:relative;min-width:0}
+  .bottomnav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bottomnav button.on{color:var(--ac2)}.bottomnav button.on svg{transform:translateY(-1px)}
+  .bottomnav .dot{position:absolute;top:3px;right:calc(50% - 20px);background:var(--ac);color:#1a1405;border-radius:99px;font-size:9.5px;font-weight:800;padding:0 5px;min-width:16px;line-height:16px;text-align:center}
+  .prod{grid-template-columns:64px 1fr}.prod img{width:64px;height:64px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}.stat{gap:10px}.stat .ico{width:38px;height:38px}.stat .n{font-size:21px}
+  .toast{bottom:92px}
+}
+@media(min-width:861px){.bottomnav{display:none}}
 </style></head><body>
 <div id="app"></div><div class="toast" id="t"></div>
 <script>
-// ====== Konfigirasyon Supabase ======
-const SUPA_URL=String(window.TOULI_CONFIG?.supabaseUrl || '').trim();
-const SUPA_KEY=String(window.TOULI_CONFIG?.supabaseAnonKey || '').trim();
-const CONFIG_OK= /^https:\/\/[^\s]+\.supabase\.co$/i.test(SUPA_URL) && SUPA_KEY.length > 20;
-const sb=(CONFIG_OK && window.supabase?.createClient)
-  ? window.supabase.createClient(SUPA_URL,SUPA_KEY) : null;
-const $=id=>document.getElementById(id), app=$('app');
-
-/* Admin-only language setting. The public storefront (index.html) is not changed. */
-const ADMIN_LANGS={en:'English',es:'Español',fr:'Français'};
-let adminLang=localStorage.getItem('touli_admin_lang')||'en';
-if(!ADMIN_LANGS[adminLang])adminLang='en';
-document.documentElement.lang=adminLang;
-const ADMIN_DICTIONARY={
-"Supabase poko konfigire. Louvri config.js nan pwojè a, mete Project URL ak anon/public key, epi redeploy sou Vercel.":["Supabase is not configured. Open config.js in the project, add the Project URL and anon/public key, then redeploy on Vercel.","Supabase no está configurado. Abre config.js en el proyecto, añade la URL del proyecto y la clave anon/public, y vuelve a desplegar en Vercel.","Supabase n’est pas configuré. Ouvrez config.js dans le projet, ajoutez l’URL du projet et la clé anon/public, puis redéployez sur Vercel."],
-"Pa mete service_role oswa R2 Secret Key nan config.js.":["Do not put the service_role or R2 Secret Key in config.js.","No pongas service_role ni la clave secreta de R2 en config.js.","Ne placez pas service_role ni la clé secrète R2 dans config.js."],
-"Face ID / Touch ID mande HTTPS ak yon navigatè ki sipòte WebAuthn.":["Face ID / Touch ID requires HTTPS and a browser that supports WebAuthn.","Face ID / Touch ID requiere HTTPS y un navegador compatible con WebAuthn.","Face ID / Touch ID nécessite HTTPS et un navigateur compatible avec WebAuthn."],
-"Pa gen repons nan aparèy la.":["The device did not respond.","El dispositivo no respondió.","L’appareil n’a pas répondu."],
-"Face ID / Touch ID aktive sou aparèy sa a ✓":["Face ID / Touch ID enabled on this device ✓","Face ID / Touch ID activado en este dispositivo ✓","Face ID / Touch ID activé sur cet appareil ✓"],
-"Aktivasyon an echwe:":["Activation failed:","La activación falló:","Échec de l’activation :"],
-"Eseye ankò.":["Try again.","Inténtalo de nuevo.","Réessayez."],
-"Sesyon admin ou an toujou konekte. Konfime se ou menm.":["Your admin session is still active. Confirm it’s you.","Tu sesión de administrador sigue activa. Confirma que eres tú.","Votre session administrateur est toujours active. Confirmez votre identité."],
-"Louvri ak Face ID / Touch ID":["Unlock with Face ID / Touch ID","Desbloquear con Face ID / Touch ID","Déverrouiller avec Face ID / Touch ID"],
-"Sèvi ak imèl ak modpas pito":["Use email and password instead","Usar correo y contraseña","Utiliser plutôt l’e-mail et le mot de passe"],
-"Ap verifye…":["Verifying…","Verificando…","Vérification…"],
-"Verifikasyon an echwe. Eseye modpas ou.":["Verification failed. Try your password.","La verificación falló. Prueba con tu contraseña.","La vérification a échoué. Essayez votre mot de passe."],
-"Konekte pou jere boutik la":["Sign in to manage your store","Inicia sesión para administrar tu tienda","Connectez-vous pour gérer votre boutique"],
-"Imèl administratè a":["Administrator email","Correo electrónico del administrador","E-mail de l’administrateur"],
-"Modpas Supabase la":["Supabase password","Contraseña de Supabase","Mot de passe Supabase"],
-"Konekte":["Sign in","Iniciar sesión","Se connecter"],
-"Mwen bliye modpas mwen":["Forgot my password","Olvidé mi contraseña","Mot de passe oublié"],
-"Apre premye koneksyon an, ou ka aktive Face ID / Touch ID sou aparèy sa a.":["After your first sign-in, you can enable Face ID / Touch ID on this device.","Después de iniciar sesión por primera vez, puedes activar Face ID / Touch ID en este dispositivo.","Après votre première connexion, vous pourrez activer Face ID / Touch ID sur cet appareil."],
-"Antre imèl ak modpas ou.":["Enter your email and password.","Introduce tu correo electrónico y contraseña.","Saisissez votre e-mail et votre mot de passe."],
-"Ap konekte…":["Signing in…","Iniciando sesión…","Connexion…"],
-"Imèl oswa modpas la pa kòrèk. Verifye kont lan nan Supabase Authentication > Users.":["Incorrect email or password. Check the account in Supabase Authentication > Users.","El correo o la contraseña no son correctos. Verifica la cuenta en Supabase Authentication > Users.","E-mail ou mot de passe incorrect. Vérifiez le compte dans Supabase Authentication > Users."],
-"Mete imèl administratè a anvan.":["Enter the administrator email first.","Introduce primero el correo del administrador.","Saisissez d’abord l’e-mail de l’administrateur."],
-"Ap voye…":["Sending…","Enviando…","Envoi…"],
-"Si imèl sa a gen yon kont, Supabase ap voye yon lyen pou chanje modpas la. Verifye bwat resepsyon ak Spam.":["If an account exists for this email, Supabase will send a password reset link. Check your inbox and spam folder.","Si existe una cuenta para este correo, Supabase enviará un enlace para restablecer la contraseña. Revisa la bandeja de entrada y spam.","Si un compte existe pour cet e-mail, Supabase enverra un lien de réinitialisation du mot de passe. Vérifiez votre boîte de réception et les spams."],
-"Tablobò":["Dashboard","Panel","Tableau de bord"],
-"Kòmand":["Orders","Pedidos","Commandes"],
-"Pwodwi":["Products","Productos","Produits"],
-"Livrezon":["Shipping","Envíos","Livraison"],
-"Paj":["Pages","Páginas","Pages"],
-"Espas":["Storage","Almacenamiento","Stockage"],
-"Aktive Face ID":["Enable Face ID / Touch ID","Activar Face ID / Touch ID","Activer Face ID / Touch ID"],
-"Soti":["Sign out","Cerrar sesión","Déconnexion"],
-"Chajman…":["Loading…","Cargando…","Chargement…"],
-"Vizit jodi a":["Visits today","Visitas de hoy","Visites aujourd’hui"],
-"Vizit 7 jou":["Visits (7 days)","Visitas (7 días)","Visites (7 jours)"],
-"Kòmand total":["Total orders","Pedidos totales","Total des commandes"],
-"Kòmand nouvo":["New orders","Pedidos nuevos","Nouvelles commandes"],
-"Revni (peman)":["Revenue (payments)","Ingresos (pagos)","Revenus (paiements)"],
-"Vizit chak jou (7 dènye jou)":["Daily visits (last 7 days)","Visitas diarias (últimos 7 días)","Visites quotidiennes (7 derniers jours)"],
-"Kòmand yo":["Orders","Pedidos","Commandes"],
-"Poko gen kòmand.":["No orders yet.","Todavía no hay pedidos.","Aucune commande pour le moment."],
-"— Konpayi livrezon —":["— Shipping company —","— Empresa de envío —","— Transporteur —"],
-"Nimewo swivi":["Tracking number","Número de seguimiento","Numéro de suivi"],
-"Sove":["Save","Guardar","Enregistrer"],
-"Voye bay livrezon":["Send to shipping company","Enviar a la empresa de envío","Envoyer au transporteur"],
-"Chwazi yon konpayi dabò":["Choose a shipping company first.","Primero selecciona una empresa de envío.","Veuillez d’abord choisir un transporteur."],
-"Konpayi a pa gen imèl ni telefòn":["The company has no email or phone number.","La empresa no tiene correo ni teléfono.","Le transporteur n’a ni e-mail ni numéro de téléphone."],
-"Chwazi yon foto valab.":["Choose a valid image.","Selecciona una imagen válida.","Choisissez une image valide."],
-"Konpresyon foto a echwe":["Image compression failed","Falló la compresión de la imagen","Échec de la compression de l’image"],
-"Konpresyon foto a echwe.":["Image compression failed.","Falló la compresión de la imagen.","Échec de la compression de l’image."],
-"Foto a pa ka li":["The image could not be read.","No se pudo leer la imagen.","Impossible de lire l’image."],
-"Foto a twò gwo. Maksimòm lan se 8 MB apre konpresyon.":["The image is too large. Maximum size after compression is 8 MB.","La imagen es demasiado grande. El máximo después de comprimirla es 8 MB.","L’image est trop volumineuse. La taille maximale après compression est de 8 Mo."],
-"Sesyon admin lan fini. Rekonekte.":["Admin session expired. Please sign in again.","La sesión de administrador ha caducado. Inicia sesión de nuevo.","La session administrateur a expiré. Veuillez vous reconnecter."],
-"Pa kapab prepare upload Cloudflare R2.":["Could not prepare the Cloudflare R2 upload.","No se pudo preparar la carga en Cloudflare R2.","Impossible de préparer le téléversement vers Cloudflare R2."],
-"Upload Cloudflare R2 echwe (":["Cloudflare R2 upload failed (","Falló la carga en Cloudflare R2 (","Échec du téléversement vers Cloudflare R2 ("],
-"). Verifye CORS bucket R2 la.":["). Check the R2 bucket CORS settings.","). Comprueba la configuración CORS del bucket R2.","). Vérifiez les paramètres CORS du bucket R2."],
-"Pa kapab efase foto a nan R2.":["Could not delete the image from R2.","No se pudo eliminar la imagen de R2.","Impossible de supprimer l’image de R2."],
-"Pwodwi sove. Nouvo foto a mete, ansyen foto a efase ✓":["Product saved. New image uploaded and old image deleted ✓","Producto guardado. Nueva imagen cargada y anterior eliminada ✓","Produit enregistré. Nouvelle image téléversée et ancienne supprimée ✓"],
-"Pwodwi sove, men ansyen foto a pa efase:":["Product saved, but the old image was not deleted:","Producto guardado, pero no se eliminó la imagen anterior:","Produit enregistré, mais l’ancienne image n’a pas été supprimée :"],
-"Pwodwi sove ✓":["Product saved ✓","Producto guardado ✓","Produit enregistré ✓"],
-"Foto a sou R2.":["Image stored in R2.","Imagen guardada en R2.","Image stockée dans R2."],
-"Pwodwi a pa efase:":["Product was not deleted:","No se eliminó el producto:","Le produit n’a pas été supprimé :"],
-"Pwodwi a efase, men foto a toujou nan R2:":["Product deleted, but the image is still in R2:","Producto eliminado, pero la imagen sigue en R2:","Produit supprimé, mais l’image est toujours dans R2 :"],
-"Pwodwi ak foto li efase ✓":["Product and its image deleted ✓","Producto y su imagen eliminados ✓","Produit et image supprimés ✓"],
-"Pwodwi efase ✓":["Product deleted ✓","Producto eliminado ✓","Produit supprimé ✓"],
-"Erè chaje pwodwi:":["Error loading products:","Error al cargar productos:","Erreur de chargement des produits :"],
-"Erè pandan sove pwodwi a":["Error saving product","Error al guardar el producto","Erreur lors de l’enregistrement du produit"],
-"Foto yo ale nan Cloudflare R2. Lè ou efase yon pwodwi oswa ranplase foto li, Admin ap eseye efase ansyen fichye R2 la tou pou ekonomize espas.":["Product images are stored in Cloudflare R2. When you delete a product or replace its image, Admin will also try to delete the old R2 file to save storage space.","Las imágenes de los productos se guardan en Cloudflare R2. Al eliminar un producto o reemplazar su imagen, Admin también intentará borrar el archivo anterior de R2 para ahorrar espacio.","Les images des produits sont stockées dans Cloudflare R2. Lorsque vous supprimez un produit ou remplacez son image, Admin essaiera également de supprimer l’ancien fichier R2 pour économiser de l’espace."],
-"Bonis":["Bonus","Bono","Bonus"],
-"Aktif":["Active","Activo","Actif"],
-"Efase pwodwi":["Delete product","Eliminar producto","Supprimer le produit"],
-"Nouvo pwodwi":["New product","Nuevo producto","Nouveau produit"],
-"Ap sove…":["Saving…","Guardando…","Enregistrement…"],
-"Ap efase…":["Deleting…","Eliminando…","Suppression…"],
-"Ou sèten ou vle efase pwodwi ":[ "Are you sure you want to delete product ", "¿Seguro que quieres eliminar el producto ", "Voulez-vous vraiment supprimer le produit "],
-"? Foto pwodwi a ap efase nan R2 tou. Kòmand ki deja fèt yo pap efase.":["? The product image will also be deleted from R2. Existing orders will not be deleted.","? La imagen del producto también se eliminará de R2. Los pedidos existentes no se eliminarán.","? L’image du produit sera également supprimée de R2. Les commandes existantes ne seront pas supprimées."],
-"Konpayi livrezon":["Shipping companies","Empresas de envío","Transporteurs"],
-"Non":["Name","Nombre","Nom"],
-"Imèl":["Email","Correo electrónico","E-mail"],
-"WhatsApp (ex 509xxxxxxxx)":["WhatsApp (e.g. 509xxxxxxxx)","WhatsApp (ej. 509xxxxxxxx)","WhatsApp (ex. 509xxxxxxxx)"],
-"Ajoute":["Add","Añadir","Ajouter"],
-"Efase":["Delete","Eliminar","Supprimer"],
-"Efase?":["Delete?","¿Eliminar?","Supprimer ?"],
-"Gwo tit paj dakèy":["Homepage headline","Título de la página de inicio","Titre de la page d’accueil"],
-"Sou-tit":["Subtitle","Subtítulo","Sous-titre"],
-"Anons (ba anwo sit la)":["Announcement (top bar)","Anuncio (barra superior)","Annonce (barre supérieure)"],
-"Edite paj la":["Edit page","Editar página","Modifier la page"],
-"Espas Cloudflare R2":["Cloudflare R2 Storage","Almacenamiento Cloudflare R2","Stockage Cloudflare R2"],
-"Foto ki pa nan okenn pwodwi ankò (ansyen foto, upload ki pa fini) ka efase apre verifikasyon. Foto ki gen mwens pase 1 è pa janm touche. Efasman fèt sèlman lè ou peze bouton an epi konfime.":["Images that are no longer linked to a product (old images or incomplete uploads) can be deleted after review. Images less than 1 hour old are never touched. Deletion happens only when you press the button and confirm.","Las imágenes que ya no están vinculadas a ningún producto (imágenes antiguas o cargas incompletas) se pueden eliminar después de revisarlas. Las imágenes de menos de 1 hora nunca se tocan. La eliminación solo ocurre cuando pulsas el botón y confirmas.","Les images qui ne sont plus liées à un produit (anciennes images ou téléversements incomplets) peuvent être supprimées après vérification. Les images de moins d’une heure ne sont jamais touchées. La suppression n’a lieu que lorsque vous appuyez sur le bouton et confirmez."],
-"Ap analize…":["Scanning…","Analizando…","Analyse…"],
-"Fichye total":["Total files","Archivos totales","Nombre total de fichiers"],
-"Ap itilize":["In use","En uso","Utilisés"],
-"Pa itilize":["Unused","Sin usar","Inutilisés"],
-"Efase ":[ "Delete ", "Eliminar ", "Supprimer "],
-" fichye ki pa itilize":[" unused files"," archivos sin usar"," fichiers inutilisés"],
-"nèt nan R2? Sa pa ka anile.":["permanently from R2? This cannot be undone.","permanentemente de R2? Esta acción no se puede deshacer.","définitivement de R2 ? Cette action est irréversible."],
-"Erè:":["Error:","Error:","Erreur :"],
-"Pa kapab konekte ak Supabase:":["Could not connect to Supabase:","No se pudo conectar con Supabase:","Impossible de se connecter à Supabase :"],
-"nouvo":["New","Nuevo","Nouveau"],
-"peye":["Paid","Pagado","Payé"],
-"nan fabrikasyon":["In production","En producción","En production"],
-"voye":["Shipped","Enviado","Expédié"],
-"livre":["Delivered","Entregado","Livré"],
-"anile":["Cancelled","Cancelado","Annulé"],
-"Lòt":["Other","Otro","Autre"]
+/* =====================================================================
+   TRANSLATIONS — English, Español, Français, Kreyòl
+   (order statuses are stored in the database with fixed codes; only the labels change)
+   ===================================================================== */
+const LANGS={en:'English',es:'Español',fr:'Français',ht:'Kreyòl'};
+const LOC={en:'en-US',es:'es',fr:'fr',ht:'fr'};
+const I18N={
+en:{
+ brand:'Touli Admin',store:'Store management',language:'Language',signOut:'Sign out',viewStore:'View store',loading:'Loading…',save:'Save',saving:'Saving…',saved:'Saved ✓',add:'Add',remove:'Delete',removing:'Deleting…',
+ nav_dash:'Dashboard',nav_orders:'Orders',nav_prod:'Products',nav_car:'Delivery',nav_page:'Page',nav_space:'Storage',
+ sub_dash:'How your store is doing',sub_orders:'Update status and send to delivery',sub_prod:'Prices, photos and categories',sub_car:'Who delivers your orders',sub_page:'Texts shown on the store',sub_space:'Cloudflare R2 photo storage',
+ loginSub:'Sign in to manage the store',email:'Email',adminEmail:'Admin email',password:'Password',supaPassword:'Supabase password',signIn:'Sign in',signingIn:'Signing in…',forgot:'I forgot my password',sending:'Sending…',
+ bioHint:'After your first sign-in you can turn on Face ID / Touch ID on this device.',enterBoth:'Enter your email and password.',enterEmail:'Enter the admin email first.',
+ invalidLogin:'Wrong email or password. Check the account in Supabase → Authentication → Users.',resetSent:'If this email has an account, Supabase will send a link to change the password. Check your inbox and Spam.',
+ notAdmin:'This account is not an admin. Check public.admins and the is_admin() function.',adminFail:'Admin check failed: ',cantConnect:'Could not connect to Supabase: ',
+ lockText:'Your admin session is still signed in. Confirm it is you.',bioUnlock:'Unlock with Face ID / Touch ID',verifying:'Verifying…',bioFailed:'Verification failed. Try your password.',usePassword:'Use email and password instead',
+ bioEnable:'Turn on Face ID',bioNoSupport:'Face ID / Touch ID needs HTTPS and a browser that supports WebAuthn.',bioOn:'Face ID / Touch ID turned on for this device ✓',bioErr:'Could not turn it on: ',bioTry:'Try again.',
+ newPwTitle:'Choose a new password',newPwSub:'Enter the new password for your admin account.',newPw:'New password (8+ characters)',savePw:'Save password',pwShort:'Use at least 8 characters.',pwDone:'Password updated ✓',
+ cfgTitle:'Supabase is not set up yet',cfg1:'Open config.js in the project, add the Project URL and anon/public key, then redeploy on Vercel.',cfg2:'Never put the service_role key or the R2 secret in config.js.',
+ vToday:'Visits today',v7:'Visits (7 days)',oTotal:'Total orders',oNew:'New orders',revenue:'Revenue',vDaily:'Visits per day (last 7 days)',
+ noOrders:'No orders yet.',pickCarrier:'— Carrier —',tracking:'Tracking no.',sendDelivery:'Send to delivery',chooseCarrierFirst:'Choose a delivery company first.',noContact:'This company has no email or phone.',
+ st_nouvo:'New',st_peye:'Paid',st_nan_fabrikasyon:'In production',st_voye:'Shipped',st_livre:'Delivered',st_anile:'Cancelled',
+ msgOrder:'Order',msgCustomer:'Customer',msgAddress:'Address',msgItems:'Items',
+ prodHint:'Photos go to Cloudflare R2. When you delete a product or replace its photo, Admin also tries to delete the old R2 file to save space.',newProduct:'+ New',pName:'Name',pPrice:'Price ($)',pBonus:'Bonus offer',pCat:'Category',pActive:'Visible on store',pPhoto:'Photo',
+ savedPhoto:'Product saved ✓ Photo uploaded.',savedReplaced:'Product saved. New photo set, old photo deleted ✓',savedOldKept:'Product saved, but the old photo was not deleted: ',saveErr:'Error while saving the product',
+ confirmDel:'Delete the product "{name}"? Its photo will also be deleted from R2. Orders already placed are not affected.',delDone:'Product deleted ✓',delFull:'Product and photo deleted ✓',delPhotoLeft:'Product deleted, but the photo is still in R2: ',delErr:'Product was not deleted: ',loadErr:'Could not load products: ',
+ carTitle:'Delivery companies',cName:'Name',cEmail:'Email',cPhone:'WhatsApp (e.g. 509xxxxxxxx)',confirmShort:'Delete?',
+ bannerTitle:'Home page headline',bannerSub:'Sub-headline',announce:'Announcement (top bar of the store)',announceHint:'Leave empty to hide the announcement bar.',
+ spaceDesc:'Photos not used by any product anymore (old photos, unfinished uploads) can be deleted after checking. Photos newer than 1 hour are never touched. Deleting only happens when you press the button and confirm.',analyzing:'Analyzing…',totalFiles:'Total files',inUse:'In use',unused:'Unused',deleteN:'Delete {n} unused files',confirmN:'Permanently delete {n} files ({size}) from R2? This cannot be undone.',deletedN:'Deleted {n} files · {size} freed ✓',errPrefix:'Error: ',
+ imgInvalid:'Choose a valid photo.',imgCompress:'Photo compression failed.',imgBig:'Photo is too big. Maximum is 8 MB after compression.',sessionEnd:'Admin session expired. Sign in again.',uploadPrep:'Could not prepare the Cloudflare R2 upload.',uploadFail:'Cloudflare R2 upload failed ({status}). Check the R2 bucket CORS.',imgRead:'The photo cannot be read.',
+ api_login:'Admin login required.',api_only:'Admin access only.',api_size:'Photo must be smaller than 8 MB.',api_cfg:'Supabase/R2 configuration is incomplete in Vercel (check R2_PUBLIC_URL).',api_del:'Could not delete the photo from R2.',api_link:'Could not create the R2 upload link.',api_clean:'R2 cleanup failed.',api_webp:'Only WebP photos are accepted.',api_folder:'Only photos in the products folder can be deleted.',api_session:'Admin session is not valid.',api_bucket:'Photo URL is not from the configured R2 bucket.'},
+es:{
+ brand:'Touli Admin',store:'Gestión de la tienda',language:'Idioma',signOut:'Cerrar sesión',viewStore:'Ver tienda',loading:'Cargando…',save:'Guardar',saving:'Guardando…',saved:'Guardado ✓',add:'Añadir',remove:'Eliminar',removing:'Eliminando…',
+ nav_dash:'Panel',nav_orders:'Pedidos',nav_prod:'Productos',nav_car:'Envíos',nav_page:'Página',nav_space:'Espacio',
+ sub_dash:'Cómo va tu tienda',sub_orders:'Actualiza el estado y envía a reparto',sub_prod:'Precios, fotos y categorías',sub_car:'Quién entrega tus pedidos',sub_page:'Textos que se ven en la tienda',sub_space:'Almacenamiento de fotos Cloudflare R2',
+ loginSub:'Inicia sesión para gestionar la tienda',email:'Correo',adminEmail:'Correo del administrador',password:'Contraseña',supaPassword:'Contraseña de Supabase',signIn:'Entrar',signingIn:'Entrando…',forgot:'Olvidé mi contraseña',sending:'Enviando…',
+ bioHint:'Después del primer inicio de sesión puedes activar Face ID / Touch ID en este dispositivo.',enterBoth:'Escribe tu correo y contraseña.',enterEmail:'Escribe primero el correo del administrador.',
+ invalidLogin:'Correo o contraseña incorrectos. Revisa la cuenta en Supabase → Authentication → Users.',resetSent:'Si este correo tiene una cuenta, Supabase enviará un enlace para cambiar la contraseña. Revisa tu bandeja y el spam.',
+ notAdmin:'Esta cuenta no es administradora. Revisa public.admins y la función is_admin().',adminFail:'Falló la verificación de administrador: ',cantConnect:'No se pudo conectar con Supabase: ',
+ lockText:'Tu sesión de administrador sigue abierta. Confirma que eres tú.',bioUnlock:'Desbloquear con Face ID / Touch ID',verifying:'Verificando…',bioFailed:'La verificación falló. Prueba con tu contraseña.',usePassword:'Usar correo y contraseña',
+ bioEnable:'Activar Face ID',bioNoSupport:'Face ID / Touch ID necesita HTTPS y un navegador compatible con WebAuthn.',bioOn:'Face ID / Touch ID activado en este dispositivo ✓',bioErr:'No se pudo activar: ',bioTry:'Inténtalo de nuevo.',
+ newPwTitle:'Elige una nueva contraseña',newPwSub:'Escribe la nueva contraseña de tu cuenta de administrador.',newPw:'Nueva contraseña (8+ caracteres)',savePw:'Guardar contraseña',pwShort:'Usa al menos 8 caracteres.',pwDone:'Contraseña actualizada ✓',
+ cfgTitle:'Supabase aún no está configurado',cfg1:'Abre config.js en el proyecto, añade la Project URL y la clave anon/pública, y vuelve a desplegar en Vercel.',cfg2:'Nunca pongas la clave service_role ni el secreto de R2 en config.js.',
+ vToday:'Visitas hoy',v7:'Visitas (7 días)',oTotal:'Pedidos totales',oNew:'Pedidos nuevos',revenue:'Ingresos',vDaily:'Visitas por día (últimos 7 días)',
+ noOrders:'Todavía no hay pedidos.',pickCarrier:'— Transporte —',tracking:'N.º seguimiento',sendDelivery:'Enviar a reparto',chooseCarrierFirst:'Elige primero una empresa de envío.',noContact:'Esta empresa no tiene correo ni teléfono.',
+ st_nouvo:'Nuevo',st_peye:'Pagado',st_nan_fabrikasyon:'En producción',st_voye:'Enviado',st_livre:'Entregado',st_anile:'Cancelado',
+ msgOrder:'Pedido',msgCustomer:'Cliente',msgAddress:'Dirección',msgItems:'Productos',
+ prodHint:'Las fotos van a Cloudflare R2. Al eliminar un producto o cambiar su foto, Admin también intenta borrar el archivo antiguo de R2 para ahorrar espacio.',newProduct:'+ Nuevo',pName:'Nombre',pPrice:'Precio ($)',pBonus:'Oferta extra',pCat:'Categoría',pActive:'Visible en la tienda',pPhoto:'Foto',
+ savedPhoto:'Producto guardado ✓ Foto subida.',savedReplaced:'Producto guardado. Foto nueva puesta, foto antigua eliminada ✓',savedOldKept:'Producto guardado, pero no se eliminó la foto antigua: ',saveErr:'Error al guardar el producto',
+ confirmDel:'¿Eliminar el producto "{name}"? Su foto también se borrará de R2. Los pedidos ya hechos no se ven afectados.',delDone:'Producto eliminado ✓',delFull:'Producto y foto eliminados ✓',delPhotoLeft:'Producto eliminado, pero la foto sigue en R2: ',delErr:'No se eliminó el producto: ',loadErr:'No se pudieron cargar los productos: ',
+ carTitle:'Empresas de envío',cName:'Nombre',cEmail:'Correo',cPhone:'WhatsApp (ej. 509xxxxxxxx)',confirmShort:'¿Eliminar?',
+ bannerTitle:'Título de la página de inicio',bannerSub:'Subtítulo',announce:'Anuncio (barra superior de la tienda)',announceHint:'Déjalo vacío para ocultar la barra de anuncio.',
+ spaceDesc:'Las fotos que ya no usa ningún producto (fotos antiguas, subidas sin terminar) se pueden eliminar tras revisarlas. Las fotos de menos de 1 hora nunca se tocan. Solo se elimina cuando pulsas el botón y confirmas.',analyzing:'Analizando…',totalFiles:'Archivos totales',inUse:'En uso',unused:'Sin usar',deleteN:'Eliminar {n} archivos sin usar',confirmN:'¿Eliminar definitivamente {n} archivos ({size}) de R2? No se puede deshacer.',deletedN:'Eliminados {n} archivos · {size} liberados ✓',errPrefix:'Error: ',
+ imgInvalid:'Elige una foto válida.',imgCompress:'Falló la compresión de la foto.',imgBig:'La foto es demasiado grande. El máximo es 8 MB tras la compresión.',sessionEnd:'La sesión de administrador caducó. Inicia sesión de nuevo.',uploadPrep:'No se pudo preparar la subida a Cloudflare R2.',uploadFail:'Falló la subida a Cloudflare R2 ({status}). Revisa el CORS del bucket R2.',imgRead:'No se puede leer la foto.',
+ api_login:'Se requiere iniciar sesión como administrador.',api_only:'Solo acceso de administrador.',api_size:'La foto debe pesar menos de 8 MB.',api_cfg:'La configuración de Supabase/R2 está incompleta en Vercel (revisa R2_PUBLIC_URL).',api_del:'No se pudo eliminar la foto de R2.',api_link:'No se pudo crear el enlace de subida a R2.',api_clean:'Falló la limpieza de R2.',api_webp:'Solo se aceptan fotos WebP.',api_folder:'Solo se pueden eliminar fotos de la carpeta products.',api_session:'La sesión de administrador no es válida.',api_bucket:'La URL de la foto no pertenece al bucket R2 configurado.'},
+fr:{
+ brand:'Touli Admin',store:'Gestion de la boutique',language:'Langue',signOut:'Se déconnecter',viewStore:'Voir la boutique',loading:'Chargement…',save:'Enregistrer',saving:'Enregistrement…',saved:'Enregistré ✓',add:'Ajouter',remove:'Supprimer',removing:'Suppression…',
+ nav_dash:'Tableau de bord',nav_orders:'Commandes',nav_prod:'Produits',nav_car:'Livraison',nav_page:'Page',nav_space:'Stockage',
+ sub_dash:'Où en est votre boutique',sub_orders:'Mettez à jour le statut et envoyez au livreur',sub_prod:'Prix, photos et catégories',sub_car:'Qui livre vos commandes',sub_page:'Textes affichés sur la boutique',sub_space:'Stockage des photos Cloudflare R2',
+ loginSub:'Connectez-vous pour gérer la boutique',email:'E-mail',adminEmail:'E-mail de l’administrateur',password:'Mot de passe',supaPassword:'Mot de passe Supabase',signIn:'Se connecter',signingIn:'Connexion…',forgot:'J’ai oublié mon mot de passe',sending:'Envoi…',
+ bioHint:'Après la première connexion, vous pouvez activer Face ID / Touch ID sur cet appareil.',enterBoth:'Saisissez votre e-mail et votre mot de passe.',enterEmail:'Saisissez d’abord l’e-mail de l’administrateur.',
+ invalidLogin:'E-mail ou mot de passe incorrect. Vérifiez le compte dans Supabase → Authentication → Users.',resetSent:'Si cet e-mail a un compte, Supabase enverra un lien pour changer le mot de passe. Vérifiez votre boîte de réception et les spams.',
+ notAdmin:'Ce compte n’est pas administrateur. Vérifiez public.admins et la fonction is_admin().',adminFail:'La vérification administrateur a échoué : ',cantConnect:'Connexion à Supabase impossible : ',
+ lockText:'Votre session administrateur est toujours ouverte. Confirmez que c’est bien vous.',bioUnlock:'Déverrouiller avec Face ID / Touch ID',verifying:'Vérification…',bioFailed:'Échec de la vérification. Essayez votre mot de passe.',usePassword:'Utiliser l’e-mail et le mot de passe',
+ bioEnable:'Activer Face ID',bioNoSupport:'Face ID / Touch ID nécessite HTTPS et un navigateur compatible WebAuthn.',bioOn:'Face ID / Touch ID activé sur cet appareil ✓',bioErr:'Activation impossible : ',bioTry:'Réessayez.',
+ newPwTitle:'Choisissez un nouveau mot de passe',newPwSub:'Saisissez le nouveau mot de passe de votre compte administrateur.',newPw:'Nouveau mot de passe (8 caractères min.)',savePw:'Enregistrer le mot de passe',pwShort:'Utilisez au moins 8 caractères.',pwDone:'Mot de passe mis à jour ✓',
+ cfgTitle:'Supabase n’est pas encore configuré',cfg1:'Ouvrez config.js dans le projet, ajoutez la Project URL et la clé anon/publique, puis redéployez sur Vercel.',cfg2:'Ne mettez jamais la clé service_role ni le secret R2 dans config.js.',
+ vToday:'Visites aujourd’hui',v7:'Visites (7 jours)',oTotal:'Commandes totales',oNew:'Nouvelles commandes',revenue:'Revenus',vDaily:'Visites par jour (7 derniers jours)',
+ noOrders:'Aucune commande pour le moment.',pickCarrier:'— Transporteur —',tracking:'N° de suivi',sendDelivery:'Envoyer au livreur',chooseCarrierFirst:'Choisissez d’abord un transporteur.',noContact:'Ce transporteur n’a ni e-mail ni téléphone.',
+ st_nouvo:'Nouvelle',st_peye:'Payée',st_nan_fabrikasyon:'En fabrication',st_voye:'Expédiée',st_livre:'Livrée',st_anile:'Annulée',
+ msgOrder:'Commande',msgCustomer:'Client',msgAddress:'Adresse',msgItems:'Articles',
+ prodHint:'Les photos vont sur Cloudflare R2. Quand vous supprimez un produit ou remplacez sa photo, Admin essaie aussi de supprimer l’ancien fichier R2 pour gagner de la place.',newProduct:'+ Nouveau',pName:'Nom',pPrice:'Prix ($)',pBonus:'Offre bonus',pCat:'Catégorie',pActive:'Visible dans la boutique',pPhoto:'Photo',
+ savedPhoto:'Produit enregistré ✓ Photo envoyée.',savedReplaced:'Produit enregistré. Nouvelle photo en place, ancienne photo supprimée ✓',savedOldKept:'Produit enregistré, mais l’ancienne photo n’a pas été supprimée : ',saveErr:'Erreur lors de l’enregistrement du produit',
+ confirmDel:'Supprimer le produit « {name} » ? Sa photo sera aussi supprimée de R2. Les commandes déjà passées ne sont pas touchées.',delDone:'Produit supprimé ✓',delFull:'Produit et photo supprimés ✓',delPhotoLeft:'Produit supprimé, mais la photo est toujours dans R2 : ',delErr:'Le produit n’a pas été supprimé : ',loadErr:'Impossible de charger les produits : ',
+ carTitle:'Transporteurs',cName:'Nom',cEmail:'E-mail',cPhone:'WhatsApp (ex. 509xxxxxxxx)',confirmShort:'Supprimer ?',
+ bannerTitle:'Titre de la page d’accueil',bannerSub:'Sous-titre',announce:'Annonce (bandeau en haut de la boutique)',announceHint:'Laissez vide pour masquer le bandeau d’annonce.',
+ spaceDesc:'Les photos qui ne sont plus utilisées par aucun produit (anciennes photos, envois inachevés) peuvent être supprimées après vérification. Les photos de moins d’1 heure ne sont jamais touchées. La suppression n’a lieu que si vous appuyez sur le bouton et confirmez.',analyzing:'Analyse…',totalFiles:'Fichiers au total',inUse:'Utilisés',unused:'Inutilisés',deleteN:'Supprimer {n} fichiers inutilisés',confirmN:'Supprimer définitivement {n} fichiers ({size}) de R2 ? Action irréversible.',deletedN:'{n} fichiers supprimés · {size} libérés ✓',errPrefix:'Erreur : ',
+ imgInvalid:'Choisissez une photo valide.',imgCompress:'La compression de la photo a échoué.',imgBig:'La photo est trop grande. Maximum 8 Mo après compression.',sessionEnd:'La session administrateur a expiré. Reconnectez-vous.',uploadPrep:'Impossible de préparer l’envoi vers Cloudflare R2.',uploadFail:'Échec de l’envoi vers Cloudflare R2 ({status}). Vérifiez le CORS du bucket R2.',imgRead:'La photo est illisible.',
+ api_login:'Connexion administrateur requise.',api_only:'Accès réservé à l’administrateur.',api_size:'La photo doit faire moins de 8 Mo.',api_cfg:'La configuration Supabase/R2 est incomplète dans Vercel (vérifiez R2_PUBLIC_URL).',api_del:'Impossible de supprimer la photo de R2.',api_link:'Impossible de créer le lien d’envoi R2.',api_clean:'Le nettoyage de R2 a échoué.',api_webp:'Seules les photos WebP sont acceptées.',api_folder:'Seules les photos du dossier products peuvent être supprimées.',api_session:'La session administrateur n’est pas valide.',api_bucket:'L’URL de la photo ne vient pas du bucket R2 configuré.'},
+ht:{
+ brand:'Touli Admin',store:'Jesyon boutik la',language:'Lang',signOut:'Soti',viewStore:'Gade boutik la',loading:'Ap chaje…',save:'Sove',saving:'Ap sove…',saved:'Sove ✓',add:'Ajoute',remove:'Efase',removing:'Ap efase…',
+ nav_dash:'Tablo',nav_orders:'Kòmand',nav_prod:'Pwodwi',nav_car:'Livrezon',nav_page:'Paj',nav_space:'Espas',
+ sub_dash:'Kijan boutik la ap mache',sub_orders:'Chanje estati epi voye bay livrezon',sub_prod:'Pri, foto ak kategori',sub_car:'Ki moun ki livre kòmand ou yo',sub_page:'Tèks ki parèt sou boutik la',sub_space:'Espas foto Cloudflare R2',
+ loginSub:'Konekte pou jere boutik la',email:'Imèl',adminEmail:'Imèl administratè a',password:'Modpas',supaPassword:'Modpas Supabase la',signIn:'Konekte',signingIn:'Ap konekte…',forgot:'Mwen bliye modpas mwen',sending:'Ap voye…',
+ bioHint:'Apre premye koneksyon an, ou ka aktive Face ID / Touch ID sou aparèy sa a.',enterBoth:'Antre imèl ak modpas ou.',enterEmail:'Mete imèl administratè a anvan.',
+ invalidLogin:'Imèl oswa modpas la pa kòrèk. Verifye kont lan nan Supabase → Authentication → Users.',resetSent:'Si imèl sa a gen yon kont, Supabase ap voye yon lyen pou chanje modpas la. Verifye bwat resepsyon ak Spam.',
+ notAdmin:'Kont sa a pa admin. Verifye public.admins ak fonksyon is_admin().',adminFail:'Verifikasyon admin echwe: ',cantConnect:'Pa kapab konekte ak Supabase: ',
+ lockText:'Sesyon admin ou an toujou konekte. Konfime se ou menm.',bioUnlock:'Louvri ak Face ID / Touch ID',verifying:'Ap verifye…',bioFailed:'Verifikasyon an echwe. Eseye modpas ou.',usePassword:'Sèvi ak imèl ak modpas pito',
+ bioEnable:'Aktive Face ID',bioNoSupport:'Face ID / Touch ID mande HTTPS ak yon navigatè ki sipòte WebAuthn.',bioOn:'Face ID / Touch ID aktive sou aparèy sa a ✓',bioErr:'Aktivasyon an echwe: ',bioTry:'Eseye ankò.',
+ newPwTitle:'Chwazi yon nouvo modpas',newPwSub:'Antre nouvo modpas pou kont admin ou an.',newPw:'Nouvo modpas (omwen 8 karaktè)',savePw:'Sove modpas la',pwShort:'Itilize omwen 8 karaktè.',pwDone:'Modpas la chanje ✓',
+ cfgTitle:'Supabase poko konfigire',cfg1:'Louvri config.js nan pwojè a, mete Project URL ak anon/public key, epi redeploy sou Vercel.',cfg2:'Pa janm mete service_role oswa R2 Secret Key nan config.js.',
+ vToday:'Vizit jodi a',v7:'Vizit 7 jou',oTotal:'Kòmand total',oNew:'Kòmand nouvo',revenue:'Revni',vDaily:'Vizit chak jou (7 dènye jou)',
+ noOrders:'Poko gen kòmand.',pickCarrier:'— Livrezon —',tracking:'Nimewo swivi',sendDelivery:'Voye bay livrezon',chooseCarrierFirst:'Chwazi yon konpayi dabò.',noContact:'Konpayi a pa gen imèl ni telefòn.',
+ st_nouvo:'Nouvo',st_peye:'Peye',st_nan_fabrikasyon:'Nan fabrikasyon',st_voye:'Voye',st_livre:'Livre',st_anile:'Anile',
+ msgOrder:'Kòmand',msgCustomer:'Kliyan',msgAddress:'Adrès',msgItems:'Pwodwi',
+ prodHint:'Foto yo ale nan Cloudflare R2. Lè ou efase yon pwodwi oswa ranplase foto li, Admin ap eseye efase ansyen fichye R2 la tou pou ekonomize espas.',newProduct:'+ Nouvo',pName:'Non',pPrice:'Pri ($)',pBonus:'Bonis',pCat:'Kategori',pActive:'Vizib sou boutik la',pPhoto:'Foto',
+ savedPhoto:'Pwodwi sove ✓ Foto a mete.',savedReplaced:'Pwodwi sove. Nouvo foto a mete, ansyen foto a efase ✓',savedOldKept:'Pwodwi sove, men ansyen foto a pa efase: ',saveErr:'Erè pandan sove pwodwi a',
+ confirmDel:'Ou sèten ou vle efase pwodwi "{name}"? Foto pwodwi a ap efase nan R2 tou. Kòmand ki deja fèt yo pap efase.',delDone:'Pwodwi efase ✓',delFull:'Pwodwi ak foto li efase ✓',delPhotoLeft:'Pwodwi a efase, men foto a toujou nan R2: ',delErr:'Pwodwi a pa efase: ',loadErr:'Erè chaje pwodwi: ',
+ carTitle:'Konpayi livrezon',cName:'Non',cEmail:'Imèl',cPhone:'WhatsApp (ex 509xxxxxxxx)',confirmShort:'Efase?',
+ bannerTitle:'Gwo tit paj dakèy',bannerSub:'Sou-tit',announce:'Anons (ba anwo sit la)',announceHint:'Kite l vid pou kache ba anons lan.',
+ spaceDesc:'Foto ki pa nan okenn pwodwi ankò (ansyen foto, upload ki pa fini) ka efase apre verifikasyon. Foto ki gen mwens pase 1 è pa janm touche. Efasman fèt sèlman lè ou peze bouton an epi konfime.',analyzing:'Ap analize…',totalFiles:'Fichye total',inUse:'Ap itilize',unused:'Pa itilize',deleteN:'Efase {n} fichye ki pa itilize',confirmN:'Efase {n} fichye ({size}) nèt nan R2? Sa pa ka anile.',deletedN:'Efase {n} fichye · {size} libere ✓',errPrefix:'Erè: ',
+ imgInvalid:'Chwazi yon foto valab.',imgCompress:'Konpresyon foto a echwe.',imgBig:'Foto a twò gwo. Maksimòm lan se 8 MB apre konpresyon.',sessionEnd:'Sesyon admin lan fini. Rekonekte.',uploadPrep:'Pa kapab prepare upload Cloudflare R2.',uploadFail:'Upload Cloudflare R2 echwe ({status}). Verifye CORS bucket R2 la.',imgRead:'Foto a pa ka li.',
+ api_login:'Admin login nesesè.',api_only:'Aksè admin sèlman.',api_size:'Foto a dwe pi piti pase 8 MB.',api_cfg:'Konfigirasyon Supabase/R2 la pa konplè nan Vercel (verifye R2_PUBLIC_URL).',api_del:'Pa kapab efase foto a nan R2.',api_link:'Pa kapab kreye lyen upload R2 la.',api_clean:'Pa kapab netwaye R2.',api_webp:'Se foto WebP sèlman ki aksepte.',api_folder:'Se foto ki nan folder products la sèlman Admin ka efase.',api_session:'Sesyon admin lan pa valab.',api_bucket:'URL foto a pa soti nan bucket R2 ki konfigire a.'}
 };
-function adminT(value){
- const str=String(value??'');
- const idx={en:0,es:1,fr:2}[adminLang];
- let m;
- if((m=str.match(/^🗑️ Efase (\\d+) fichye ki pa itilize$/)))return ['🗑️ Delete '+m[1]+' unused files','🗑️ Eliminar '+m[1]+' archivos sin usar','🗑️ Supprimer '+m[1]+' fichiers inutilisés'][idx];
- if((m=str.match(/^Efase (\\d+) fichye ki pa itilize$/)))return ['Delete '+m[1]+' unused files','Eliminar '+m[1]+' archivos sin usar','Supprimer '+m[1]+' fichiers inutilisés'][idx];
- if((m=str.match(/^Efase (\\d+) fichye \\((.+)\\) nèt nan R2\\? Sa pa ka anile\\.$/)))return ['Permanently delete '+m[1]+' files ('+m[2]+') from R2? This cannot be undone.','¿Eliminar permanentemente '+m[1]+' archivos ('+m[2]+') de R2? Esta acción no se puede deshacer.','Supprimer définitivement '+m[1]+' fichiers ('+m[2]+') de R2 ? Cette action est irréversible.'][idx];
- if((m=str.match(/^Efase (\\d+) fichye · (.+) libere ✓$/)))return ['Deleted '+m[1]+' files · '+m[2]+' freed ✓','Se eliminaron '+m[1]+' archivos · '+m[2]+' liberados ✓',' '+m[1]+' fichiers supprimés · '+m[2]+' libérés ✓'][idx];
- if((m=str.match(/^Ou sèten ou vle efase pwodwi "(.+)"\\? Foto pwodwi a ap efase nan R2 tou\\. Kòmand ki deja fèt yo pap efase\\.$/)))return ['Are you sure you want to delete product "'+m[1]+'"? Its image will also be deleted from R2. Existing orders will not be deleted.','¿Seguro que quieres eliminar el producto "'+m[1]+'"? Su imagen también se eliminará de R2. Los pedidos existentes no se eliminarán.','Voulez-vous vraiment supprimer le produit "'+m[1]+'"? Son image sera également supprimée de R2. Les commandes existantes ne seront pas supprimées.'][idx];
- if(ADMIN_DICTIONARY[str])return ADMIN_DICTIONARY[str][idx];
- const prefixes=Object.keys(ADMIN_DICTIONARY).filter(k=>k.endsWith(':')||k.endsWith(' ')||k.endsWith('(')).sort((a,b)=>b.length-a.length);
- for(const k of prefixes){if(str.startsWith(k))return ADMIN_DICTIONARY[k][idx]+str.slice(k.length);}
- return str;
-}
-const nativeAdminConfirm=window.confirm.bind(window);window.confirm=(message)=>nativeAdminConfirm(adminT(message));
-function setAdminLanguage(lang){if(!ADMIN_LANGS[lang])return;localStorage.setItem('touli_admin_lang',lang);location.reload();}
-function languagePicker(){return `<select aria-label="Admin language" title="Admin language" onchange="setAdminLanguage(this.value)" style="width:auto;min-width:112px;background:#181b22;border:1px solid #383d48;border-radius:9px;color:#eef0f4;padding:7px 9px">
-<option value="en" ${adminLang==='en'?'selected':''}>English</option><option value="es" ${adminLang==='es'?'selected':''}>Español</option><option value="fr" ${adminLang==='fr'?'selected':''}>Français</option></select>`;}
-function translateAdmin(){
- const walker=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);
- let n;while((n=walker.nextNode())){if(n.parentElement?.closest('[data-no-translate]'))continue;const v=n.nodeValue;if(v.trim()){const t=adminT(v.trim());if(t!==v.trim())n.nodeValue=v.replace(v.trim(),t);}}
- app.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{el.placeholder=adminT(el.placeholder)});
-}
-const adminObserver=new MutationObserver(()=>translateAdmin());
-adminObserver.observe(app,{childList:true,subtree:true,characterData:true});
+const CATN={Rings:{en:'Rings',es:'Anillos',fr:'Bagues',ht:'Bag'},Drinkware:{en:'Drinkware',es:'Bebidas',fr:'Boissons',ht:'Veso bwè'},Apparel:{en:'Apparel',es:'Ropa',fr:'Vêtements',ht:'Rad'},Prints:{en:'Prints',es:'Impresiones',fr:'Impressions',ht:'Enprime'},Accessories:{en:'Accessories',es:'Accesorios',fr:'Accessoires',ht:'Akseswa'},Bags:{en:'Bags',es:'Bolsas',fr:'Sacs',ht:'Sak'}};
+const CATS=Object.keys(CATN);
+const API_MAP={'Admin login required.':'api_login','Admin access only.':'api_only','Photo must be smaller than 8 MB.':'api_size','Supabase/R2 configuration is incomplete in Vercel.':'api_cfg','Could not delete the photo from R2.':'api_del','Could not create the R2 upload link.':'api_link','R2 cleanup failed.':'api_clean','Only WebP photos are accepted.':'api_webp','Only photos in the products folder can be deleted.':'api_folder','Admin session is not valid.':'api_session','Photo URL is not from the configured R2 bucket.':'api_bucket'};
 
-function configScreen(){
-  app.innerHTML=`<div class="center"><div class="box">${languagePicker()}<div class="logo">⚙️</div><h1>Touli Admin</h1><p class="mu">Supabase poko konfigire. Louvri <b>config.js</b> nan pwojè a, mete Project URL ak anon/public key, epi redeploy sou Vercel.</p><p class="mu">Pa mete service_role oswa R2 Secret Key nan config.js.</p></div></div>`;
-}
+let lang=(()=>{try{const s=localStorage.getItem('adminLang');if(LANGS[s])return s}catch(e){}const n=String(navigator.language||'en').slice(0,2).toLowerCase();return LANGS[n]?n:'en'})();
+const t=(k,v)=>{let s=(I18N[lang]&&I18N[lang][k])??I18N.en[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const apiErr=(m,fallback)=>{m=String(m||'');const k=API_MAP[m];return k?t(k):(m||fallback)};
+const catName=c=>(CATN[c]&&CATN[c][lang])||c;
+const langSelect=id=>`<select id="${id}" aria-label="${esc(t('language'))}">${Object.entries(LANGS).map(([k,n])=>`<option value="${k}" ${k===lang?'selected':''}>${n}</option>`).join('')}</select>`;
+function bindLang(id){const el=$(id);if(el)el.onchange=()=>{lang=el.value;try{localStorage.setItem('adminLang',lang)}catch(e){}document.documentElement.lang=lang;redraw()}}
+
+/* ---------- Supabase ---------- */
+const SUPA_URL=String(window.TOULI_CONFIG?.supabaseUrl||'').trim();
+const SUPA_KEY=String(window.TOULI_CONFIG?.supabaseAnonKey||'').trim();
+const CONFIG_OK=/^https:\/\/[^\s]+\.supabase\.co$/i.test(SUPA_URL)&&SUPA_KEY.length>20;
+const sb=(CONFIG_OK&&window.supabase?.createClient)?window.supabase.createClient(SUPA_URL,SUPA_KEY):null;
+const $=id=>document.getElementById(id),app=$('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast=m=>{const t=$('t');t.textContent=adminT(m);t.style.display='block';setTimeout(()=>t.style.display='none',2200)};
+let toastTimer;const toast=m=>{const el=$('t');el.textContent=m;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',3200)};
 const money=n=>'$'+Number(n||0).toFixed(2);
-let tab='dash',carriers=[];
+const when=d=>new Date(d).toLocaleString(LOC[lang]);
+const skel=n=>Array.from({length:n},()=>'<div class="skel"></div>').join('');
+let tab='dash',carriers=[],newOrders=0,screen={name:'login'};
+document.documentElement.lang=lang;
+function redraw(){const s=screen;if(s.name==='config')configScreen();else if(s.name==='lock')lockScreen();else if(s.name==='recovery')recoveryScreen();else if(s.name==='app')render();else loginScreen(s.msg,s.detail)}
 
-/* ---------- Face ID / Touch ID: déverrouillage local d'une session Supabase existante ---------- */
-const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))), unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+/* ---------- icons ---------- */
+const IC={
+ dash:'<path d="M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-4H4zM14 7h6V4h-6z"/>',
+ orders:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+ prod:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
+ car:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17" cy="17.5" r="1.7"/>',
+ page:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+ space:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ bell:'<path d="M18 16V11a6 6 0 0 0-12 0v5l-2 2h16z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+ cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
+ out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+ store:'<path d="M3 9 5 4h14l2 5M3 9v11h18V9M3 9c0 2 1.5 3 3 3s3-1 3-3c0 2 1.500 3 3 3s3-1 3-3c0 2 1.500 3 3 3s3-1 3-3"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',
+ bag:'<path d="M5 8h14l1 13H4z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+ face:'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10v1M15 10v1M9.500 15c1.500 1.500 3.500 1.500 5 0"/>',
+ send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'
+};
+const ico=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24">${IC[n]||''}</svg>`;
+
+/* ---------- Face ID / Touch ID: local unlock of an existing Supabase session ---------- */
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function bioRegister(){
-  if(!window.isSecureContext||!window.PublicKeyCredential||!navigator.credentials){toast('Face ID / Touch ID mande HTTPS ak yon navigatè ki sipòte WebAuthn.');return}
+  if(!window.isSecureContext||!window.PublicKeyCredential||!navigator.credentials){toast(t('bioNoSupport'));return}
   try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Touli Admin',id:location.hostname},
     user:{id:crypto.getRandomValues(new Uint8Array(16)),name:localStorage.getItem('adminEmail')||'admin',displayName:'Touli Admin'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
     authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
-    if(!c)throw new Error('Pa gen repons nan aparèy la.');
-    localStorage.setItem('bioId',b64(c.rawId));toast('Face ID / Touch ID aktive sou aparèy sa a ✓');render()
-  }catch(e){toast('Aktivasyon an echwe: '+(e.message||'Eseye ankò.'))}}
+    if(!c)throw new Error('—');
+    localStorage.setItem('bioId',b64(c.rawId));toast(t('bioOn'));render()
+  }catch(e){toast(t('bioErr')+(e.message||t('bioTry')))}}
 async function bioCheck(){
   try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,userVerification:'required',
     allowCredentials:[{type:'public-key',id:unb64(localStorage.getItem('bioId')),transports:['internal']}],timeout:60000}});return true}catch(e){return false}}
 
-/* ---------- Login ---------- */
-function lockScreen(){app.innerHTML=`<div class="center"><div class="box">${languagePicker()}<div class="logo">🔒</div><h1>Touli Admin</h1><p class="mu">Sesyon admin ou an toujou konekte. Konfime se ou menm.</p>
-<button class="btn" id="unl">Louvri ak Face ID / Touch ID</button><button class="btn g" id="pwlogin">Sèvi ak imèl ak modpas pito</button></div></div>`;
-  $('unl').onclick=async()=>{const b=$('unl');b.disabled=true;b.textContent='Ap verifye…';if(await bioCheck())start();else{toast('Verifikasyon an echwe. Eseye modpas ou.');b.disabled=false;b.textContent='Louvri ak Face ID / Touch ID'}};
-  $('pwlogin').onclick=async()=>{await sb.auth.signOut();localStorage.removeItem('bioId');loginScreen()};
-}
-function loginScreen(msg){app.innerHTML=`<div class="center"><div class="box">${languagePicker()}<div class="logo">🛍️</div><h1>Touli Admin</h1><p class="mu">${esc(msg||'Konekte pou jere boutik la')}</p>
-<input id="em" type="email" placeholder="Imèl administratè a" autocomplete="username" value="${esc(localStorage.getItem('adminEmail')||'')}">
-<input id="pw" type="password" placeholder="Modpas Supabase la" autocomplete="current-password">
-<button class="btn" id="go">Konekte</button>
-<button class="btn g" id="forgot">Mwen bliye modpas mwen</button>
-<p class="mu">Apre premye koneksyon an, ou ka aktive Face ID / Touch ID sou aparèy sa a.</p></div></div>`;
-  $('go').onclick=async()=>{const email=$('em').value.trim(),password=$('pw').value;
-    if(!email||!password)return toast('Antre imèl ak modpas ou.');
-    const b=$('go');b.disabled=true;b.textContent='Ap konekte…';
+/* ---------- Screens before login ---------- */
+function configScreen(){screen={name:'config'};
+  app.innerHTML=`<div class="langpick">${langSelect('lg')}</div><div class="center"><div class="box"><div class="logo">${ico('key')}</div><h1>${t('cfgTitle')}</h1><p class="mu">${esc(t('cfg1'))}</p><p class="mu">${esc(t('cfg2'))}</p></div></div>`;bindLang('lg')}
+function lockScreen(){screen={name:'lock'};
+  app.innerHTML=`<div class="langpick">${langSelect('lg')}</div><div class="center"><div class="box"><div class="logo">${ico('face')}</div><h1>${t('brand')}</h1><p class="mu">${esc(t('lockText'))}</p>
+  <button class="btn" id="unl">${t('bioUnlock')}</button><button class="btn g" id="pwlogin">${t('usePassword')}</button></div></div>`;bindLang('lg');
+  $('unl').onclick=async()=>{const b=$('unl');b.disabled=true;b.textContent=t('verifying');if(await bioCheck())start();else{toast(t('bioFailed'));b.disabled=false;b.textContent=t('bioUnlock')}};
+  $('pwlogin').onclick=async()=>{await sb.auth.signOut();localStorage.removeItem('bioId');loginScreen()}}
+function loginScreen(msg,detail){screen={name:'login',msg,detail};
+  const note=msg?(t(msg)+(detail||'')):t('loginSub');
+  app.innerHTML=`<div class="langpick">${langSelect('lg')}</div><div class="center"><div class="box"><div class="logo">${ico('bag')}</div><h1>${t('brand')}</h1><p class="mu" id="note">${esc(note)}</p>
+  <input id="em" type="email" placeholder="${esc(t('adminEmail'))}" autocomplete="username" value="${esc(localStorage.getItem('adminEmail')||'')}">
+  <input id="pw" type="password" placeholder="${esc(t('supaPassword'))}" autocomplete="current-password">
+  <button class="btn" id="go">${t('signIn')}</button>
+  <button class="btn g" id="forgot">${t('forgot')}</button>
+  <p class="mu">${esc(t('bioHint'))}</p></div></div>`;bindLang('lg');
+  const submit=async()=>{const email=$('em').value.trim(),password=$('pw').value;
+    if(!email||!password)return toast(t('enterBoth'));
+    const b=$('go');b.disabled=true;b.textContent=t('signingIn');
     const{error}=await sb.auth.signInWithPassword({email,password});
-    if(error){toast(error.message==='Invalid login credentials'?'Imèl oswa modpas la pa kòrèk. Verifye kont lan nan Supabase Authentication > Users.':error.message);b.disabled=false;b.textContent='Konekte'}
+    if(error){toast(error.message==='Invalid login credentials'?t('invalidLogin'):error.message);b.disabled=false;b.textContent=t('signIn')}
     else{localStorage.setItem('adminEmail',email);start()}};
-  $('forgot').onclick=async()=>{const email=$('em').value.trim();if(!email)return toast('Mete imèl administratè a anvan.');
-    const b=$('forgot');b.disabled=true;b.textContent='Ap voye…';
-    const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/admin.html'});
-    toast(error?error.message:'Si imèl sa a gen yon kont, Supabase ap voye yon lyen pou chanje modpas la. Verifye bwat resepsyon ak Spam.');
-    b.disabled=false;b.textContent='Mwen bliye modpas mwen'};
-}
+  $('go').onclick=submit;$('pw').onkeydown=e=>{if(e.key==='Enter')submit()};
+  $('forgot').onclick=async()=>{const email=$('em').value.trim();if(!email)return toast(t('enterEmail'));
+    const b=$('forgot');b.disabled=true;b.textContent=t('sending');
+    const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    toast(error?error.message:t('resetSent'));b.disabled=false;b.textContent=t('forgot')}}
+function recoveryScreen(){screen={name:'recovery'};
+  app.innerHTML=`<div class="langpick">${langSelect('lg')}</div><div class="center"><div class="box"><div class="logo">${ico('key')}</div><h1>${t('newPwTitle')}</h1><p class="mu">${esc(t('newPwSub'))}</p>
+  <input id="np" type="password" placeholder="${esc(t('newPw'))}" autocomplete="new-password"><button class="btn" id="sp">${t('savePw')}</button></div></div>`;bindLang('lg');
+  $('sp').onclick=async()=>{const p=$('np').value;if(p.length<8)return toast(t('pwShort'));const b=$('sp');b.disabled=true;
+    const{error}=await sb.auth.updateUser({password:p});
+    if(error){toast(error.message);b.disabled=false;return}
+    toast(t('pwDone'));history.replaceState(null,'',location.pathname);start()}}
 
 async function start(){
   const{data:{session}}=await sb.auth.getSession();if(!session)return loginScreen();
   const{data:ok,error:adminCheckError}=await sb.rpc('is_admin');
-  if(adminCheckError){return loginScreen('Verifikasyon admin echwe: '+adminCheckError.message)}
-  if(ok!==true){await sb.auth.signOut();return loginScreen('Kont sa a pa admin. Verifye public.admins ak fonksyon is_admin().')}
+  if(adminCheckError)return loginScreen('adminFail',adminCheckError.message);
+  if(ok!==true){await sb.auth.signOut();return loginScreen('notAdmin')}
   const{data,error:carrierError}=await sb.from('carriers').select('*').order('name');
-  if(carrierError && carrierError.code!=='42P01'){console.warn('Carriers table:',carrierError.message)}
-  carriers=data||[];render()}
+  if(carrierError&&carrierError.code!=='42P01')console.warn('Carriers table:',carrierError.message);
+  carriers=data||[];
+  try{const{count}=await sb.from('orders').select('id',{count:'exact',head:true}).eq('status','nouvo');newOrders=count||0}catch(e){newOrders=0}
+  render()}
 
-/* ---------- Layout ---------- */
-const TABS=[['dash','📊 Tablobò'],['orders','📦 Kòmand'],['prod','🏷️ Pwodwi'],['car','🚚 Livrezon'],['page','✏️ Paj'],['space','🧹 Espas']];
-function render(){
-  app.innerHTML=`<header><b>Touli Admin</b>${languagePicker()}${TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-t="${k}">${l}</button>`).join('')}
-  <span style="flex:1"></span>${localStorage.getItem('bioId')?'':'<button class="btn g" id="bio">🔐 Aktive Face ID</button>'}<button class="btn g" id="so">Soti</button></header><main id="m">Chajman…</main>`;
-  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+/* ---------- App shell: sidebar (desktop) + top bar and bottom menu (phone) ---------- */
+const TABS=['dash','orders','prod','car','page','space'];
+function render(){screen={name:'app'};
+  const badge=k=>k==='orders'&&newOrders?`<span class="badge">${newOrders}</span>`:'';
+  const dot=k=>k==='orders'&&newOrders?`<span class="dot">${newOrders}</span>`:'';
+  const bio=localStorage.getItem('bioId')?'':`<button class="btn g sm" id="bio">${ico('face')}${t('bioEnable')}</button>`;
+  app.innerHTML=`<div class="shell">
+  <aside class="side"><div class="brand"><div class="mark">${ico('bag')}</div><div><b>${t('brand')}</b><small>${t('store')}</small></div></div>
+   <nav class="nav">${TABS.map(k=>`<button data-t="${k}" class="${tab===k?'on':''}">${ico(k)}<span>${t('nav_'+k)}</span>${badge(k)}</button>`).join('')}</nav>
+   <div class="sidefoot">${langSelect('lg')}${bio}<a class="btn g sm" href="/" target="_blank" rel="noopener" style="text-decoration:none">${ico('store')}${t('viewStore')}</a><button class="btn g sm" id="so">${ico('out')}${t('signOut')}</button></div></aside>
+  <div class="content"><div class="topbar"><div class="brand"><div class="mark">${ico('bag')}</div><div><b>${t('brand')}</b></div></div>${langSelect('lg2')}<button class="btn g" id="so2" aria-label="${esc(t('signOut'))}">${ico('out')}</button></div>
+   <main id="m"></main></div></div>
+  <nav class="bottomnav">${TABS.map(k=>`<button data-t="${k}" class="${tab===k?'on':''}">${ico(k)}<span>${t('nav_'+k)}</span>${dot(k)}</button>`).join('')}</nav>`;
+  bindLang('lg');bindLang('lg2');
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
   if($('bio'))$('bio').onclick=bioRegister;
-  $('so').onclick=async()=>{await sb.auth.signOut();loginScreen()};
-  ({dash,orders,prod,car,page,space})[tab]();translateAdmin();}
+  const out=async()=>{await sb.auth.signOut();loginScreen()};$('so').onclick=out;$('so2').onclick=out;
+  $('m').innerHTML=`<div class="pagehead"><div><h2>${t('nav_'+tab)}</h2><p class="mu">${t('sub_'+tab)}</p></div><span id="headact"></span></div><div id="v">${skel(3)}</div>`;
+  ({dash,orders,prod,car,page,space})[tab]()}
 
-/* ---------- Tablobò ---------- */
+/* ---------- Dashboard ---------- */
 async function dash(){
   const day=d=>{const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-d);return x};
   const cnt=async(a,b)=>{let q=sb.from('page_views').select('*',{count:'exact',head:true}).gte('created_at',a.toISOString());if(b)q=q.lt('created_at',b.toISOString());return(await q).count||0};
   const days=await Promise.all([6,5,4,3,2,1,0].map(d=>cnt(day(d),d?day(d-1):null)));
   const{data:os}=await sb.from('orders').select('total,status,created_at');const o=os||[];
   const rev=o.reduce((s,x)=>s+Number(x.total||0),0),nw=o.filter(x=>x.status==='nouvo').length,mx=Math.max(1,...days);
-  $('m').innerHTML=`<div class="grid">
-  <div class="card"><small>Vizit jodi a</small><div class="n">${days[6]}</div></div>
-  <div class="card"><small>Vizit 7 jou</small><div class="n">${days.reduce((a,b)=>a+b,0)}</div></div>
-  <div class="card"><small>Kòmand total</small><div class="n">${o.length}</div></div>
-  <div class="card"><small>Kòmand nouvo</small><div class="n" style="color:var(--ac)">${nw}</div></div>
-  <div class="card"><small>Revni (peman)</small><div class="n" style="color:var(--ok)">${money(rev)}</div></div></div>
-  <div class="card"><small>Vizit chak jou (7 dènye jou)</small><div class="bars" style="margin-top:12px">${days.map((v,i)=>`<div><i style="height:${v/mx*100}px"></i>${v}<br>${day(6-i).toLocaleDateString(adminLang,{weekday:'short'})}</div>`).join('')}</div></div>`}
+  newOrders=nw;
+  const st=(ic,cls,l,n)=>`<div class="card stat"><div class="ico ${cls}">${ico(ic)}</div><div><small>${l}</small><div class="n">${n}</div></div></div>`;
+  $('v').innerHTML=`<div class="grid">${st('eye','info',t('vToday'),days[6])}${st('week','info',t('v7'),days.reduce((a,b)=>a+b,0))}${st('orders','',t('oTotal'),o.length)}${st('bell','',t('oNew'),nw)}${st('cash','ok',t('revenue'),money(rev))}</div>
+  <div class="card"><small class="mu">${t('vDaily')}</small><div class="bars">${days.map((v,i)=>`<div><b>${v}</b><i style="height:${Math.round(v/mx*100)}px"></i>${day(6-i).toLocaleDateString(LOC[lang],{weekday:'short'})}</div>`).join('')}</div></div>`}
 
-/* ---------- Kòmand ---------- */
+/* ---------- Orders ---------- */
 const ST=['nouvo','peye','nan fabrikasyon','voye','livre','anile'];
+const stKey=s=>'st_'+String(s).replace(/ /g,'_');
+const stCls=s=>({nouvo:'new',peye:'paid','nan fabrikasyon':'prod',voye:'ship',livre:'done',anile:'cancel'}[s]||'');
 async function orders(){
-  const{data}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(100);
-  $('m').innerHTML='<h2>Kòmand yo</h2>'+((data||[]).map(o=>{const c=o.customer||{};return`<div class="item" data-id="${esc(o.id)}">
-  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(o.id)}</b><span>${money(o.total)} · ${esc(o.method||'')} · ${new Date(o.created_at).toLocaleString('fr')}</span></div>
-  <div class="mu">${esc(c.n)} · ${esc(c.e)} · ${esc([c.a,c.c,c.s,c.z].filter(Boolean).join(', '))}</div>
-  <div class="mu">${(o.items||[]).map(i=>esc(i.name)+' ×'+(i.qty||i.q||1)).join(' · ')}</div>
-  <div class="row" style="margin-top:10px"><select class="st">${ST.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
-  <select class="ca"><option value="">— Konpayi livrezon —</option>${carriers.map(c=>`<option value="${c.id}" ${c.id===o.carrier_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-  <input class="tr" placeholder="Nimewo swivi" value="${esc(o.tracking||'')}">
-  <button class="btn sv">Sove</button><button class="btn g sd">📤 Voye bay livrezon</button></div></div>`}).join('')||'<p class="mu">Poko gen kòmand.</p>');
-  document.querySelectorAll('.item').forEach(el=>{const id=el.dataset.id,o=data.find(x=>x.id===id);
+  const{data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(100);
+  if(error){$('v').innerHTML=`<div class="item">${esc(error.message)}</div>`;return}
+  $('v').innerHTML=(data||[]).map(o=>{const c=o.customer||{};return`<div class="item order" data-id="${esc(o.id)}">
+  <div class="ohead"><b>#${esc(o.id)} <span class="pill ${stCls(o.status)}">${esc(t(stKey(o.status)))}</span></b><span class="mu">${money(o.total)} · ${esc(o.method||'')} · ${esc(when(o.created_at))}</span></div>
+  <div class="mu" style="margin-top:6px">${esc(c.n)} · ${esc(c.e)} · ${esc([c.a,c.c,c.s,c.z].filter(Boolean).join(', '))}</div>
+  <div style="margin:4px 0 12px;font-size:14px">${(o.items||[]).map(i=>esc(i.name)+' ×'+(i.qty||i.q||1)).join(' · ')}</div>
+  <div class="row"><select class="st">${ST.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${esc(t(stKey(s)))}</option>`).join('')}</select>
+  <select class="ca"><option value="">${esc(t('pickCarrier'))}</option>${carriers.map(c=>`<option value="${c.id}" ${c.id===o.carrier_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <input class="tr" placeholder="${esc(t('tracking'))}" value="${esc(o.tracking||'')}">
+  <button class="btn sv">${t('save')}</button><button class="btn g sd">${ico('send')}${t('sendDelivery')}</button></div></div>`}).join('')||`<div class="card empty">${t('noOrders')}</div>`;
+  document.querySelectorAll('.order').forEach(el=>{const id=el.dataset.id,o=data.find(x=>x.id===id);
     const get=()=>({status:el.querySelector('.st').value,carrier_id:el.querySelector('.ca').value||null,tracking:el.querySelector('.tr').value});
-    el.querySelector('.sv').onclick=async()=>{const{error}=await sb.from('orders').update(get()).eq('id',id);toast(error?error.message:'Sove ✓')};
-    el.querySelector('.sd').onclick=async()=>{const g=get(),c=carriers.find(x=>x.id==g.carrier_id);if(!c)return toast('Chwazi yon konpayi dabò');
+    el.querySelector('.sv').onclick=async()=>{const{error}=await sb.from('orders').update(get()).eq('id',id);toast(error?error.message:t('saved'));if(!error)orders()};
+    el.querySelector('.sd').onclick=async()=>{const g=get(),c=carriers.find(x=>x.id==g.carrier_id);if(!c)return toast(t('chooseCarrierFirst'));
       await sb.from('orders').update({...g,status:g.status==='nouvo'||g.status==='peye'?'nan fabrikasyon':g.status}).eq('id',id);
-      const cu=o.customer||{},msg=`Kòmand ${id}\nKliyan: ${cu.n} (${cu.e||''} ${cu.p||''})\nAdrès: ${[cu.a,cu.c,cu.s,cu.z,cu.k].filter(Boolean).join(', ')}\nPwodwi: ${(o.items||[]).map(i=>i.name+' x'+(i.qty||i.q||1)).join(', ')}`;
+      const cu=o.customer||{},msg=`${t('msgOrder')} ${id}\n${t('msgCustomer')}: ${cu.n} (${cu.e||''} ${cu.p||''})\n${t('msgAddress')}: ${[cu.a,cu.c,cu.s,cu.z,cu.k].filter(Boolean).join(', ')}\n${t('msgItems')}: ${(o.items||[]).map(i=>i.name+' x'+(i.qty||i.q||1)).join(', ')}`;
       const ph=(c.phone||'').replace(/\D/g,'');
-      if(ph)window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg));else if(c.email)location.href='mailto:'+c.email+'?subject='+encodeURIComponent('Kòmand '+id)+'&body='+encodeURIComponent(msg);else toast('Konpayi a pa gen imèl ni telefòn')}})}
+      if(ph)window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg));else if(c.email)location.href='mailto:'+c.email+'?subject='+encodeURIComponent(t('msgOrder')+' '+id)+'&body='+encodeURIComponent(msg);else toast(t('noContact'))}})}
 
-/* ---------- Pwodwi + foto (foto yo ale nan Cloudflare R2, pa Supabase Storage) ---------- */
-function shrink(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?resolve(b):reject(new Error('Konpresyon foto a echwe')),'image/webp',.82)};im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Foto a pa ka li'))};im.src=url})}
+/* ---------- Products + photos (photos go to Cloudflare R2, not Supabase Storage) ---------- */
+function shrink(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?resolve(b):reject(new Error(t('imgCompress'))),'image/webp',.82)};im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error(t('imgRead')))};im.src=url})}
 async function uploadProductImage(file){
-  if(!file || !file.type.startsWith('image/')) throw new Error('Chwazi yon foto valab.');
+  if(!file||!file.type.startsWith('image/'))throw new Error(t('imgInvalid'));
   const blob=await shrink(file);
-  if(!blob) throw new Error('Konpresyon foto a echwe.');
-  if(blob.size>8*1024*1024) throw new Error('Foto a twò gwo. Maksimòm lan se 8 MB apre konpresyon.');
+  if(!blob)throw new Error(t('imgCompress'));
+  if(blob.size>8*1024*1024)throw new Error(t('imgBig'));
   const{data:{session}}=await sb.auth.getSession();
-  if(!session?.access_token) throw new Error('Sesyon admin lan fini. Rekonekte.');
+  if(!session?.access_token)throw new Error(t('sessionEnd'));
   const r=await fetch('/api/r2-upload-url',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({contentType:'image/webp',size:blob.size})});
   const payload=await r.json().catch(()=>({}));
-  if(!r.ok) throw new Error(payload.error||'Pa kapab prepare upload Cloudflare R2.');
+  if(!r.ok)throw new Error(apiErr(payload.error,t('uploadPrep')));
   const put=await fetch(payload.uploadUrl,{method:'PUT',headers:{'Content-Type':'image/webp'},body:blob});
-  if(!put.ok) throw new Error('Upload Cloudflare R2 echwe ('+put.status+'). Verifye CORS bucket R2 la.');
-  return payload.publicUrl;
-}
+  if(!put.ok)throw new Error(t('uploadFail',{status:put.status}));
+  return payload.publicUrl}
 async function deleteR2ProductImage(publicUrl){
-  if(!publicUrl || !String(publicUrl).includes('.r2.dev/') && !String(publicUrl).includes('r2.cloudflarestorage.com/')) return true;
+  if(!publicUrl||(!String(publicUrl).includes('.r2.dev/')&&!String(publicUrl).includes('r2.cloudflarestorage.com/')))return true;
   const{data:{session}}=await sb.auth.getSession();
-  if(!session?.access_token) throw new Error('Sesyon admin lan fini. Rekonekte.');
+  if(!session?.access_token)throw new Error(t('sessionEnd'));
   const r=await fetch('/api/r2-delete-object',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({publicUrl})});
   const payload=await r.json().catch(()=>({}));
-  if(!r.ok) throw new Error(payload.error||'Pa kapab efase foto a nan R2.');
-  return true;
-}
+  if(!r.ok)throw new Error(apiErr(payload.error,t('api_del')));
+  return true}
 async function prod(){
   const{data,error}=await sb.from('products').select('*').order('id');
-  if(error){$('m').innerHTML='<div class="item">Erè chaje pwodwi: '+esc(error.message)+'</div>';return}
-  $('m').innerHTML=`<h2>Pwodwi <button class="btn" id="new" style="float:right">+ Nouvo</button></h2>
-  <p class="mu">Foto yo ale nan Cloudflare R2. Lè ou efase yon pwodwi oswa ranplase foto li, Admin ap eseye efase ansyen fichye R2 la tou pou ekonomize espas.</p>`+
-  (data||[]).map(p=>`<div class="item" data-id="${esc(p.id)}" data-img="${esc(p.img||'')}"><div class="pr"><img src="${esc(p.img||'')}" onerror="this.style.opacity=.2">
-  <div class="row"><input class="nm" value="${esc(p.name)}"><input class="pc" type="number" step="0.01" value="${p.price}"><select class="ct">${['Rings','Drinkware','Apparel','Prints','Accessories','Bags'].concat(['Rings','Drinkware','Apparel','Prints','Accessories','Bags'].includes(p.cat)?[]:[p.cat||'Lòt']).map(c=>`<option value="${esc(c)}" ${c===p.cat?'selected':''}>${esc(c)}</option>`).join('')}</select><input class="bn" placeholder="Bonis" value="${esc(p.bonus||'')}">
-  <label class="mu"><input type="checkbox" class="ac" style="width:auto" ${p.active?'checked':''}> Aktif</label>
-  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="ph"><button class="btn sv">Sove</button><button class="btn r del">Efase pwodwi</button></div></div></div>`).join('');
+  if(error){$('v').innerHTML=`<div class="item">${esc(t('loadErr')+error.message)}</div>`;return}
+  $('headact').innerHTML=`<button class="btn" id="new">${t('newProduct')}</button>`;
+  const catOpts=p=>CATS.concat(CATS.includes(p.cat)?[]:[p.cat||'Lòt']).map(c=>`<option value="${esc(c)}" ${c===p.cat?'selected':''}>${esc(catName(c))}</option>`).join('');
+  $('v').innerHTML=`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p>`+(data||[]).map(p=>`<div class="item product" data-id="${esc(p.id)}" data-img="${esc(p.img||'')}"><div class="prod"><img src="${esc(p.img||'')}" alt="" onerror="this.style.opacity=.2">
+  <div class="row"><label class="lbl">${t('pName')}<input class="nm" value="${esc(p.name)}"></label><label class="lbl">${t('pPrice')}<input class="pc" type="number" step="0.01" value="${p.price}"></label>
+  <label class="lbl">${t('pCat')}<select class="ct">${catOpts(p)}</select></label><label class="lbl">${t('pBonus')}<input class="bn" value="${esc(p.bonus||'')}"></label></div>
+  <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="ph" aria-label="${esc(t('pPhoto'))}" style="flex:1;min-width:180px;width:auto"><button class="btn sv">${t('save')}</button><button class="btn r del">${t('remove')}</button></div></div></div>`).join('')||`<div class="card empty">—</div>`;
   const save=async(id,el)=>{
-    const btn=el.querySelector('.sv');btn.disabled=true;btn.textContent='Ap sove…';
+    const btn=el.querySelector('.sv');btn.disabled=true;btn.textContent=t('saving');
     let newImageUrl=null;
     try{
       const row={name:el.querySelector('.nm').value,price:+el.querySelector('.pc').value,bonus:el.querySelector('.bn').value,cat:el.querySelector('.ct').value,active:el.querySelector('.ac').checked};
@@ -322,85 +412,74 @@ async function prod(){
       const f=el.querySelector('.ph').files[0];
       if(f){newImageUrl=await uploadProductImage(f);row.img=newImageUrl}
       const{error:e}=await sb.from('products').update(row).eq('id',id);
-      if(e){
-        if(newImageUrl){try{await deleteR2ProductImage(newImageUrl)}catch(cleanErr){console.warn('Could not clean newly uploaded R2 image:',cleanErr)}}
-        throw e;
-      }
-      if(newImageUrl && oldImageUrl && oldImageUrl!==newImageUrl){
-        try{await deleteR2ProductImage(oldImageUrl);toast('Pwodwi sove. Nouvo foto a mete, ansyen foto a efase ✓')}
-        catch(cleanErr){toast('Pwodwi sove, men ansyen foto a pa efase: '+cleanErr.message)}
-      }else toast('Pwodwi sove ✓'+(f?' Foto a sou R2.':''));
+      if(e){if(newImageUrl){try{await deleteR2ProductImage(newImageUrl)}catch(cleanErr){console.warn('Could not clean newly uploaded R2 image:',cleanErr)}}throw e}
+      if(newImageUrl&&oldImageUrl&&oldImageUrl!==newImageUrl){
+        try{await deleteR2ProductImage(oldImageUrl);toast(t('savedReplaced'))}
+        catch(cleanErr){toast(t('savedOldKept')+cleanErr.message)}
+      }else toast(f?t('savedPhoto'):t('saved'));
       if(f)await prod();
-    }catch(e){toast(e.message||'Erè pandan sove pwodwi a')}
-    finally{btn.disabled=false;btn.textContent='Sove'}
-  };
-  document.querySelectorAll('.item[data-id]').forEach(el=>{
+    }catch(e){toast(e.message||t('saveErr'))}
+    finally{btn.disabled=false;btn.textContent=t('save')}};
+  document.querySelectorAll('.product').forEach(el=>{
     el.querySelector('.sv').onclick=()=>save(el.dataset.id,el);
     el.querySelector('.del').onclick=async()=>{
-      const id=el.dataset.id, name=el.querySelector('.nm').value, imageUrl=el.dataset.img||'';
-      if(!confirm('Ou sèten ou vle efase pwodwi "'+name+'"? Foto pwodwi a ap efase nan R2 tou. Kòmand ki deja fèt yo pap efase.'))return;
-      const delBtn=el.querySelector('.del');delBtn.disabled=true;delBtn.textContent='Ap efase…';
+      const id=el.dataset.id,name=el.querySelector('.nm').value,imageUrl=el.dataset.img||'';
+      if(!confirm(t('confirmDel',{name})))return;
+      const delBtn=el.querySelector('.del');delBtn.disabled=true;delBtn.textContent=t('removing');
       const{error:dbError}=await sb.from('products').delete().eq('id',id);
-      if(dbError){toast('Pwodwi a pa efase: '+dbError.message);delBtn.disabled=false;delBtn.textContent='Efase pwodwi';return}
-      if(imageUrl){
-        try{await deleteR2ProductImage(imageUrl);toast('Pwodwi ak foto li efase ✓')}
-        catch(cleanErr){toast('Pwodwi a efase, men foto a toujou nan R2: '+cleanErr.message)}
-      }else toast('Pwodwi efase ✓');
-      await prod();
-    };
-  });
-  $('new').onclick=async()=>{const id=Date.now()%1e9,{error}=await sb.from('products').insert({id,name:'Nouvo pwodwi',cat:'Accessories',price:0,active:true});error?toast(error.message):prod()}
-}
+      if(dbError){toast(t('delErr')+dbError.message);delBtn.disabled=false;delBtn.textContent=t('remove');return}
+      if(imageUrl){try{await deleteR2ProductImage(imageUrl);toast(t('delFull'))}catch(cleanErr){toast(t('delPhotoLeft')+cleanErr.message)}}
+      else toast(t('delDone'));
+      await prod()}});
+  $('new').onclick=async()=>{const id=Date.now()%1e9,{error}=await sb.from('products').insert({id,name:'—',cat:'Accessories',price:0,active:true});error?toast(error.message):prod()}}
 
-/* ---------- Konpayi livrezon ---------- */
+/* ---------- Delivery companies ---------- */
 async function car(){
   const{data}=await sb.from('carriers').select('*').order('name');carriers=data||[];
-  $('m').innerHTML=`<h2>Konpayi livrezon</h2><div class="item"><div class="row"><input id="cn" placeholder="Non"><input id="ce" placeholder="Imèl"><input id="cp" placeholder="WhatsApp (ex 509xxxxxxxx)"><button class="btn" id="ca">+ Ajoute</button></div></div>`+
-  carriers.map(c=>`<div class="item" style="display:flex;justify-content:space-between;align-items:center"><span><b>${esc(c.name)}</b> <span class="mu">${esc(c.email||'')} ${esc(c.phone||'')}</span></span><button class="btn r" data-d="${c.id}">Efase</button></div>`).join('');
+  $('v').innerHTML=`<div class="item"><div class="form3"><input id="cn" placeholder="${esc(t('cName'))}"><input id="ce" placeholder="${esc(t('cEmail'))}"><input id="cp" placeholder="${esc(t('cPhone'))}"><button class="btn" id="ca">${t('add')}</button></div></div>`+
+  carriers.map(c=>`<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>${esc(c.name)}</b><br><span class="mu">${esc(c.email||'')} ${esc(c.phone||'')}</span></span><button class="btn r sm" data-d="${c.id}">${t('remove')}</button></div>`).join('');
   $('ca').onclick=async()=>{if(!$('cn').value)return;const{error}=await sb.from('carriers').insert({name:$('cn').value,email:$('ce').value,phone:$('cp').value});error?toast(error.message):car()};
-  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(confirm('Efase?')){await sb.from('carriers').delete().eq('id',b.dataset.d);car()}})}
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(confirm(t('confirmShort'))){await sb.from('carriers').delete().eq('id',b.dataset.d);car()}})}
 
-/* ---------- Paj (tèks sit la) ---------- */
-const KEYS=[['banner_title','Gwo tit paj dakèy'],['banner_sub','Sou-tit'],['announce','Anons (ba anwo sit la)']];
+/* ---------- Page texts ---------- */
+const KEYS=[['banner_title','bannerTitle'],['banner_sub','bannerSub'],['announce','announce']];
 async function page(){
   const{data}=await sb.from('settings').select('*');const m=Object.fromEntries((data||[]).map(r=>[r.key,r.value]));
-  $('m').innerHTML=`<h2>Edite paj la</h2><div class="item" style="display:grid;gap:10px">${KEYS.map(([k,l])=>`<label class="mu">${l}<input data-k="${k}" value="${esc(m[k]||'')}"></label>`).join('')}<button class="btn" id="sp">Sove</button></div>`;
-  $('sp').onclick=async()=>{const rows=[...document.querySelectorAll('[data-k]')].map(i=>({key:i.dataset.k,value:i.value}));const{error}=await sb.from('settings').upsert(rows);toast(error?error.message:'Sove ✓')}}
+  $('v').innerHTML=`<div class="item" style="display:grid;gap:14px">${KEYS.map(([k,l])=>`<label class="lbl">${esc(t(l))}<input data-k="${k}" value="${esc(m[k]||'')}"></label>`).join('')}<p class="mu" style="margin:0">${esc(t('announceHint'))}</p><div><button class="btn" id="sp">${t('save')}</button></div></div>`;
+  $('sp').onclick=async()=>{const rows=[...document.querySelectorAll('[data-k]')].map(i=>({key:i.dataset.k,value:i.value}));const{error}=await sb.from('settings').upsert(rows);toast(error?error.message:t('saved'))}}
 
-/* ---------- Espas R2 (netwaye fichye ki pa itilize ankò) ---------- */
+/* ---------- R2 storage (clean files that are no longer used) ---------- */
 const fmtMB=b=>(b/1048576).toFixed(2)+' MB';
 async function r2Cleanup(mode){
   const{data:{session}}=await sb.auth.getSession();
-  if(!session?.access_token)throw new Error('Sesyon admin lan fini. Rekonekte.');
+  if(!session?.access_token)throw new Error(t('sessionEnd'));
   const r=await fetch('/api/r2-cleanup',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({mode})});
   const p=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(p.error||'Netwayaj R2 echwe.');
+  if(!r.ok)throw new Error(apiErr(p.error,t('api_clean')));
   return p}
 async function space(){
-  // Pa gen efasman otomatik. Itilizatè a dwe fè scan epi konfime efasman manyèlman.
-  localStorage.removeItem('autoClean');
-  $('m').innerHTML=`<h2>Espas Cloudflare R2</h2>
-  <p class="mu">Foto ki pa nan okenn pwodwi ankò (ansyen foto, upload ki pa fini) ka efase apre verifikasyon. Foto ki gen mwens pase 1 è pa janm touche. Efasman fèt sèlman lè ou peze bouton an epi konfime.</p>
-  <div class="item" id="sp-box">Ap analize…</div>`;
+  localStorage.removeItem('autoClean'); // never delete automatically
+  $('v').innerHTML=`<p class="mu" style="margin:0 0 14px">${esc(t('spaceDesc'))}</p><div class="item" id="sp-box">${t('analyzing')}</div>`;
   const box=$('sp-box');
   try{
     const s=await r2Cleanup('scan');
-    box.innerHTML=`<div class="grid" style="margin:0 0 12px">
-      <div class="card"><small>Fichye total</small><div class="n">${s.total}</div><small>${fmtMB(s.totalBytes)}</small></div>
-      <div class="card"><small>Ap itilize</small><div class="n" style="color:var(--ok)">${s.used}</div></div>
-      <div class="card"><small>Pa itilize</small><div class="n" style="color:var(--ac)">${s.orphans}</div><small>${fmtMB(s.orphanBytes)}</small></div></div>
-      <button class="btn r" id="clean" ${s.orphans?'':'disabled'}>🗑️ Efase ${s.orphans} fichye ki pa itilize</button>`;
+    const st=(ic,cls,l,n,sub)=>`<div class="card stat"><div class="ico ${cls}">${ico(ic)}</div><div><small>${l}</small><div class="n">${n}</div>${sub?`<small>${sub}</small>`:''}</div></div>`;
+    box.innerHTML=`<div class="grid" style="margin:0 0 14px">${st('space','info',t('totalFiles'),s.total,fmtMB(s.totalBytes))}${st('orders','ok',t('inUse'),s.used)}${st('bell','',t('unused'),s.orphans,fmtMB(s.orphanBytes))}</div>
+      <button class="btn r" id="clean" ${s.orphans?'':'disabled'}>${t('deleteN',{n:s.orphans})}</button>`;
     $('clean').onclick=async()=>{
-      if(!confirm('Efase '+s.orphans+' fichye ('+fmtMB(s.orphanBytes)+') nèt nan R2? Sa pa ka anile.'))return;
-      const b=$('clean');b.disabled=true;b.textContent='Ap efase…';
-      try{const d=await r2Cleanup('delete');toast('Efase '+d.deleted+' fichye · '+fmtMB(d.freedBytes)+' libere ✓');space()}
+      if(!confirm(t('confirmN',{n:s.orphans,size:fmtMB(s.orphanBytes)})))return;
+      const b=$('clean');b.disabled=true;b.textContent=t('removing');
+      try{const d=await r2Cleanup('delete');toast(t('deletedN',{n:d.deleted,size:fmtMB(d.freedBytes)}));space()}
       catch(e){toast(e.message);b.disabled=false}}
-  }catch(e){box.textContent='Erè: '+e.message}}
-/* ---------- Demaraj ---------- */
+  }catch(e){box.textContent=t('errPrefix')+e.message}}
+
+/* ---------- Start ---------- */
 (async()=>{
-  if(!CONFIG_OK || !sb){configScreen();return}
-  try{const{data:{session}}=await sb.auth.getSession();
+  if(!CONFIG_OK||!sb){configScreen();return}
+  try{
+    if(/type=recovery/.test(location.hash)){await sb.auth.getSession();const{data:{session}}=await sb.auth.getSession();if(session){recoveryScreen();return}}
+    const{data:{session}}=await sb.auth.getSession();
     if(session&&localStorage.getItem('bioId'))lockScreen();else if(session)start();else loginScreen()
-  }catch(e){loginScreen('Pa kapab konekte ak Supabase: '+(e.message||e))}
+  }catch(e){loginScreen('cantConnect',e.message||String(e))}
 })();
 </script></body></html>
