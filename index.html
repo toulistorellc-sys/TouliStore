@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111a2e"><title>Touli Store — Make it personal</title>
+<html lang="en"><head><meta charset="UTF-8"><script src="config.js"></script><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111a2e"><title>Touli Store — Make it personal</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;700;800&family=Dancing+Script:wght@600;700&display=swap');
 :root{--ink:#111a2e;--orange:#ff7900;--cream:#fff8f0;--muted:#697386;--line:#e6e2dc;--bg:#f4f2ef;--white:#fff;--green:#0a7d4b;--shadow:0 10px 36px #1118271a}
@@ -269,6 +269,10 @@ html{scroll-behavior:smooth}
  .pc .fship{font-size:10.5px}
  .trust div{padding:12px;font-size:12px;gap:8px}.trust .ic{width:22px;height:22px}
 }
+
+/* admin announcement bar (empty = hidden) */
+#announce{background:#1f2937;color:#fff;text-align:center;font-size:13px;font-weight:600;padding:8px 14px;line-height:1.35}
+#announce[hidden]{display:none}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
@@ -290,6 +294,7 @@ html{scroll-behavior:smooth}
 <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
 </defs></svg>
 
+<div id="announce" hidden></div>
 <header class="header"><div class="hrow">
 <a class="logoa" href="#/"><img class="logo" src="assets/logo.png" alt="Touli Store"></a>
 <form class="search" id="sf" onsubmit="doSearch(event)"><select id="scat"></select><input id="sq" type="search" autocomplete="off"><button aria-label="Search"><svg class="ic"><use href="#i-search"/></svg></button></form>
@@ -363,6 +368,39 @@ let products=[
 ];
 try{JSON.parse(localStorage.getItem('touliProducts')||'[]').forEach(s=>{let p=products.find(x=>x.id===s.id);if(p){p.price=s.price;p.bonus=s.bonus}})}catch(e){}
 
+/* ================= SUPABASE (products, page text, orders, visits) =================
+   The store always works from the built-in data above. If Supabase answers, its data
+   (managed from /admin) is merged on top. If Supabase is down or not set up, nothing breaks. */
+const SB=(window.TOULI_CONFIG||{}),SB_OK=/^https:\/\/[^\s]+\.supabase\.co$/i.test(String(SB.supabaseUrl||''))&&String(SB.supabaseAnonKey||'').length>20;
+let SET={};
+const sbFetch=(path,opt={})=>fetch(SB.supabaseUrl+'/rest/v1/'+path,{...opt,headers:{apikey:SB.supabaseAnonKey,'Content-Type':'application/json',...(opt.headers||{})}});
+function sbBlank(r){return{id:r.id,name:r.name,cat:r.cat||'Accessories',price:Number(r.price)||0,bonus:r.bonus||'',img:r.img||'',desc:'',colors:[],shape:'round',det:['Made to order','Personalized for you']}}
+async function sbSync(){
+  if(!SB_OK)return;
+  try{
+    const [pr,st]=await Promise.all([sbFetch('products?select=id,name,cat,price,bonus,img,active&order=id'),sbFetch('settings?select=key,value')]);
+    let changed=false;
+    if(pr.ok){const rows=await pr.json();
+      if(Array.isArray(rows)&&rows.length){
+        const ids=new Set(rows.map(r=>Number(r.id)));
+        for(let i=products.length-1;i>=0;i--)if(!ids.has(products[i].id)){products.splice(i,1);changed=true}   // deleted or switched off in admin
+        rows.forEach(r=>{const id=Number(r.id);let p=products.find(x=>x.id===id);
+          if(!p){p=sbBlank({...r,id});products.push(p);changed=true}
+          else{if(r.name)p.name=r.name;if(r.cat&&r.cat!=='Lòt')p.cat=r.cat;if(r.img)p.img=r.img;p.price=Number(r.price)||p.price;p.bonus=r.bonus||'';changed=true}});
+      }}
+    if(st.ok){const rows=await st.json();if(Array.isArray(rows)){rows.forEach(r=>{SET[r.key]=r.value});
+      const a=document.getElementById('announce');if(a){a.textContent=SET.announce||'';a.hidden=!SET.announce}
+      changed=true}}
+    if(changed&&!/^#\/checkout/.test(location.hash))route();
+  }catch(e){console.warn('Supabase sync skipped:',e&&e.message||e)}
+}
+function sbVisit(){if(!SB_OK)return;try{if(sessionStorage.getItem('touliVisit'))return;sessionStorage.setItem('touliVisit','1')}catch(e){}
+  sbFetch('page_views',{method:'POST',headers:{Prefer:'return=minimal'},keepalive:true,body:JSON.stringify({path:location.pathname||'/'})}).catch(()=>{})}
+function sbOrder(o){if(!SB_OK)return;
+  const items=(o.items||[]).map(it=>JSON.parse(JSON.stringify(it,(k,v)=>typeof v==='string'&&v.length>500?'[photo]':v)));
+  const row={id:o.id,total:o.total,status:'nouvo',method:o.method||'',customer:o.addr||{},items,meta:{sub:o.sub,ship:o.ship,tax:o.tax||0,paypal:o.pp||'',service:o.service||'',email:o.email||''}};
+  sbFetch('orders',{method:'POST',headers:{Prefer:'return=minimal'},keepalive:true,body:JSON.stringify(row)}).then(r=>{if(!r.ok)console.warn('Order not saved to Supabase',r.status)}).catch(()=>{})}
+
 /* ================= i18n ================= */
 const LANGS={en:['United States','us','English'],es:['España','es','Español'],fr:['France','fr','Français']};
 const T={
@@ -435,7 +473,7 @@ document.addEventListener('click',e=>{let a=e.target.closest('a[href^="#/"]');if
 /* ================= HOME ================= */
 function pgHome(){setTitle('');
  let tile=(c,idx)=>{let ps=products.filter(p=>p.cat===c).concat(products).slice(0,4);return `<a class="catcard" href="#/shop?cat=${c}"><h3>${c}</h3><div class="imgs">${ps.map(p=>`<img src="${p.img}" alt="" onerror="this.style.opacity=.15">`).join('')}</div><span>Shop ${c} ›</span></a>`};
- $('app').innerHTML=`<section class="hero"><div class="hero-in"><div><div class="eyebrow">YOUR IDEAS. YOUR STYLE. YOUR STORE.</div><h1>Make every gift <span>personal.</span></h1><p>Custom creations for the moments, people and brands that matter. Pick a product, choose your style, add your photo and name — and see it before you order.</p><a class="btn" href="#/shop">Explore the collection →</a></div><div class="hero-art"><img src="assets/mug.jpg" alt=""><img src="assets/canvas.jpg" alt=""><img src="assets/tumbler.jpg" alt=""></div></div></section>
+ $('app').innerHTML=`<section class="hero"><div class="hero-in"><div><div class="eyebrow">YOUR IDEAS. YOUR STYLE. YOUR STORE.</div><h1>${SET.banner_title?esc(SET.banner_title):'Make every gift <span>personal.</span>'}</h1><p>${SET.banner_sub?esc(SET.banner_sub):'Custom creations for the moments, people and brands that matter. Pick a product, choose your style, add your photo and name — and see it before you order.'}</p><a class="btn" href="#/shop">Explore the collection →</a></div><div class="hero-art"><img src="assets/mug.jpg" alt=""><img src="assets/canvas.jpg" alt=""><img src="assets/tumbler.jpg" alt=""></div></div></section>
  <div class="wrap"><div class="cats">${['Drinkware','Apparel','Prints','Accessories'].map(tile).join('')}</div>
  <div class="trust"><div>${ic('spark')}Made personal</div><div>${ic('truck')}${t('freeUS')}</div><div>${ic('lock')}Secure checkout</div><div>${ic('heart')}Thoughtful gifts</div></div>
  <div class="ringband"><div class="sechead"><div><h2>Custom rings · Bagy</h2><p>Engraved with a name, date or photo — in gold, silver or rose gold.</p></div><a href="#/shop?cat=Rings">${t('viewAll')} ›</a></div><div class="grid">${products.filter(p=>p.id===16).map(card).join('')}</div></div>
@@ -691,7 +729,7 @@ function coRender(){let sub=total(),sc=shipCost(sub,co.ship),a=co.addr,tx=taxOf(
  </div><div class="card sum" style="position:sticky;top:14px"><h3>Order summary</h3>${cart.map(x=>`<div style="padding:5px 0"><div class="r" style="font-size:12px;padding:0"><span>${esc(x.name)} × ${x.qty}</span><span>${money(x.price*x.qty)}</span></div><div class="small" style="line-height:1.5">${lineOpts(x)}</div></div>`).join('')}<div class="r" style="border-top:1px solid var(--line);margin-top:8px"><span>${t('sub')}</span><b>${money(sub)}</b></div><div class="r"><span>${t('ship')}</span><b>${sc?money(sc):t('free')}</b></div><div class="r"><span>Tax ${stCode(a)===TAX.state?'('+TAX.label+')':''}</span><b>${a.s?money(tx):'—'}</b></div><div class="r t"><span>${t('total')}</span><span>${money(sub+sc+tx)}</span></div>${a.s&&!tx?'<p class="small">No sales tax for this state.</p>':''}</div></div></div>`;
  if(co.step===3){initPay();setTimeout(()=>{let e=$('pay');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},80)}}
 function coAddr(e){e.preventDefault();co.addr=Object.fromEntries(new FormData($('af')));save('touliAddr',co.addr);saveProfile(co.addr);co.step=2;coRender();return false}
-function finishOrder(method,ppId){let sub=total(),sc=shipCost(sub,co.ship),tx=taxOf(sub,co.addr);let o={id:'TS'+Date.now().toString().slice(-8),date:new Date().toISOString(),items:cart.map(x=>({...x,thumb:''})),sub,ship:sc,tax:tx,total:sub+sc+tx,addr:co.addr,method,pp:ppId||'',email:user.email,carrier:'USPS',service:co.ship==='exp'?'Priority Mail Express':'Ground Advantage',tracking:''};orders.unshift(o);save('touliOrders',orders);sendOrder(o);emailOrder(o);cart=[];save('touliCart',cart);co.step=1;$('cn').textContent=0;location.hash='#/order/'+o.id}
+function finishOrder(method,ppId){let sub=total(),sc=shipCost(sub,co.ship),tx=taxOf(sub,co.addr);let o={id:'TS'+Date.now().toString().slice(-8),date:new Date().toISOString(),items:cart.map(x=>({...x,thumb:''})),sub,ship:sc,tax:tx,total:sub+sc+tx,addr:co.addr,method,pp:ppId||'',email:user.email,carrier:'USPS',service:co.ship==='exp'?'Priority Mail Express':'Ground Advantage',tracking:''};orders.unshift(o);save('touliOrders',orders);sbOrder(o);sendOrder(o);emailOrder(o);cart=[];save('touliCart',cart);co.step=1;$('cn').textContent=0;location.hash='#/order/'+o.id}
 function emailOrder(o){   // confirmation email (Resend) — only after PayPal really captured the payment
  if(o.method!=='paypal'||!o.pp)return;
  try{fetch('/api/send-order-email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({orderId:o.id,paypalOrderId:o.pp,lang,date:o.date,email:(o.addr&&o.addr.e)||o.email,name:(o.addr&&o.addr.n)||'',service:o.service,subtotal:o.sub,shipping:o.ship,tax:o.tax||0,total:o.total,addr:o.addr,
@@ -780,7 +818,7 @@ function cSend(e){e.preventDefault();let v=id=>$(id).value.trim(),body=`Name: ${
  location.href=`mailto:${STORE.email}?subject=${encodeURIComponent('Touli Store · '+$('cft').value)}&body=${encodeURIComponent(body)}`;toast('Opening your email app…');return false}
 document.body.insertAdjacentHTML('beforeend',`<button id="aiFab" onclick="aiOpen()" aria-label="Ask Touli AI">${ic('spark')}<span>${A('fab')}</span></button><div id="aiBox" role="dialog" aria-label="Assistant"></div>`);
 
-renderChrome();route();setTimeout(oneTap,1500);
+renderChrome();route();sbSync();sbVisit();setTimeout(oneTap,1500);
 </script>
 <div id="rtbar"></div>
 <script>

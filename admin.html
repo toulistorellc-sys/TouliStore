@@ -153,14 +153,14 @@ async function prod(){
   $('m').innerHTML=`<h2>Pwodwi <button class="btn" id="new" style="float:right">+ Nouvo</button></h2>
   <p class="mu">Foto yo ale nan Cloudflare R2. Lè ou efase yon pwodwi oswa ranplase foto li, Admin ap eseye efase ansyen fichye R2 la tou pou ekonomize espas.</p>`+
   (data||[]).map(p=>`<div class="item" data-id="${esc(p.id)}" data-img="${esc(p.img||'')}"><div class="pr"><img src="${esc(p.img||'')}" onerror="this.style.opacity=.2">
-  <div class="row"><input class="nm" value="${esc(p.name)}"><input class="pc" type="number" step="0.01" value="${p.price}"><input class="bn" placeholder="Bonis" value="${esc(p.bonus||'')}">
+  <div class="row"><input class="nm" value="${esc(p.name)}"><input class="pc" type="number" step="0.01" value="${p.price}"><select class="ct">${['Rings','Drinkware','Apparel','Prints','Accessories','Bags'].concat(['Rings','Drinkware','Apparel','Prints','Accessories','Bags'].includes(p.cat)?[]:[p.cat||'Lòt']).map(c=>`<option ${c===p.cat?'selected':''}>${esc(c)}</option>`).join('')}</select><input class="bn" placeholder="Bonis" value="${esc(p.bonus||'')}">
   <label class="mu"><input type="checkbox" class="ac" style="width:auto" ${p.active?'checked':''}> Aktif</label>
   <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="ph"><button class="btn sv">Sove</button><button class="btn r del">Efase pwodwi</button></div></div></div>`).join('');
   const save=async(id,el)=>{
     const btn=el.querySelector('.sv');btn.disabled=true;btn.textContent='Ap sove…';
     let newImageUrl=null;
     try{
-      const row={name:el.querySelector('.nm').value,price:+el.querySelector('.pc').value,bonus:el.querySelector('.bn').value,active:el.querySelector('.ac').checked};
+      const row={name:el.querySelector('.nm').value,price:+el.querySelector('.pc').value,bonus:el.querySelector('.bn').value,cat:el.querySelector('.ct').value,active:el.querySelector('.ac').checked};
       const oldImageUrl=el.dataset.img||'';
       const f=el.querySelector('.ph').files[0];
       if(f){newImageUrl=await uploadProductImage(f);row.img=newImageUrl}
@@ -192,7 +192,7 @@ async function prod(){
       await prod();
     };
   });
-  $('new').onclick=async()=>{const id=Date.now()%1e9,{error}=await sb.from('products').insert({id,name:'Nouvo pwodwi',cat:'Lòt',price:0});error?toast(error.message):prod()}
+  $('new').onclick=async()=>{const id=Date.now()%1e9,{error}=await sb.from('products').insert({id,name:'Nouvo pwodwi',cat:'Accessories',price:0,active:true});error?toast(error.message):prod()}
 }
 
 /* ---------- Konpayi livrezon ---------- */
