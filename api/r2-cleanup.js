@@ -8,13 +8,13 @@ const MIN_AGE_MS = 60 * 60 * 1000;
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return json(res, 405, { error: 'POST only' });
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (!token) return json(res, 401, { error: 'Admin login nesesè.' });
+  if (!token) return json(res, 401, { error: 'Admin login required.' });
   const { SUPABASE_URL, SUPABASE_ANON_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
     R2_SECRET_ACCESS_KEY, R2_PUBLIC_URL } = process.env;
   const R2_BUCKET = process.env.R2_BUCKET || process.env.R2_BUCKET_NAME;
   if (![SUPABASE_URL, SUPABASE_ANON_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
     R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_URL].every(Boolean)) {
-    return json(res, 500, { error: 'Konfigirasyon Supabase/R2 la pa konplè nan Vercel.' });
+    return json(res, 500, { error: 'Supabase/R2 configuration is incomplete in Vercel.' });
   }
   try {
     const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -22,9 +22,9 @@ module.exports = async (req, res) => {
       global: { headers: { Authorization: `Bearer ${token}` } }
     });
     const { data: userData, error: userError } = await sb.auth.getUser(token);
-    if (userError || !userData?.user) return json(res, 401, { error: 'Sesyon admin lan pa valab.' });
+    if (userError || !userData?.user) return json(res, 401, { error: 'Admin session is not valid.' });
     const { data: isAdmin, error: adminError } = await sb.rpc('is_admin');
-    if (adminError || isAdmin !== true) return json(res, 403, { error: 'Aksè admin sèlman.' });
+    if (adminError || isAdmin !== true) return json(res, 403, { error: 'Admin access only.' });
 
     let body = req.body;
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
@@ -32,7 +32,7 @@ module.exports = async (req, res) => {
 
     // 1) Foto ki toujou itilize nan baz done a (tout pwodwi, aktif oswa pa).
     const { data: rows, error: dbErr } = await sb.from('products').select('img');
-    if (dbErr) return json(res, 500, { error: 'Pa kapab li pwodwi yo: ' + dbErr.message });
+    if (dbErr) return json(res, 500, { error: 'Could not read products: ' + dbErr.message });
     const base = R2_PUBLIC_URL.replace(/\/+$/, '');
     const used = new Set();
     for (const r of rows || []) {
@@ -68,6 +68,6 @@ module.exports = async (req, res) => {
     }
     return json(res, 200, result);
   } catch (e) {
-    return json(res, 500, { error: 'Pa kapab netwaye R2.', detail: String(e.message || e) });
+    return json(res, 500, { error: 'R2 cleanup failed.', detail: String(e.message || e) });
   }
 };
