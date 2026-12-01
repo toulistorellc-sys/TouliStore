@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ht"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Touli Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -38,11 +38,150 @@ const CONFIG_OK= /^https:\/\/[^\s]+\.supabase\.co$/i.test(SUPA_URL) && SUPA_KEY.
 const sb=(CONFIG_OK && window.supabase?.createClient)
   ? window.supabase.createClient(SUPA_URL,SUPA_KEY) : null;
 const $=id=>document.getElementById(id), app=$('app');
+
+/* Admin-only language setting. The public storefront (index.html) is not changed. */
+const ADMIN_LANGS={en:'English',es:'Español',fr:'Français'};
+let adminLang=localStorage.getItem('touli_admin_lang')||'en';
+if(!ADMIN_LANGS[adminLang])adminLang='en';
+document.documentElement.lang=adminLang;
+const ADMIN_DICTIONARY={
+"Supabase poko konfigire. Louvri config.js nan pwojè a, mete Project URL ak anon/public key, epi redeploy sou Vercel.":["Supabase is not configured. Open config.js in the project, add the Project URL and anon/public key, then redeploy on Vercel.","Supabase no está configurado. Abre config.js en el proyecto, añade la URL del proyecto y la clave anon/public, y vuelve a desplegar en Vercel.","Supabase n’est pas configuré. Ouvrez config.js dans le projet, ajoutez l’URL du projet et la clé anon/public, puis redéployez sur Vercel."],
+"Pa mete service_role oswa R2 Secret Key nan config.js.":["Do not put the service_role or R2 Secret Key in config.js.","No pongas service_role ni la clave secreta de R2 en config.js.","Ne placez pas service_role ni la clé secrète R2 dans config.js."],
+"Face ID / Touch ID mande HTTPS ak yon navigatè ki sipòte WebAuthn.":["Face ID / Touch ID requires HTTPS and a browser that supports WebAuthn.","Face ID / Touch ID requiere HTTPS y un navegador compatible con WebAuthn.","Face ID / Touch ID nécessite HTTPS et un navigateur compatible avec WebAuthn."],
+"Pa gen repons nan aparèy la.":["The device did not respond.","El dispositivo no respondió.","L’appareil n’a pas répondu."],
+"Face ID / Touch ID aktive sou aparèy sa a ✓":["Face ID / Touch ID enabled on this device ✓","Face ID / Touch ID activado en este dispositivo ✓","Face ID / Touch ID activé sur cet appareil ✓"],
+"Aktivasyon an echwe:":["Activation failed:","La activación falló:","Échec de l’activation :"],
+"Eseye ankò.":["Try again.","Inténtalo de nuevo.","Réessayez."],
+"Sesyon admin ou an toujou konekte. Konfime se ou menm.":["Your admin session is still active. Confirm it’s you.","Tu sesión de administrador sigue activa. Confirma que eres tú.","Votre session administrateur est toujours active. Confirmez votre identité."],
+"Louvri ak Face ID / Touch ID":["Unlock with Face ID / Touch ID","Desbloquear con Face ID / Touch ID","Déverrouiller avec Face ID / Touch ID"],
+"Sèvi ak imèl ak modpas pito":["Use email and password instead","Usar correo y contraseña","Utiliser plutôt l’e-mail et le mot de passe"],
+"Ap verifye…":["Verifying…","Verificando…","Vérification…"],
+"Verifikasyon an echwe. Eseye modpas ou.":["Verification failed. Try your password.","La verificación falló. Prueba con tu contraseña.","La vérification a échoué. Essayez votre mot de passe."],
+"Konekte pou jere boutik la":["Sign in to manage your store","Inicia sesión para administrar tu tienda","Connectez-vous pour gérer votre boutique"],
+"Imèl administratè a":["Administrator email","Correo electrónico del administrador","E-mail de l’administrateur"],
+"Modpas Supabase la":["Supabase password","Contraseña de Supabase","Mot de passe Supabase"],
+"Konekte":["Sign in","Iniciar sesión","Se connecter"],
+"Mwen bliye modpas mwen":["Forgot my password","Olvidé mi contraseña","Mot de passe oublié"],
+"Apre premye koneksyon an, ou ka aktive Face ID / Touch ID sou aparèy sa a.":["After your first sign-in, you can enable Face ID / Touch ID on this device.","Después de iniciar sesión por primera vez, puedes activar Face ID / Touch ID en este dispositivo.","Après votre première connexion, vous pourrez activer Face ID / Touch ID sur cet appareil."],
+"Antre imèl ak modpas ou.":["Enter your email and password.","Introduce tu correo electrónico y contraseña.","Saisissez votre e-mail et votre mot de passe."],
+"Ap konekte…":["Signing in…","Iniciando sesión…","Connexion…"],
+"Imèl oswa modpas la pa kòrèk. Verifye kont lan nan Supabase Authentication > Users.":["Incorrect email or password. Check the account in Supabase Authentication > Users.","El correo o la contraseña no son correctos. Verifica la cuenta en Supabase Authentication > Users.","E-mail ou mot de passe incorrect. Vérifiez le compte dans Supabase Authentication > Users."],
+"Mete imèl administratè a anvan.":["Enter the administrator email first.","Introduce primero el correo del administrador.","Saisissez d’abord l’e-mail de l’administrateur."],
+"Ap voye…":["Sending…","Enviando…","Envoi…"],
+"Si imèl sa a gen yon kont, Supabase ap voye yon lyen pou chanje modpas la. Verifye bwat resepsyon ak Spam.":["If an account exists for this email, Supabase will send a password reset link. Check your inbox and spam folder.","Si existe una cuenta para este correo, Supabase enviará un enlace para restablecer la contraseña. Revisa la bandeja de entrada y spam.","Si un compte existe pour cet e-mail, Supabase enverra un lien de réinitialisation du mot de passe. Vérifiez votre boîte de réception et les spams."],
+"Tablobò":["Dashboard","Panel","Tableau de bord"],
+"Kòmand":["Orders","Pedidos","Commandes"],
+"Pwodwi":["Products","Productos","Produits"],
+"Livrezon":["Shipping","Envíos","Livraison"],
+"Paj":["Pages","Páginas","Pages"],
+"Espas":["Storage","Almacenamiento","Stockage"],
+"Aktive Face ID":["Enable Face ID / Touch ID","Activar Face ID / Touch ID","Activer Face ID / Touch ID"],
+"Soti":["Sign out","Cerrar sesión","Déconnexion"],
+"Chajman…":["Loading…","Cargando…","Chargement…"],
+"Vizit jodi a":["Visits today","Visitas de hoy","Visites aujourd’hui"],
+"Vizit 7 jou":["Visits (7 days)","Visitas (7 días)","Visites (7 jours)"],
+"Kòmand total":["Total orders","Pedidos totales","Total des commandes"],
+"Kòmand nouvo":["New orders","Pedidos nuevos","Nouvelles commandes"],
+"Revni (peman)":["Revenue (payments)","Ingresos (pagos)","Revenus (paiements)"],
+"Vizit chak jou (7 dènye jou)":["Daily visits (last 7 days)","Visitas diarias (últimos 7 días)","Visites quotidiennes (7 derniers jours)"],
+"Kòmand yo":["Orders","Pedidos","Commandes"],
+"Poko gen kòmand.":["No orders yet.","Todavía no hay pedidos.","Aucune commande pour le moment."],
+"— Konpayi livrezon —":["— Shipping company —","— Empresa de envío —","— Transporteur —"],
+"Nimewo swivi":["Tracking number","Número de seguimiento","Numéro de suivi"],
+"Sove":["Save","Guardar","Enregistrer"],
+"Voye bay livrezon":["Send to shipping company","Enviar a la empresa de envío","Envoyer au transporteur"],
+"Chwazi yon konpayi dabò":["Choose a shipping company first.","Primero selecciona una empresa de envío.","Veuillez d’abord choisir un transporteur."],
+"Konpayi a pa gen imèl ni telefòn":["The company has no email or phone number.","La empresa no tiene correo ni teléfono.","Le transporteur n’a ni e-mail ni numéro de téléphone."],
+"Chwazi yon foto valab.":["Choose a valid image.","Selecciona una imagen válida.","Choisissez une image valide."],
+"Konpresyon foto a echwe":["Image compression failed","Falló la compresión de la imagen","Échec de la compression de l’image"],
+"Konpresyon foto a echwe.":["Image compression failed.","Falló la compresión de la imagen.","Échec de la compression de l’image."],
+"Foto a pa ka li":["The image could not be read.","No se pudo leer la imagen.","Impossible de lire l’image."],
+"Foto a twò gwo. Maksimòm lan se 8 MB apre konpresyon.":["The image is too large. Maximum size after compression is 8 MB.","La imagen es demasiado grande. El máximo después de comprimirla es 8 MB.","L’image est trop volumineuse. La taille maximale après compression est de 8 Mo."],
+"Sesyon admin lan fini. Rekonekte.":["Admin session expired. Please sign in again.","La sesión de administrador ha caducado. Inicia sesión de nuevo.","La session administrateur a expiré. Veuillez vous reconnecter."],
+"Pa kapab prepare upload Cloudflare R2.":["Could not prepare the Cloudflare R2 upload.","No se pudo preparar la carga en Cloudflare R2.","Impossible de préparer le téléversement vers Cloudflare R2."],
+"Upload Cloudflare R2 echwe (":["Cloudflare R2 upload failed (","Falló la carga en Cloudflare R2 (","Échec du téléversement vers Cloudflare R2 ("],
+"). Verifye CORS bucket R2 la.":["). Check the R2 bucket CORS settings.","). Comprueba la configuración CORS del bucket R2.","). Vérifiez les paramètres CORS du bucket R2."],
+"Pa kapab efase foto a nan R2.":["Could not delete the image from R2.","No se pudo eliminar la imagen de R2.","Impossible de supprimer l’image de R2."],
+"Pwodwi sove. Nouvo foto a mete, ansyen foto a efase ✓":["Product saved. New image uploaded and old image deleted ✓","Producto guardado. Nueva imagen cargada y anterior eliminada ✓","Produit enregistré. Nouvelle image téléversée et ancienne supprimée ✓"],
+"Pwodwi sove, men ansyen foto a pa efase:":["Product saved, but the old image was not deleted:","Producto guardado, pero no se eliminó la imagen anterior:","Produit enregistré, mais l’ancienne image n’a pas été supprimée :"],
+"Pwodwi sove ✓":["Product saved ✓","Producto guardado ✓","Produit enregistré ✓"],
+"Foto a sou R2.":["Image stored in R2.","Imagen guardada en R2.","Image stockée dans R2."],
+"Pwodwi a pa efase:":["Product was not deleted:","No se eliminó el producto:","Le produit n’a pas été supprimé :"],
+"Pwodwi a efase, men foto a toujou nan R2:":["Product deleted, but the image is still in R2:","Producto eliminado, pero la imagen sigue en R2:","Produit supprimé, mais l’image est toujours dans R2 :"],
+"Pwodwi ak foto li efase ✓":["Product and its image deleted ✓","Producto y su imagen eliminados ✓","Produit et image supprimés ✓"],
+"Pwodwi efase ✓":["Product deleted ✓","Producto eliminado ✓","Produit supprimé ✓"],
+"Erè chaje pwodwi:":["Error loading products:","Error al cargar productos:","Erreur de chargement des produits :"],
+"Erè pandan sove pwodwi a":["Error saving product","Error al guardar el producto","Erreur lors de l’enregistrement du produit"],
+"Foto yo ale nan Cloudflare R2. Lè ou efase yon pwodwi oswa ranplase foto li, Admin ap eseye efase ansyen fichye R2 la tou pou ekonomize espas.":["Product images are stored in Cloudflare R2. When you delete a product or replace its image, Admin will also try to delete the old R2 file to save storage space.","Las imágenes de los productos se guardan en Cloudflare R2. Al eliminar un producto o reemplazar su imagen, Admin también intentará borrar el archivo anterior de R2 para ahorrar espacio.","Les images des produits sont stockées dans Cloudflare R2. Lorsque vous supprimez un produit ou remplacez son image, Admin essaiera également de supprimer l’ancien fichier R2 pour économiser de l’espace."],
+"Bonis":["Bonus","Bono","Bonus"],
+"Aktif":["Active","Activo","Actif"],
+"Efase pwodwi":["Delete product","Eliminar producto","Supprimer le produit"],
+"Nouvo pwodwi":["New product","Nuevo producto","Nouveau produit"],
+"Ap sove…":["Saving…","Guardando…","Enregistrement…"],
+"Ap efase…":["Deleting…","Eliminando…","Suppression…"],
+"Ou sèten ou vle efase pwodwi ":[ "Are you sure you want to delete product ", "¿Seguro que quieres eliminar el producto ", "Voulez-vous vraiment supprimer le produit "],
+"? Foto pwodwi a ap efase nan R2 tou. Kòmand ki deja fèt yo pap efase.":["? The product image will also be deleted from R2. Existing orders will not be deleted.","? La imagen del producto también se eliminará de R2. Los pedidos existentes no se eliminarán.","? L’image du produit sera également supprimée de R2. Les commandes existantes ne seront pas supprimées."],
+"Konpayi livrezon":["Shipping companies","Empresas de envío","Transporteurs"],
+"Non":["Name","Nombre","Nom"],
+"Imèl":["Email","Correo electrónico","E-mail"],
+"WhatsApp (ex 509xxxxxxxx)":["WhatsApp (e.g. 509xxxxxxxx)","WhatsApp (ej. 509xxxxxxxx)","WhatsApp (ex. 509xxxxxxxx)"],
+"Ajoute":["Add","Añadir","Ajouter"],
+"Efase":["Delete","Eliminar","Supprimer"],
+"Efase?":["Delete?","¿Eliminar?","Supprimer ?"],
+"Gwo tit paj dakèy":["Homepage headline","Título de la página de inicio","Titre de la page d’accueil"],
+"Sou-tit":["Subtitle","Subtítulo","Sous-titre"],
+"Anons (ba anwo sit la)":["Announcement (top bar)","Anuncio (barra superior)","Annonce (barre supérieure)"],
+"Edite paj la":["Edit page","Editar página","Modifier la page"],
+"Espas Cloudflare R2":["Cloudflare R2 Storage","Almacenamiento Cloudflare R2","Stockage Cloudflare R2"],
+"Foto ki pa nan okenn pwodwi ankò (ansyen foto, upload ki pa fini) ka efase apre verifikasyon. Foto ki gen mwens pase 1 è pa janm touche. Efasman fèt sèlman lè ou peze bouton an epi konfime.":["Images that are no longer linked to a product (old images or incomplete uploads) can be deleted after review. Images less than 1 hour old are never touched. Deletion happens only when you press the button and confirm.","Las imágenes que ya no están vinculadas a ningún producto (imágenes antiguas o cargas incompletas) se pueden eliminar después de revisarlas. Las imágenes de menos de 1 hora nunca se tocan. La eliminación solo ocurre cuando pulsas el botón y confirmas.","Les images qui ne sont plus liées à un produit (anciennes images ou téléversements incomplets) peuvent être supprimées après vérification. Les images de moins d’une heure ne sont jamais touchées. La suppression n’a lieu que lorsque vous appuyez sur le bouton et confirmez."],
+"Ap analize…":["Scanning…","Analizando…","Analyse…"],
+"Fichye total":["Total files","Archivos totales","Nombre total de fichiers"],
+"Ap itilize":["In use","En uso","Utilisés"],
+"Pa itilize":["Unused","Sin usar","Inutilisés"],
+"Efase ":[ "Delete ", "Eliminar ", "Supprimer "],
+" fichye ki pa itilize":[" unused files"," archivos sin usar"," fichiers inutilisés"],
+"nèt nan R2? Sa pa ka anile.":["permanently from R2? This cannot be undone.","permanentemente de R2? Esta acción no se puede deshacer.","définitivement de R2 ? Cette action est irréversible."],
+"Erè:":["Error:","Error:","Erreur :"],
+"Pa kapab konekte ak Supabase:":["Could not connect to Supabase:","No se pudo conectar con Supabase:","Impossible de se connecter à Supabase :"],
+"nouvo":["New","Nuevo","Nouveau"],
+"peye":["Paid","Pagado","Payé"],
+"nan fabrikasyon":["In production","En producción","En production"],
+"voye":["Shipped","Enviado","Expédié"],
+"livre":["Delivered","Entregado","Livré"],
+"anile":["Cancelled","Cancelado","Annulé"],
+"Lòt":["Other","Otro","Autre"]
+};
+function adminT(value){
+ const str=String(value??'');
+ const idx={en:0,es:1,fr:2}[adminLang];
+ let m;
+ if((m=str.match(/^🗑️ Efase (\\d+) fichye ki pa itilize$/)))return ['🗑️ Delete '+m[1]+' unused files','🗑️ Eliminar '+m[1]+' archivos sin usar','🗑️ Supprimer '+m[1]+' fichiers inutilisés'][idx];
+ if((m=str.match(/^Efase (\\d+) fichye ki pa itilize$/)))return ['Delete '+m[1]+' unused files','Eliminar '+m[1]+' archivos sin usar','Supprimer '+m[1]+' fichiers inutilisés'][idx];
+ if((m=str.match(/^Efase (\\d+) fichye \\((.+)\\) nèt nan R2\\? Sa pa ka anile\\.$/)))return ['Permanently delete '+m[1]+' files ('+m[2]+') from R2? This cannot be undone.','¿Eliminar permanentemente '+m[1]+' archivos ('+m[2]+') de R2? Esta acción no se puede deshacer.','Supprimer définitivement '+m[1]+' fichiers ('+m[2]+') de R2 ? Cette action est irréversible.'][idx];
+ if((m=str.match(/^Efase (\\d+) fichye · (.+) libere ✓$/)))return ['Deleted '+m[1]+' files · '+m[2]+' freed ✓','Se eliminaron '+m[1]+' archivos · '+m[2]+' liberados ✓',' '+m[1]+' fichiers supprimés · '+m[2]+' libérés ✓'][idx];
+ if((m=str.match(/^Ou sèten ou vle efase pwodwi "(.+)"\\? Foto pwodwi a ap efase nan R2 tou\\. Kòmand ki deja fèt yo pap efase\\.$/)))return ['Are you sure you want to delete product "'+m[1]+'"? Its image will also be deleted from R2. Existing orders will not be deleted.','¿Seguro que quieres eliminar el producto "'+m[1]+'"? Su imagen también se eliminará de R2. Los pedidos existentes no se eliminarán.','Voulez-vous vraiment supprimer le produit "'+m[1]+'"? Son image sera également supprimée de R2. Les commandes existantes ne seront pas supprimées.'][idx];
+ if(ADMIN_DICTIONARY[str])return ADMIN_DICTIONARY[str][idx];
+ const prefixes=Object.keys(ADMIN_DICTIONARY).filter(k=>k.endsWith(':')||k.endsWith(' ')||k.endsWith('(')).sort((a,b)=>b.length-a.length);
+ for(const k of prefixes){if(str.startsWith(k))return ADMIN_DICTIONARY[k][idx]+str.slice(k.length);}
+ return str;
+}
+const nativeAdminConfirm=window.confirm.bind(window);window.confirm=(message)=>nativeAdminConfirm(adminT(message));
+function setAdminLanguage(lang){if(!ADMIN_LANGS[lang])return;localStorage.setItem('touli_admin_lang',lang);location.reload();}
+function languagePicker(){return `<select aria-label="Admin language" title="Admin language" onchange="setAdminLanguage(this.value)" style="width:auto;min-width:112px;background:#181b22;border:1px solid #383d48;border-radius:9px;color:#eef0f4;padding:7px 9px">
+<option value="en" ${adminLang==='en'?'selected':''}>English</option><option value="es" ${adminLang==='es'?'selected':''}>Español</option><option value="fr" ${adminLang==='fr'?'selected':''}>Français</option></select>`;}
+function translateAdmin(){
+ const walker=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);
+ let n;while((n=walker.nextNode())){if(n.parentElement?.closest('[data-no-translate]'))continue;const v=n.nodeValue;if(v.trim()){const t=adminT(v.trim());if(t!==v.trim())n.nodeValue=v.replace(v.trim(),t);}}
+ app.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{el.placeholder=adminT(el.placeholder)});
+}
+const adminObserver=new MutationObserver(()=>translateAdmin());
+adminObserver.observe(app,{childList:true,subtree:true,characterData:true});
+
 function configScreen(){
-  app.innerHTML=`<div class="center"><div class="box"><div class="logo">⚙️</div><h1>Touli Admin</h1><p class="mu">Supabase poko konfigire. Louvri <b>config.js</b> nan pwojè a, mete Project URL ak anon/public key, epi redeploy sou Vercel.</p><p class="mu">Pa mete service_role oswa R2 Secret Key nan config.js.</p></div></div>`;
+  app.innerHTML=`<div class="center"><div class="box">${languagePicker()}<div class="logo">⚙️</div><h1>Touli Admin</h1><p class="mu">Supabase poko konfigire. Louvri <b>config.js</b> nan pwojè a, mete Project URL ak anon/public key, epi redeploy sou Vercel.</p><p class="mu">Pa mete service_role oswa R2 Secret Key nan config.js.</p></div></div>`;
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast=m=>{const t=$('t');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)};
+const toast=m=>{const t=$('t');t.textContent=adminT(m);t.style.display='block';setTimeout(()=>t.style.display='none',2200)};
 const money=n=>'$'+Number(n||0).toFixed(2);
 let tab='dash',carriers=[];
 
@@ -61,12 +200,12 @@ async function bioCheck(){
     allowCredentials:[{type:'public-key',id:unb64(localStorage.getItem('bioId')),transports:['internal']}],timeout:60000}});return true}catch(e){return false}}
 
 /* ---------- Login ---------- */
-function lockScreen(){app.innerHTML=`<div class="center"><div class="box"><div class="logo">🔒</div><h1>Touli Admin</h1><p class="mu">Sesyon admin ou an toujou konekte. Konfime se ou menm.</p>
+function lockScreen(){app.innerHTML=`<div class="center"><div class="box">${languagePicker()}<div class="logo">🔒</div><h1>Touli Admin</h1><p class="mu">Sesyon admin ou an toujou konekte. Konfime se ou menm.</p>
 <button class="btn" id="unl">Louvri ak Face ID / Touch ID</button><button class="btn g" id="pwlogin">Sèvi ak imèl ak modpas pito</button></div></div>`;
   $('unl').onclick=async()=>{const b=$('unl');b.disabled=true;b.textContent='Ap verifye…';if(await bioCheck())start();else{toast('Verifikasyon an echwe. Eseye modpas ou.');b.disabled=false;b.textContent='Louvri ak Face ID / Touch ID'}};
   $('pwlogin').onclick=async()=>{await sb.auth.signOut();localStorage.removeItem('bioId');loginScreen()};
 }
-function loginScreen(msg){app.innerHTML=`<div class="center"><div class="box"><div class="logo">🛍️</div><h1>Touli Admin</h1><p class="mu">${esc(msg||'Konekte pou jere boutik la')}</p>
+function loginScreen(msg){app.innerHTML=`<div class="center"><div class="box">${languagePicker()}<div class="logo">🛍️</div><h1>Touli Admin</h1><p class="mu">${esc(msg||'Konekte pou jere boutik la')}</p>
 <input id="em" type="email" placeholder="Imèl administratè a" autocomplete="username" value="${esc(localStorage.getItem('adminEmail')||'')}">
 <input id="pw" type="password" placeholder="Modpas Supabase la" autocomplete="current-password">
 <button class="btn" id="go">Konekte</button>
@@ -97,12 +236,12 @@ async function start(){
 /* ---------- Layout ---------- */
 const TABS=[['dash','📊 Tablobò'],['orders','📦 Kòmand'],['prod','🏷️ Pwodwi'],['car','🚚 Livrezon'],['page','✏️ Paj'],['space','🧹 Espas']];
 function render(){
-  app.innerHTML=`<header><b>Touli Admin</b>${TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-t="${k}">${l}</button>`).join('')}
+  app.innerHTML=`<header><b>Touli Admin</b>${languagePicker()}${TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-t="${k}">${l}</button>`).join('')}
   <span style="flex:1"></span>${localStorage.getItem('bioId')?'':'<button class="btn g" id="bio">🔐 Aktive Face ID</button>'}<button class="btn g" id="so">Soti</button></header><main id="m">Chajman…</main>`;
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   if($('bio'))$('bio').onclick=bioRegister;
   $('so').onclick=async()=>{await sb.auth.signOut();loginScreen()};
-  ({dash,orders,prod,car,page,space})[tab]();}
+  ({dash,orders,prod,car,page,space})[tab]();translateAdmin();}
 
 /* ---------- Tablobò ---------- */
 async function dash(){
@@ -117,7 +256,7 @@ async function dash(){
   <div class="card"><small>Kòmand total</small><div class="n">${o.length}</div></div>
   <div class="card"><small>Kòmand nouvo</small><div class="n" style="color:var(--ac)">${nw}</div></div>
   <div class="card"><small>Revni (peman)</small><div class="n" style="color:var(--ok)">${money(rev)}</div></div></div>
-  <div class="card"><small>Vizit chak jou (7 dènye jou)</small><div class="bars" style="margin-top:12px">${days.map((v,i)=>`<div><i style="height:${v/mx*100}px"></i>${v}<br>${day(6-i).toLocaleDateString('fr',{weekday:'short'})}</div>`).join('')}</div></div>`}
+  <div class="card"><small>Vizit chak jou (7 dènye jou)</small><div class="bars" style="margin-top:12px">${days.map((v,i)=>`<div><i style="height:${v/mx*100}px"></i>${v}<br>${day(6-i).toLocaleDateString(adminLang,{weekday:'short'})}</div>`).join('')}</div></div>`}
 
 /* ---------- Kòmand ---------- */
 const ST=['nouvo','peye','nan fabrikasyon','voye','livre','anile'];
@@ -127,7 +266,7 @@ async function orders(){
   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(o.id)}</b><span>${money(o.total)} · ${esc(o.method||'')} · ${new Date(o.created_at).toLocaleString('fr')}</span></div>
   <div class="mu">${esc(c.n)} · ${esc(c.e)} · ${esc([c.a,c.c,c.s,c.z].filter(Boolean).join(', '))}</div>
   <div class="mu">${(o.items||[]).map(i=>esc(i.name)+' ×'+(i.qty||i.q||1)).join(' · ')}</div>
-  <div class="row" style="margin-top:10px"><select class="st">${ST.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
+  <div class="row" style="margin-top:10px"><select class="st">${ST.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
   <select class="ca"><option value="">— Konpayi livrezon —</option>${carriers.map(c=>`<option value="${c.id}" ${c.id===o.carrier_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
   <input class="tr" placeholder="Nimewo swivi" value="${esc(o.tracking||'')}">
   <button class="btn sv">Sove</button><button class="btn g sd">📤 Voye bay livrezon</button></div></div>`}).join('')||'<p class="mu">Poko gen kòmand.</p>');
@@ -171,7 +310,7 @@ async function prod(){
   $('m').innerHTML=`<h2>Pwodwi <button class="btn" id="new" style="float:right">+ Nouvo</button></h2>
   <p class="mu">Foto yo ale nan Cloudflare R2. Lè ou efase yon pwodwi oswa ranplase foto li, Admin ap eseye efase ansyen fichye R2 la tou pou ekonomize espas.</p>`+
   (data||[]).map(p=>`<div class="item" data-id="${esc(p.id)}" data-img="${esc(p.img||'')}"><div class="pr"><img src="${esc(p.img||'')}" onerror="this.style.opacity=.2">
-  <div class="row"><input class="nm" value="${esc(p.name)}"><input class="pc" type="number" step="0.01" value="${p.price}"><select class="ct">${['Rings','Drinkware','Apparel','Prints','Accessories','Bags'].concat(['Rings','Drinkware','Apparel','Prints','Accessories','Bags'].includes(p.cat)?[]:[p.cat||'Lòt']).map(c=>`<option ${c===p.cat?'selected':''}>${esc(c)}</option>`).join('')}</select><input class="bn" placeholder="Bonis" value="${esc(p.bonus||'')}">
+  <div class="row"><input class="nm" value="${esc(p.name)}"><input class="pc" type="number" step="0.01" value="${p.price}"><select class="ct">${['Rings','Drinkware','Apparel','Prints','Accessories','Bags'].concat(['Rings','Drinkware','Apparel','Prints','Accessories','Bags'].includes(p.cat)?[]:[p.cat||'Lòt']).map(c=>`<option value="${esc(c)}" ${c===p.cat?'selected':''}>${esc(c)}</option>`).join('')}</select><input class="bn" placeholder="Bonis" value="${esc(p.bonus||'')}">
   <label class="mu"><input type="checkbox" class="ac" style="width:auto" ${p.active?'checked':''}> Aktif</label>
   <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="ph"><button class="btn sv">Sove</button><button class="btn r del">Efase pwodwi</button></div></div></div>`).join('');
   const save=async(id,el)=>{
