@@ -1,0 +1,42 @@
+const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
+const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
+const { createClient } = require('@supabase/supabase-js');
+const { randomUUID } = require('crypto');
+const json = (res, status, body) => res.status(status).json(body);
+
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') return json(res, 405, { error: 'POST only' });
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!token) return json(res, 401, { error: 'Admin login nesesè.' });
+  const { SUPABASE_URL, SUPABASE_ANON_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
+    R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_URL } = process.env;
+  if (![SUPABASE_URL, SUPABASE_ANON_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
+    R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_URL].every(Boolean)) {
+    return json(res, 500, { error: 'Konfigirasyon Supabase/R2 la pa konplè nan Vercel.' });
+  }
+  try {
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${token}` } }
+    });
+    const { data: userData, error: userError } = await sb.auth.getUser(token);
+    if (userError || !userData?.user) return json(res, 401, { error: 'Sesyon admin lan pa valab.' });
+    const { data: isAdmin, error: adminError } = await sb.rpc('is_admin');
+    if (adminError || isAdmin !== true) return json(res, 403, { error: 'Aksè admin sèlman.' });
+    let body = req.body;
+    if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
+    const contentType = body?.contentType, size = Number(body?.size || 0);
+    if (contentType !== 'image/webp') return json(res, 400, { error: 'Se foto WebP sèlman ki aksepte.' });
+    if (!Number.isFinite(size) || size < 1 || size > 8 * 1024 * 1024) return json(res, 413, { error: 'Foto a dwe pi piti pase 8 MB.' });
+    const key = `products/${randomUUID()}.webp`;
+    const client = new S3Client({ region: 'auto', endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+      credentials: { accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SECRET_ACCESS_KEY } });
+    const command = new PutObjectCommand({ Bucket: R2_BUCKET, Key: key, ContentType: contentType });
+    const uploadUrl = await getSignedUrl(client, command, { expiresIn: 300 });
+    const publicBase = R2_PUBLIC_URL.replace(/\/+$/, '');
+    const publicUrl = `${publicBase}/${key.split('/').map(encodeURIComponent).join('/')}`;
+    return json(res, 200, { uploadUrl, publicUrl, key });
+  } catch (e) {
+    return json(res, 500, { error: 'Pa kapab kreye lyen upload R2 la.', detail: String(e.message || e) });
+  }
+};
