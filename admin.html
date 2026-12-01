@@ -46,26 +46,44 @@ const toast=m=>{const t=$('t');t.textContent=m;t.style.display='block';setTimeou
 const money=n=>'$'+Number(n||0).toFixed(2);
 let tab='dash',carriers=[];
 
-/* ---------- Face ID / Touch ID (WebAuthn, sou aparèy sa a) ---------- */
+/* ---------- Face ID / Touch ID: déverrouillage local d'une session Supabase existante ---------- */
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))), unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function bioRegister(){
+  if(!window.isSecureContext||!window.PublicKeyCredential||!navigator.credentials){toast('Face ID / Touch ID mande HTTPS ak yon navigatè ki sipòte WebAuthn.');return}
   try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Touli Admin',id:location.hostname},
-    user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'admin',displayName:'Admin'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    user:{id:crypto.getRandomValues(new Uint8Array(16)),name:localStorage.getItem('adminEmail')||'admin',displayName:'Touli Admin'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
     authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
-    localStorage.setItem('bioId',b64(c.rawId));toast('Face ID / Touch ID aktive ✓');render()}catch(e){toast('Pa mache: '+e.message)}}
+    if(!c)throw new Error('Pa gen repons nan aparèy la.');
+    localStorage.setItem('bioId',b64(c.rawId));toast('Face ID / Touch ID aktive sou aparèy sa a ✓');render()
+  }catch(e){toast('Aktivasyon an echwe: '+(e.message||'Eseye ankò.'))}}
 async function bioCheck(){
   try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,userVerification:'required',
     allowCredentials:[{type:'public-key',id:unb64(localStorage.getItem('bioId')),transports:['internal']}],timeout:60000}});return true}catch(e){return false}}
 
 /* ---------- Login ---------- */
-function lockScreen(){app.innerHTML=`<div class="center"><div class="box"><div class="logo">🔒</div><h1>Touli Admin</h1><p class="mu">Konfime idantite ou</p>
-<button class="btn" id="unl">Louvri ak Face ID / Touch ID</button><button class="btn g" id="out">Dekonekte</button></div></div>`;
-  $('unl').onclick=async()=>{if(await bioCheck())start();else toast('Echèk. Eseye ankò.')};
-  $('out').onclick=async()=>{await sb.auth.signOut();localStorage.removeItem('bioId');loginScreen()};}
-function loginScreen(msg){app.innerHTML=`<div class="center"><div class="box"><div class="logo">🛍️</div><h1>Touli Admin</h1><p class="mu">${msg||'Konekte pou jere boutik la'}</p>
-<input id="em" type="email" placeholder="Imèl" autocomplete="username"><input id="pw" type="password" placeholder="Modpas" autocomplete="current-password">
-<button class="btn" id="go">Konekte</button></div></div>`;
-  $('go').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('em').value,password:$('pw').value});if(error)toast(error.message);else start()}}
+function lockScreen(){app.innerHTML=`<div class="center"><div class="box"><div class="logo">🔒</div><h1>Touli Admin</h1><p class="mu">Sesyon admin ou an toujou konekte. Konfime se ou menm.</p>
+<button class="btn" id="unl">Louvri ak Face ID / Touch ID</button><button class="btn g" id="pwlogin">Sèvi ak imèl ak modpas pito</button></div></div>`;
+  $('unl').onclick=async()=>{const b=$('unl');b.disabled=true;b.textContent='Ap verifye…';if(await bioCheck())start();else{toast('Verifikasyon an echwe. Eseye modpas ou.');b.disabled=false;b.textContent='Louvri ak Face ID / Touch ID'}};
+  $('pwlogin').onclick=async()=>{await sb.auth.signOut();localStorage.removeItem('bioId');loginScreen()};
+}
+function loginScreen(msg){app.innerHTML=`<div class="center"><div class="box"><div class="logo">🛍️</div><h1>Touli Admin</h1><p class="mu">${esc(msg||'Konekte pou jere boutik la')}</p>
+<input id="em" type="email" placeholder="Imèl administratè a" autocomplete="username" value="${esc(localStorage.getItem('adminEmail')||'')}">
+<input id="pw" type="password" placeholder="Modpas Supabase la" autocomplete="current-password">
+<button class="btn" id="go">Konekte</button>
+<button class="btn g" id="forgot">Mwen bliye modpas mwen</button>
+<p class="mu">Apre premye koneksyon an, ou ka aktive Face ID / Touch ID sou aparèy sa a.</p></div></div>`;
+  $('go').onclick=async()=>{const email=$('em').value.trim(),password=$('pw').value;
+    if(!email||!password)return toast('Antre imèl ak modpas ou.');
+    const b=$('go');b.disabled=true;b.textContent='Ap konekte…';
+    const{error}=await sb.auth.signInWithPassword({email,password});
+    if(error){toast(error.message==='Invalid login credentials'?'Imèl oswa modpas la pa kòrèk. Verifye kont lan nan Supabase Authentication > Users.':error.message);b.disabled=false;b.textContent='Konekte'}
+    else{localStorage.setItem('adminEmail',email);start()}};
+  $('forgot').onclick=async()=>{const email=$('em').value.trim();if(!email)return toast('Mete imèl administratè a anvan.');
+    const b=$('forgot');b.disabled=true;b.textContent='Ap voye…';
+    const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/admin.html'});
+    toast(error?error.message:'Si imèl sa a gen yon kont, Supabase ap voye yon lyen pou chanje modpas la. Verifye bwat resepsyon ak Spam.');
+    b.disabled=false;b.textContent='Mwen bliye modpas mwen'};
+}
 
 async function start(){
   const{data:{session}}=await sb.auth.getSession();if(!session)return loginScreen();
