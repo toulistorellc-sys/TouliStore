@@ -19,5 +19,11 @@ Then Save and Redeploy. In Vercel, make sure the latest successful deployment is
 Images are referenced with relative paths such as assets/mug.jpg. Keep the assets folder beside index.html and preserve filenames/capitalization.
 
 
+ADMIN / SUPABASE SETUP:
+- Fill config.js with the Supabase Project URL and anon/publishable key. Do not put service_role or R2 secrets in this public file.
+- Run SUPABASE-ADMIN-SETUP.sql in Supabase SQL Editor after replacing the example email with the exact admin user's email.
+- ADMIN-SETUP-HT.txt contains the setup steps in Haitian Creole.
+- The SQL file creates/verifies only public.admins and public.is_admin(); it does not create products, orders, carriers, page_views, or settings tables.
+
 R2 IMAGE STORAGE:
-See R2-SETUP-HT.txt for Cloudflare R2 bucket, CORS, Vercel environment variables, config.js, and deployment instructions. Admin product-image uploads use /api/r2-upload-url and do not use Supabase Storage.
+Admin product-image uploads use /api/r2-upload-url and do not use Supabase Storage. Add R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_URL, SUPABASE_URL, and SUPABASE_ANON_KEY as Vercel Environment Variables.

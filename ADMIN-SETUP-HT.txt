@@ -1,0 +1,28 @@
+TOULI STORE — ADMIN SETUP (KREYÒL)
+
+1) Louvri config.js. Mete vrè Supabase Project URL ak anon/public key ou.
+   - Project URL dwe san /rest/v1/ nan fen an.
+   - Itilize anon/publishable key sèlman.
+   - Pa mete service_role, Secret API key, ni R2 Secret Access Key nan config.js.
+
+2) Nan Supabase SQL Editor, kouri SUPABASE-ADMIN-SETUP.sql.
+   Ranplase IMEL-ADMIN-OU@EGZANP.COM ak imèl egzak itilizatè ou kreye nan
+   Authentication > Users. Si public.admins ak is_admin() deja egziste, script la
+   sèvi ak CREATE IF NOT EXISTS / CREATE OR REPLACE pou mete estrikti sa a ajou.
+
+3) Pibliye fichye yo nan rasin GitHub repository a (index.html, admin.html,
+   config.js, assets/, api/, package.json, vercel.json). Pa mete ZIP la kòm yon sèl fichye.
+
+4) Nan Vercel, verifye Root Directory = ./ epi redeploy dènye commit la.
+
+5) Ale sou /admin epi konekte ak menm imèl/modpas Supabase la.
+
+6) R2: mete R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET
+   (touli-product-images), ak R2_PUBLIC_URL nan Vercel Environment Variables.
+   Mete SUPABASE_URL ak SUPABASE_ANON_KEY tou pou fonksyon API yo.
+
+SEKIRITE: R2 netwayaj la pa kouri otomatikman lè Admin lan ouvri. Fè scan, verifye
+rezilta yo, epi konfime efasman manyèlman. Pa aktive efasman otomatik san tès.
+
+REMAK: Script SQL sa a sèlman prepare kont administratè a. Li pa kreye lòt tab
+app la itilize yo (products, orders, carriers, page_views, settings).

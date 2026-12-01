@@ -1,6 +1,7 @@
 // Touli Store public browser configuration.
-// Only use the Supabase anon/publishable key here. NEVER put service_role or R2 secrets here.
+// Mete Supabase Project URL ak anon/publishable key sèlman.
+// Pa janm mete service_role, Secret API key, oswa R2 secret nan fichye sa a.
 window.TOULI_CONFIG = {
-  supabaseUrl: 'KOLE-URL-SUPABASE-OU-LA',
-  supabaseAnonKey: 'KOLE-KLE-ANON-OU-LA'
+  supabaseUrl: '',
+  supabaseAnonKey: ''
 };

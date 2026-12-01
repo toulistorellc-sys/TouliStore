@@ -31,12 +31,16 @@ h2{margin:6px 0 14px;font-size:18px}.toast{position:fixed;bottom:18px;left:50%;t
 </style></head><body>
 <div id="app"></div><div class="toast" id="t"></div>
 <script>
-// ====== KONFIGirasyon: kole valè Supabase ou yo (Project Settings > API) ======
-const SUPA_URL=window.TOULI_CONFIG?.supabaseUrl || 'https://YOUR-PROJECT.supabase.co';
-const SUPA_KEY=window.TOULI_CONFIG?.supabaseAnonKey || 'YOUR-SUPABASE-ANON-PUBLIC-KEY';
-// =============================================================================
-const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
+// ====== Konfigirasyon Supabase ======
+const SUPA_URL=String(window.TOULI_CONFIG?.supabaseUrl || '').trim();
+const SUPA_KEY=String(window.TOULI_CONFIG?.supabaseAnonKey || '').trim();
+const CONFIG_OK= /^https:\/\/[^\s]+\.supabase\.co$/i.test(SUPA_URL) && SUPA_KEY.length > 20;
+const sb=(CONFIG_OK && window.supabase?.createClient)
+  ? window.supabase.createClient(SUPA_URL,SUPA_KEY) : null;
 const $=id=>document.getElementById(id), app=$('app');
+function configScreen(){
+  app.innerHTML=`<div class="center"><div class="box"><div class="logo">⚙️</div><h1>Touli Admin</h1><p class="mu">Supabase poko konfigire. Louvri <b>config.js</b> nan pwojè a, mete Project URL ak anon/public key, epi redeploy sou Vercel.</p><p class="mu">Pa mete service_role oswa R2 Secret Key nan config.js.</p></div></div>`;
+}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('t');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)};
 const money=n=>'$'+Number(n||0).toFixed(2);
@@ -65,8 +69,12 @@ function loginScreen(msg){app.innerHTML=`<div class="center"><div class="box"><d
 
 async function start(){
   const{data:{session}}=await sb.auth.getSession();if(!session)return loginScreen();
-  const{data:ok}=await sb.rpc('is_admin');if(!ok){await sb.auth.signOut();return loginScreen('Kont sa a pa admin.')}
-  const{data}=await sb.from('carriers').select('*').order('name');carriers=data||[];render();autoCleanOnStart()}
+  const{data:ok,error:adminCheckError}=await sb.rpc('is_admin');
+  if(adminCheckError){return loginScreen('Verifikasyon admin echwe: '+adminCheckError.message)}
+  if(ok!==true){await sb.auth.signOut();return loginScreen('Kont sa a pa admin. Verifye public.admins ak fonksyon is_admin().')}
+  const{data,error:carrierError}=await sb.from('carriers').select('*').order('name');
+  if(carrierError && carrierError.code!=='42P01'){console.warn('Carriers table:',carrierError.message)}
+  carriers=data||[];render()}
 
 /* ---------- Layout ---------- */
 const TABS=[['dash','📊 Tablobò'],['orders','📦 Kòmand'],['prod','🏷️ Pwodwi'],['car','🚚 Livrezon'],['page','✏️ Paj'],['space','🧹 Espas']];
@@ -212,12 +220,11 @@ async function r2Cleanup(mode){
   if(!r.ok)throw new Error(p.error||'Netwayaj R2 echwe.');
   return p}
 async function space(){
-  const auto=localStorage.getItem('autoClean')==='1';
+  // Pa gen efasman otomatik. Itilizatè a dwe fè scan epi konfime efasman manyèlman.
+  localStorage.removeItem('autoClean');
   $('m').innerHTML=`<h2>Espas Cloudflare R2</h2>
-  <p class="mu">Foto ki pa nan okenn pwodwi ankò (ansyen foto, upload ki pa fini) ap efase nèt nan R2 pou yo pa pran espas. Foto ki gen mwens pase 1 è pa janm touche.</p>
-  <div class="item" id="sp-box">Ap analize…</div>
-  <div class="item"><label class="mu"><input type="checkbox" id="auto" style="width:auto" ${auto?'checked':''}> Netwaye otomatikman chak fwa m louvri Admin lan</label></div>`;
-  $('auto').onchange=e=>{localStorage.setItem('autoClean',e.target.checked?'1':'0');toast(e.target.checked?'Netwayaj otomatik aktive ✓':'Netwayaj otomatik dezaktive')};
+  <p class="mu">Foto ki pa nan okenn pwodwi ankò (ansyen foto, upload ki pa fini) ka efase apre verifikasyon. Foto ki gen mwens pase 1 è pa janm touche. Efasman fèt sèlman lè ou peze bouton an epi konfime.</p>
+  <div class="item" id="sp-box">Ap analize…</div>`;
   const box=$('sp-box');
   try{
     const s=await r2Cleanup('scan');
@@ -232,11 +239,11 @@ async function space(){
       try{const d=await r2Cleanup('delete');toast('Efase '+d.deleted+' fichye · '+fmtMB(d.freedBytes)+' libere ✓');space()}
       catch(e){toast(e.message);b.disabled=false}}
   }catch(e){box.textContent='Erè: '+e.message}}
-async function autoCleanOnStart(){
-  if(localStorage.getItem('autoClean')!=='1')return;
-  try{const d=await r2Cleanup('delete');if(d.deleted)toast('Netwayaj otomatik: '+d.deleted+' fichye efase ('+fmtMB(d.freedBytes)+')')}catch(e){console.warn('Auto-clean R2:',e)}}
-
 /* ---------- Demaraj ---------- */
-(async()=>{const{data:{session}}=await sb.auth.getSession();
-  if(session&&localStorage.getItem('bioId'))lockScreen();else if(session)start();else loginScreen()})();
+(async()=>{
+  if(!CONFIG_OK || !sb){configScreen();return}
+  try{const{data:{session}}=await sb.auth.getSession();
+    if(session&&localStorage.getItem('bioId'))lockScreen();else if(session)start();else loginScreen()
+  }catch(e){loginScreen('Pa kapab konekte ak Supabase: '+(e.message||e))}
+})();
 </script></body></html>
