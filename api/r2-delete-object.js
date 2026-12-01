@@ -8,7 +8,8 @@ module.exports = async (req, res) => {
   if (!token) return json(res, 401, { error: 'Admin login nesesè.' });
 
   const { SUPABASE_URL, SUPABASE_ANON_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
-    R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_URL } = process.env;
+    R2_SECRET_ACCESS_KEY, R2_PUBLIC_URL } = process.env;
+  const R2_BUCKET = process.env.R2_BUCKET || process.env.R2_BUCKET_NAME;
   if (![SUPABASE_URL, SUPABASE_ANON_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
     R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_URL].every(Boolean)) {
     return json(res, 500, { error: 'Konfigirasyon Supabase/R2 la pa konplè nan Vercel.' });
