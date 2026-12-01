@@ -66,17 +66,17 @@ function loginScreen(msg){app.innerHTML=`<div class="center"><div class="box"><d
 async function start(){
   const{data:{session}}=await sb.auth.getSession();if(!session)return loginScreen();
   const{data:ok}=await sb.rpc('is_admin');if(!ok){await sb.auth.signOut();return loginScreen('Kont sa a pa admin.')}
-  const{data}=await sb.from('carriers').select('*').order('name');carriers=data||[];render()}
+  const{data}=await sb.from('carriers').select('*').order('name');carriers=data||[];render();autoCleanOnStart()}
 
 /* ---------- Layout ---------- */
-const TABS=[['dash','📊 Tablobò'],['orders','📦 Kòmand'],['prod','🏷️ Pwodwi'],['car','🚚 Livrezon'],['page','✏️ Paj']];
+const TABS=[['dash','📊 Tablobò'],['orders','📦 Kòmand'],['prod','🏷️ Pwodwi'],['car','🚚 Livrezon'],['page','✏️ Paj'],['space','🧹 Espas']];
 function render(){
   app.innerHTML=`<header><b>Touli Admin</b>${TABS.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-t="${k}">${l}</button>`).join('')}
   <span style="flex:1"></span>${localStorage.getItem('bioId')?'':'<button class="btn g" id="bio">🔐 Aktive Face ID</button>'}<button class="btn g" id="so">Soti</button></header><main id="m">Chajman…</main>`;
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   if($('bio'))$('bio').onclick=bioRegister;
   $('so').onclick=async()=>{await sb.auth.signOut();loginScreen()};
-  ({dash,orders,prod,car,page})[tab]();}
+  ({dash,orders,prod,car,page,space})[tab]();}
 
 /* ---------- Tablobò ---------- */
 async function dash(){
@@ -201,6 +201,40 @@ async function page(){
   const{data}=await sb.from('settings').select('*');const m=Object.fromEntries((data||[]).map(r=>[r.key,r.value]));
   $('m').innerHTML=`<h2>Edite paj la</h2><div class="item" style="display:grid;gap:10px">${KEYS.map(([k,l])=>`<label class="mu">${l}<input data-k="${k}" value="${esc(m[k]||'')}"></label>`).join('')}<button class="btn" id="sp">Sove</button></div>`;
   $('sp').onclick=async()=>{const rows=[...document.querySelectorAll('[data-k]')].map(i=>({key:i.dataset.k,value:i.value}));const{error}=await sb.from('settings').upsert(rows);toast(error?error.message:'Sove ✓')}}
+
+/* ---------- Espas R2 (netwaye fichye ki pa itilize ankò) ---------- */
+const fmtMB=b=>(b/1048576).toFixed(2)+' MB';
+async function r2Cleanup(mode){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session?.access_token)throw new Error('Sesyon admin lan fini. Rekonekte.');
+  const r=await fetch('/api/r2-cleanup',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({mode})});
+  const p=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(p.error||'Netwayaj R2 echwe.');
+  return p}
+async function space(){
+  const auto=localStorage.getItem('autoClean')==='1';
+  $('m').innerHTML=`<h2>Espas Cloudflare R2</h2>
+  <p class="mu">Foto ki pa nan okenn pwodwi ankò (ansyen foto, upload ki pa fini) ap efase nèt nan R2 pou yo pa pran espas. Foto ki gen mwens pase 1 è pa janm touche.</p>
+  <div class="item" id="sp-box">Ap analize…</div>
+  <div class="item"><label class="mu"><input type="checkbox" id="auto" style="width:auto" ${auto?'checked':''}> Netwaye otomatikman chak fwa m louvri Admin lan</label></div>`;
+  $('auto').onchange=e=>{localStorage.setItem('autoClean',e.target.checked?'1':'0');toast(e.target.checked?'Netwayaj otomatik aktive ✓':'Netwayaj otomatik dezaktive')};
+  const box=$('sp-box');
+  try{
+    const s=await r2Cleanup('scan');
+    box.innerHTML=`<div class="grid" style="margin:0 0 12px">
+      <div class="card"><small>Fichye total</small><div class="n">${s.total}</div><small>${fmtMB(s.totalBytes)}</small></div>
+      <div class="card"><small>Ap itilize</small><div class="n" style="color:var(--ok)">${s.used}</div></div>
+      <div class="card"><small>Pa itilize</small><div class="n" style="color:var(--ac)">${s.orphans}</div><small>${fmtMB(s.orphanBytes)}</small></div></div>
+      <button class="btn r" id="clean" ${s.orphans?'':'disabled'}>🗑️ Efase ${s.orphans} fichye ki pa itilize</button>`;
+    $('clean').onclick=async()=>{
+      if(!confirm('Efase '+s.orphans+' fichye ('+fmtMB(s.orphanBytes)+') nèt nan R2? Sa pa ka anile.'))return;
+      const b=$('clean');b.disabled=true;b.textContent='Ap efase…';
+      try{const d=await r2Cleanup('delete');toast('Efase '+d.deleted+' fichye · '+fmtMB(d.freedBytes)+' libere ✓');space()}
+      catch(e){toast(e.message);b.disabled=false}}
+  }catch(e){box.textContent='Erè: '+e.message}}
+async function autoCleanOnStart(){
+  if(localStorage.getItem('autoClean')!=='1')return;
+  try{const d=await r2Cleanup('delete');if(d.deleted)toast('Netwayaj otomatik: '+d.deleted+' fichye efase ('+fmtMB(d.freedBytes)+')')}catch(e){console.warn('Auto-clean R2:',e)}}
 
 /* ---------- Demaraj ---------- */
 (async()=>{const{data:{session}}=await sb.auth.getSession();
