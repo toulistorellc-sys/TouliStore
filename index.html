@@ -317,7 +317,7 @@ const GOOGLE_CLIENT_ID='';      // add for real "Continue with Google"  (see REA
 const APPLE_CLIENT_ID='';       // add your Apple "Services ID" for real "Continue with Apple"
 const APPLE_REDIRECT_URI='';    // leave empty to use this site's address (must match the Return URL set in Apple)
 const ORDER_WEBHOOK_URL='';      // optional: URL that receives every paid order (address + USPS service) — see README-DEPLOY.txt
-const TAX={state:'IA',rate:.07,label:'Iowa sales tax (7%)'};   // Ottumwa / Wapello County: 6% state + 1% local = 7%. Charged only when the ship-to state is Iowa.
+const TAX={state:'PA',label:'Sales tax calculated from delivery address'}; // Stripe Tax calculates only jurisdictions where the business is registered. Charged only when the ship-to state is Iowa.
 const STORE={city:'Ottumwa, Iowa',carrier:'USPS',email:'toulistorellc@gmail.com',phone:'(641) 244-1865',tel:'+16412441865',freeShip:50,std:4.99,exp:12.99};
 
 /* ================= DATA ================= */
@@ -826,8 +826,21 @@ const addrOK=a=>!!(a&&a.n&&a.a&&a.c&&a.z&&a.p&&a.k);
 function saveProfile(a){if(!user)return;profiles[user.email]={...(profiles[user.email]||{}),addr:a};save('touliProfiles',profiles)}
 async function zipFill(f){let z=(f.z.value||'').trim();if(!/^\d{5}$/.test(z)||!/united states|usa|^us$/i.test(f.k.value))return;
  try{let r=await fetch('https://api.zippopotam.us/us/'+z);if(!r.ok)return;let p=(await r.json()).places[0];if(!f.c.value)f.c.value=p['place name'];if(!f.s.value)f.s.value=p['state abbreviation']}catch(e){}}
-const stCode=a=>{let x=((a&&a.s)||'').trim().toLowerCase();return x==='iowa'||x==='ia'?'IA':x.toUpperCase()};
-const taxOf=(sub,a)=>stCode(a)===TAX.state?Math.round(sub*TAX.rate*100)/100:0;
+const stCode=a=>{let x=((a&&a.s)||'').trim().toLowerCase();const states={pennsylvania:'PA',iowa:'IA','new york':'NY','new jersey':'NJ'};return states[x]||x.toUpperCase()};
+let taxQuote={amount:0,calculation:'',fingerprint:'',error:'',ready:false};
+const addrFingerprint=a=>[a&&a.a,a&&a.c,a&&a.s,a&&a.z,a&&a.k].map(x=>String(x||'').trim().toLowerCase()).join('|');
+const taxFingerprint=a=>addrFingerprint(a)+'|'+total()+'|'+shipCost(total(),co.ship);
+async function quoteSalesTax(){
+ const a=co.addr||{},fp=taxFingerprint(a),sub=total(),ship=shipCost(sub,co.ship);
+ if(!a.a||!a.c||!a.s||!a.z||!/united states|usa|^us$/i.test(a.k||'')){taxQuote={amount:0,calculation:'',fingerprint:fp,error:'Enter a complete US shipping address.',ready:false};return}
+ taxQuote={...taxQuote,ready:false,error:''};
+ try{
+  const r=await fetch('/api/tax-calculate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({address:{...a,s:stCode(a)},items:cart.map(x=>({name:x.name,category:x.cat||'GENERAL',amount:Math.round(Number(x.price)*100),quantity:Number(x.qty)||1})),shipping:Math.round(ship*100)})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||'Tax calculation failed');
+  taxQuote={amount:Number(j.tax_amount||0)/100,calculation:j.calculation||'',fingerprint:fp,error:'',ready:true};
+ }catch(e){taxQuote={amount:0,calculation:'',fingerprint:fp,error:e.message||'Tax calculation unavailable.',ready:false}}
+}
+const taxOf=(sub,a)=>taxQuote.fingerprint===taxFingerprint(a)&&taxQuote.ready?taxQuote.amount:0;
 const addBD=(d,n)=>{d=new Date(d);while(n>0){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return d};
 const fd=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const USPS={std:'USPS Ground Advantage',exp:'USPS Priority Mail Express'};
@@ -836,17 +849,17 @@ function pgCheckout(){setTitle('Checkout');
  if(!cart.length){location.hash='#/cart';return}
  if(!user){location.hash='#/account?next=checkout';return}
  if(!co.init){co.init=1;let a=co.addr;if(a.n&&a.a&&a.c&&a.z&&a.p&&a.k)co.step=2}
- coRender()}
+ coRender();if(co.addr&&co.addr.a&&(!taxQuote.ready||taxQuote.fingerprint!==taxFingerprint(co.addr))){quoteSalesTax().then(coRender)}}
 function coRender(){let sub=total(),sc=shipCost(sub,co.ship),a=co.addr,tx=taxOf(sub,a);
  let st=(n,title,summary,body)=>`<div class="step ${co.step<n?'lock':''}"><div class="sh"><span><span class="num">${n}</span>${title}</span>${co.step>n?`<span style="font-weight:400;font-size:13px;text-align:right">${summary}</span><a style="font-size:12px;color:#0a6ab5;cursor:pointer" onclick="co.step=${n};coRender()">Change</a>`:''}</div>${co.step===n?`<div class="sb">${body}</div>`:''}</div>`;
  $('app').innerHTML=`<div class="cochead"><div><a href="#/"><img src="assets/logo.png" style="height:38px" alt=""></a><b>Checkout (${count()})</b><span class="green">${ic('lock')}</span></div></div><div class="wrap" style="max-width:1000px"><div class="cogrid"><div>
  ${st(1,t('stepA'),esc((a.n||'')+', '+(a.a||'')+', '+(a.c||'')),`<form id="af" onsubmit="return coAddr(event)"><label class="fl">${t('name')}<input class="field" name="n" required autocomplete="name" value="${esc(a.n||user.name)}"></label><div class="two"><label class="fl">${t('email')}<input class="field" name="e" type="email" required autocomplete="email" value="${esc(a.e||user.email)}"></label><label class="fl">Phone<input class="field" name="p" type="tel" required autocomplete="tel" value="${esc(a.p||'')}"></label></div><label class="fl">Street address<input class="field" name="a" required autocomplete="street-address" value="${esc(a.a||'')}"></label><div class="two"><label class="fl">City<input class="field" name="c" required autocomplete="address-level2" value="${esc(a.c||'')}"></label><label class="fl">State / Province<input class="field" name="s" autocomplete="address-level1" value="${esc(a.s||'')}"></label></div><div class="two"><label class="fl">ZIP / postal code<input class="field" name="z" required inputmode="numeric" autocomplete="postal-code" oninput="zipFill(this.form)" value="${esc(a.z||'')}"></label><label class="fl">Country<input class="field" name="k" required autocomplete="country-name" value="${esc(a.k||'United States')}"></label></div><p class="small">${t('usNote')}</p><p class="small">${ic('lock')} We save this address in your profile so it is filled in automatically next time.</p><button class="btn">Use this address</button></form>`)}
- ${st(2,t('stepD'),(co.ship==='exp'?USPS.exp:USPS.std),`<div class="radio ${co.ship==='std'?'on':''}" onclick="co.ship='std';coRender()"><input type="radio" ${co.ship==='std'?'checked':''}><div><b>${USPS.std} — ${shipCost(sub)?money(STORE.std):t('free')}</b><span class="small">Estimated 5–10 business days after design approval</span></div></div><div class="radio ${co.ship==='exp'?'on':''}" onclick="co.ship='exp';coRender()"><input type="radio" ${co.ship==='exp'?'checked':''}><div><b>${USPS.exp} — ${money(STORE.exp)}</b><span class="small">Estimated 2–4 business days after design approval</span></div></div><button class="btn" onclick="co.step=3;coRender()">Continue</button>`)}
+ ${st(2,t('stepD'),(co.ship==='exp'?USPS.exp:USPS.std),`<div class="radio ${co.ship==='std'?'on':''}" onclick="co.ship='std';coRender();quoteSalesTax().then(coRender)"><input type="radio" ${co.ship==='std'?'checked':''}><div><b>${USPS.std} — ${shipCost(sub)?money(STORE.std):t('free')}</b><span class="small">Estimated 5–10 business days after design approval</span></div></div><div class="radio ${co.ship==='exp'?'on':''}" onclick="co.ship='exp';coRender();quoteSalesTax().then(coRender)"><input type="radio" ${co.ship==='exp'?'checked':''}><div><b>${USPS.exp} — ${money(STORE.exp)}</b><span class="small">Estimated 2–4 business days after design approval</span></div></div><button class="btn" ${taxQuote.ready&&taxQuote.fingerprint===taxFingerprint(a)?'':'disabled'} onclick="co.step=3;coRender()">Continue</button>`)}
  ${st(3,t('stepP'),'',`<div id="pay"></div><div class="secure">${ic('lock')} ${t('secure')}</div><p class="small">Your card is entered only inside PayPal's secure window — PayPal can remember it for faster checkout next time. Your name and address are saved in your Touli profile.</p>`)}
- </div><div class="card sum" style="position:sticky;top:14px"><h3>Order summary</h3>${cart.map(x=>`<div style="padding:5px 0"><div class="r" style="font-size:12px;padding:0"><span>${esc(x.name)} × ${x.qty}</span><span>${money(x.price*x.qty)}</span></div><div class="small" style="line-height:1.5">${lineOpts(x)}</div></div>`).join('')}<div class="r" style="border-top:1px solid var(--line);margin-top:8px"><span>${t('sub')}</span><b>${money(sub)}</b></div><div class="r"><span>${t('ship')}</span><b>${sc?money(sc):t('free')}</b></div><div class="r"><span>Tax ${stCode(a)===TAX.state?'('+TAX.label+')':''}</span><b>${a.s?money(tx):'—'}</b></div><div class="r t"><span>${t('total')}</span><span>${money(sub+sc+tx)}</span></div>${a.s&&!tx?'<p class="small">No sales tax for this state.</p>':''}</div></div></div>`;
+ </div><div class="card sum" style="position:sticky;top:14px"><h3>Order summary</h3>${cart.map(x=>`<div style="padding:5px 0"><div class="r" style="font-size:12px;padding:0"><span>${esc(x.name)} × ${x.qty}</span><span>${money(x.price*x.qty)}</span></div><div class="small" style="line-height:1.5">${lineOpts(x)}</div></div>`).join('')}<div class="r" style="border-top:1px solid var(--line);margin-top:8px"><span>${t('sub')}</span><b>${money(sub)}</b></div><div class="r"><span>${t('ship')}</span><b>${sc?money(sc):t('free')}</b></div><div class="r"><span>Sales tax</span><b>${taxQuote.ready&&taxQuote.fingerprint===taxFingerprint(a)?money(tx):'Calculating…'}</b></div>${taxQuote.error?`<p class="small" style="color:#b42318">${esc(taxQuote.error)} Add STRIPE_SECRET_KEY and STRIPE_TAX_CODE in Vercel, then retry.</p>`:''}<div class="r t"><span>${t('total')}</span><span>${money(sub+sc+tx)}</span></div>${a.s&&!tx?'<p class="small">No sales tax for this state.</p>':''}</div></div></div>`;
  if(co.step===3){initPay();setTimeout(()=>{let e=$('pay');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},80)}}
-function coAddr(e){e.preventDefault();co.addr=Object.fromEntries(new FormData($('af')));save('touliAddr',co.addr);saveProfile(co.addr);co.step=2;coRender();return false}
-function finishOrder(method,ppId){let sub=total(),sc=shipCost(sub,co.ship),tx=taxOf(sub,co.addr);let o={id:'TS'+Date.now().toString().slice(-8),date:new Date().toISOString(),items:cart.map(x=>({...x,thumb:''})),sub,ship:sc,tax:tx,total:sub+sc+tx,addr:co.addr,method,pp:ppId||'',email:user.email,carrier:'USPS',service:co.ship==='exp'?'Priority Mail Express':'Ground Advantage',tracking:''};orders.unshift(o);save('touliOrders',orders);sbOrder(o);sendOrder(o);emailOrder(o);cart=[];save('touliCart',cart);co.step=1;$('cn').textContent=0;location.hash='#/order/'+o.id}
+async function coAddr(e){e.preventDefault();co.addr=Object.fromEntries(new FormData($('af')));save('touliAddr',co.addr);saveProfile(co.addr);co.step=2;coRender();await quoteSalesTax();coRender();return false}
+async function finishOrder(method,ppId){let sub=total(),sc=shipCost(sub,co.ship),tx=taxOf(sub,co.addr);if(!taxQuote.ready||taxQuote.fingerprint!==taxFingerprint(co.addr)){toast('Sales tax could not be verified. Please retry checkout.');return}let o={id:'TS'+Date.now().toString().slice(-8),date:new Date().toISOString(),items:cart.map(x=>({...x,thumb:''})),sub,ship:sc,tax:tx,total:sub+sc+tx,addr:co.addr,method,pp:ppId||'',email:user.email,carrier:'USPS',service:co.ship==='exp'?'Priority Mail Express':'Ground Advantage',tracking:'',taxCalculation:taxQuote.calculation};orders.unshift(o);save('touliOrders',orders);sbOrder(o);sendOrder(o);emailOrder(o);if(taxQuote.calculation)fetch('/api/tax-commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({calculation:taxQuote.calculation,orderId:o.id})}).catch(()=>{});cart=[];save('touliCart',cart);co.step=1;$('cn').textContent=0;location.hash='#/order/'+o.id}
 function emailOrder(o){   // confirmation email (Resend) — only after PayPal really captured the payment
  if(o.method!=='paypal'||!o.pp)return;
  try{fetch('/api/send-order-email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({orderId:o.id,paypalOrderId:o.pp,lang,date:o.date,email:(o.addr&&o.addr.e)||o.email,name:(o.addr&&o.addr.n)||'',service:o.service,subtotal:o.sub,shipping:o.ship,tax:o.tax||0,total:o.total,addr:o.addr,
@@ -870,7 +883,7 @@ function exportOrders(){let q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',rows=[
  orders.forEach(o=>{let a=o.addr||{};rows.push([o.id,o.date,a.n,a.p,a.e||o.email,a.a,a.c,a.s,a.z,a.k,'USPS',o.service,o.items.map(x=>x.name+' x'+x.qty+' ('+lineOpts(x).replace(/&[a-z#0-9]+;/g,' ')+')').join(' | '),o.total,o.tracking||''])});
  let b=new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='touli-orders-usps.csv';a.click()}
 
-const TRK={UPS:n=>'https://www.ups.com/track?tracknum='+encodeURIComponent(n),USPS:n=>'https://tools.usps.com/go/TrackConfirmAction?tLabels='+encodeURIComponent(n)};
+const TRK={UPS:n=>'https://www.ups.com/track?tracknum='+encodeURIComponent(n),USPS:n=>'https://tools.usps.com/go/TrackConfirmAction?tLabels='+encodeURIComponent(n),FedEx:n=>'https://www.fedex.com/fedextrack/?trknbr='+encodeURIComponent(n)};
 const TSTAT={nouvo:'Order received',peye:'Paid','nan fabrikasyon':'Being made',voye:'Shipped',livre:'Delivered',anile:'Cancelled'};
 async function loadTrack(list){if(!SB_OK)return;
  for(const o of list){loadClaim(o);try{const r=await sbFetch('rpc/track_order',{method:'POST',body:JSON.stringify({p_id:o.id,p_email:o.email})});if(!r.ok)continue;const d=await r.json(),el=document.getElementById('trk_'+o.id);if(!d||!el)continue;
@@ -1004,27 +1017,6 @@ if(new URLSearchParams(location.search).get('edit')==='1'){(function(){
    tx.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();tx.blur()}if(ev.key==='Escape'){tx.blur()}});
    return}
   if(img){e.preventDefault();e.stopPropagation();send({action:'image',key:img.dataset.editImg})}
- },true);
-})()}
-
-/* ===== click-an-image menu inside the admin product preview (?preview=1&pedit=1) ===== */
-if(new URLSearchParams(location.search).get('pedit')==='1'){(function(){
- const LB={ht:{ch:'📷 Chanje foto a',rp:'📷 Ranplase ak foto m',rm:'✕ Retire foto a',hd:'✕ Kache vi sa a',kp:'✓ Kite l konsa'},fr:{ch:'📷 Changer la photo',rp:'📷 Remplacer par ma photo',rm:'✕ Retirer la photo',hd:'✕ Masquer cette vue',kp:'✓ Garder tel quel'},es:{ch:'📷 Cambiar la foto',rp:'📷 Reemplazar con mi foto',rm:'✕ Quitar la foto',hd:'✕ Ocultar esta vista',kp:'✓ Dejar como está'},en:{ch:'📷 Change photo',rp:'📷 Replace with my photo',rm:'✕ Remove photo',hd:'✕ Hide this view',kp:'✓ Keep as is'}};
- let lg='en';try{lg=localStorage.getItem('adminLang')||'en'}catch(e){}const L=LB[lg]||LB.en;
- const st=document.createElement('style');st.textContent='#gview{cursor:pointer!important;position:relative}#gview:hover{outline:2px dashed #ff7900;outline-offset:-3px}#pemenu{position:absolute;z-index:50;left:50%;top:14px;transform:translateX(-50%);background:#fff;border:1px solid #e5ded3;border-radius:14px;box-shadow:0 10px 30px #0003;padding:10px;display:grid;gap:6px;min-width:220px}#pemenu b{font-size:12px;color:#7a6e5d;text-align:center}#pemenu button{border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer;background:#fff3e6;color:#b45309;font-family:inherit}#pemenu button.r{background:#fee4e2;color:#b42318}#pemenu button.k{background:#f2f4f7;color:#344054}';
- document.head.appendChild(st);
- const close=()=>{const m=document.getElementById('pemenu');m&&m.remove()};
- document.addEventListener('click',e=>{
-  if(e.target.closest('#pemenu'))return;
-  const gv=e.target.closest('#gview');
-  if(!gv){close();return}
-  e.preventDefault();e.stopPropagation();close();
-  const k=draft.tab||'preview',p=products.find(x=>x.id===draft.id);if(!p)return;
-  const real=k==='photo'||/^g\d+$/.test(k);
-  const m=document.createElement('div');m.id='pemenu';
-  m.innerHTML='<b>'+esc(vlabel(k,p)||'')+'</b><button data-a="replace">'+(real?L.ch:L.rp)+'</button><button class="r" data-a="remove">'+(real?L.rm:L.hd)+'</button><button class="k" data-a="keep">'+L.kp+'</button>';
-  m.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;ev.stopPropagation();close();parent.postMessage({type:'touli-pedit',action:b.dataset.a,view:k,id:draft.id},location.origin)};
-  gv.appendChild(m);
  },true);
 })()}
 

@@ -1,0 +1,52 @@
+TOULI STORE — SHIPPING + AUTOMATIC SALES TAX (V10)
+
+1) Vercel > Project > Settings > Environment Variables
+
+Required for Stripe Tax:
+- STRIPE_SECRET_KEY = your Stripe secret key (server-side only; never put it in config.js)
+- STRIPE_TAX_CODE = the Stripe Tax product tax code for the default product type
+- STRIPE_TAX_SHIPPING_CODE = the Stripe Tax shipping tax code (required if shipping is charged)
+Optional product-specific overrides (set the correct Stripe tax code for each category):
+- STRIPE_TAX_CODE_DRINKWARE
+- STRIPE_TAX_CODE_APPAREL
+- STRIPE_TAX_CODE_PRINTS
+- STRIPE_TAX_CODE_ACCESSORIES
+- STRIPE_TAX_CODE_RINGS
+- STRIPE_TAX_CODE_BAGS
+- STRIPE_TAX_CODE_GENERAL
+
+Before collecting tax, activate Stripe Tax and add every US state/jurisdiction where Touli Store is actually registered to collect tax. Stripe Tax only calculates tax for active registrations. Do not add states merely because you ship there. Check each product's taxability/category with your tax adviser and set the appropriate tax codes. Pennsylvania's general state rate is 6%; Philadelphia has 2% local tax and Allegheny County has 1% local tax. Product exemptions and local rules still apply. This integration replaces the previous hard-coded Iowa 7% rule.
+
+Required for Shippo multi-carrier labels:
+- SHIPPO_API_TOKEN = Shippo test token while testing, live token for real postage purchases
+- SHIPPO_FROM_NAME
+- SHIPPO_FROM_STREET
+- SHIPPO_FROM_CITY
+- SHIPPO_FROM_STATE
+- SHIPPO_FROM_ZIP
+- SHIPPO_FROM_COUNTRY = US
+- SHIPPO_FROM_PHONE
+- SHIPPO_FROM_EMAIL
+Optional:
+- SHIPPO_FROM_COMPANY
+
+The Shippo endpoint also uses existing Supabase server settings:
+- SUPABASE_URL
+- SUPABASE_ANON_KEY
+
+2) Supabase > SQL Editor
+Run SUPABASE-UPDATE-V10-SHIPPING.sql once. It only adds missing order columns and does not delete existing data.
+
+3) Shippo setup
+Connect/enable your USPS, UPS and FedEx carrier accounts in Shippo. In Admin > Orders, enter the package weight and dimensions, click "Shippo label", compare returned carrier rates, and choose a rate. Buying a label charges the Shippo/carrier account. The purchased 4x6 PDF label opens for printing. Test with a Shippo test token first; switch to a live token only after successful testing.
+
+4) Sales tax checkout
+Checkout requests a live Stripe Tax calculation using the delivery address, product category and shipping amount. The customer cannot continue if the quote fails. After PayPal confirms payment, the Stripe Tax calculation is committed for reporting. This code does not file or remit tax for you; filing/remittance remains your responsibility.
+
+5) Printing
+The existing Print button prints a Touli Store order slip with a QR code. The Shippo label button separately opens the actual carrier label. Browser printing sends output to the printer selected on the computer; direct silent printing is not supported by a normal website.
+
+IMPORTANT
+- API keys belong only in Vercel Environment Variables, never in config.js, GitHub source, SQL or screenshots.
+- Verify tax registrations and product tax codes before switching to live checkout.
+- Test end-to-end with Stripe test mode and Shippo test mode before production.
