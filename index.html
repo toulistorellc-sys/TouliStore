@@ -394,7 +394,7 @@ async function sbSync(){
       if(Array.isArray(rows)&&rows.length){
         const ids=new Set(rows.map(r=>Number(r.id)));
         for(let i=products.length-1;i>=0;i--)if(!ids.has(products[i].id)){products.splice(i,1);changed=true}   // deleted or switched off in admin
-        rows.forEach(r=>{const id=Number(r.id);let p=products.find(x=>x.id===id);
+        rows.forEach(r=>{const id=Number(r.id);if(window.__draft&&window.__draft[id])return;let p=products.find(x=>x.id===id);
           if(!p){p=sbBlank({...r,id});products.push(p);changed=true}
           else{if(r.name)p.name=r.name;if(r.cat&&r.cat!=='Lòt')p.cat=r.cat;if(r.img)p.img=r.img;p.price=Number(r.price)||p.price;p.bonus=r.bonus||'';if(r.descr)p.desc=r.descr;
             p.gallery=Array.isArray(r.images)?r.images.filter(u=>typeof u==='string'&&/^https?:\/\//.test(u)):[];
@@ -447,6 +447,8 @@ function applyCfg(p,c){
   if(c.textMax)p.textMax=Math.min(200,Math.max(1,+c.textMax||20));
   if('textPh' in c)p.textPh=S(c.textPh,80);
   if(['round','tall','wide','pill'].includes(c.shape))p.shape=c.shape;
+  p.cap=(c.cap&&typeof c.cap==='object'&&!Array.isArray(c.cap))?Object.fromEntries(Object.entries(c.cap).slice(0,30).map(([k,v])=>[k,S(v,30).trim()]).filter(e=>e[1])):{};
+  p.hidePreview=!!c.hidePreview;p.hideAngles=!!c.hideAngles;
   if('shipText' in c)p.shipText=S(c.shipText,160).trim()}
 
 /* ================= APPS (installed from Admin > Apps; values come from the settings table) ================= */
@@ -717,14 +719,16 @@ function ringSVG(p,v,c){
  <rect width="900" height="900" fill="url(#${u}g)"/><g ${tf}>${body}</g>${cap&&v!=='detail'?`<text x="450" y="842" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="28" font-weight="600" fill="#7a6e5d">Inside engraving: “${esc(cap)}”</text>`:''}</svg>`}
 
 const ANG=p=>p.ring?['side','detail']:p.models?['back','front','side']:({1:['side','top'],4:['side','top'],5:['back'],6:['back'],7:['back'],2:['side'],8:['detail']}[p.id]||[]);
-const vlabel=k=>/^g\d+$/.test(k)?'Photo '+(+k.slice(1)+2):t(({preview:'vPrev',photo:'vPhoto',back:'vBack',front:'vFront',side:'vSide',top:'vTop',detail:'vDetail'})[k]);
+const gcap=(k,p)=>(p&&p.cap&&p.gallery&&p.cap[p.gallery[+k.slice(1)]])||'';
+const vlabel=(k,p)=>/^g\d+$/.test(k)?(gcap(k,p)||'Photo '+(+k.slice(1)+2)):t(({preview:'vPrev',photo:'vPhoto',back:'vBack',front:'vFront',side:'vSide',top:'vTop',detail:'vDetail'})[k]);
 function setBrand(b){draft.brand=b;draft.model=modelsFor(b)[0][0];document.querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('on',x.dataset.b===b));$('msel').innerHTML=modelsFor(b).map(m=>`<option>${m[0]}</option>`).join('');gtab(draft.tab||'preview')}
-function gtab(x){draft.tab=x;let p=products.find(q=>q.id===draft.id),g=$('gview');if(!g)return;
+function gtab(x){let p=products.find(q=>q.id===draft.id),g=$('gview');if(!g)return;
+ let keys=[...(p.hidePreview?[]:['preview']),'photo',...(p.gallery||[]).map((u,i)=>'g'+i),...(p.hideAngles?[]:ANG(p))];if(!keys.includes(x))x=keys[0];draft.tab=x;
  if(x==='photo')g.innerHTML=`<div class="gmain"><img src="${p.img}" alt="${esc(p.name)}"></div>`;
- else if(/^g\d+$/.test(x))g.innerHTML=`<div class="gmain"><img src="${(p.gallery||[])[+x.slice(1)]||p.img}" alt="${esc(p.name)}" style="cursor:zoom-in" onclick="zoomImg(this.src)"></div>`;
+ else if(/^g\d+$/.test(x))g.innerHTML=`<div class="gmain">${gcap(x,p)?`<span class="vlbl">${esc(gcap(x,p))}</span>`:''}<img src="${(p.gallery||[])[+x.slice(1)]||p.img}" alt="${esc(p.name)}" style="cursor:zoom-in" onclick="zoomImg(this.src)"></div>`;
  else if(x==='preview'&&!p.models&&!p.ring){g.innerHTML='<div class="prev" id="prev"></div>';drawShape()}
  else g.innerHTML=`<div class="prev"><span class="vlbl">${vlabel(x)}</span>${p.models?phoneSVG(x==='preview'?'back':x,draft.model,draft):genSVG(p,x,draft)}</div>`;
- let keys=['preview','photo',...(p.gallery||[]).map((u,i)=>'g'+i),...ANG(p)];$('thumbs').innerHTML=keys.map(k=>`<button type="button" class="${k===x?'on':''}" aria-label="${vlabel(k)}" title="${vlabel(k)}" onclick="gtab('${k}')">${k==='photo'?`<img src="${p.img}" alt="">`:/^g\d+$/.test(k)?`<img src="${p.gallery[+k.slice(1)]}" alt="">`:k==='preview'?(p.models?phoneSVG('back',draft.model,draft):p.ring?genSVG(p,'preview',draft):`<span style="width:70%;height:70%;border-radius:10px;background:${draft.color?CL[draft.color][1]:'#ece6dd'}"></span>`):p.models?phoneSVG(k,draft.model,draft):genSVG(p,k,draft)}</button>`).join('')}
+ $('thumbs').innerHTML=keys.map(k=>`<button type="button" class="${k===x?'on':''}" aria-label="${esc(vlabel(k,p))}" title="${esc(vlabel(k,p))}" onclick="gtab('${k}')">${k==='photo'?`<img src="${p.img}" alt="">`:/^g\d+$/.test(k)?`<img src="${p.gallery[+k.slice(1)]}" alt="">`:k==='preview'?(p.models?phoneSVG('back',draft.model,draft):p.ring?genSVG(p,'preview',draft):`<span style="width:70%;height:70%;border-radius:10px;background:${draft.color?CL[draft.color][1]:'#ece6dd'}"></span>`):p.models?phoneSVG(k,draft.model,draft):genSVG(p,k,draft)}</button>`).join('')}
 function zoomImg(u){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:20px';d.innerHTML='<img src="'+esc(u)+'" style="max-width:100%;max-height:100%;border-radius:12px">';d.onclick=()=>d.remove();document.body.appendChild(d)}
 function drawPrev(){gtab(draft.tab||'preview')}
 function drawShape(){let el=$('prev');if(!el)return;let p=products.find(x=>x.id===draft.id);let bg=draft.color?CL[draft.color][1]:'#ece6dd';
@@ -972,6 +976,17 @@ document.body.insertAdjacentHTML('beforeend',`<button id="aiFab" onclick="aiOpen
 if(new URLSearchParams(location.search).has('preview')){addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(!d||d.type!=='touli-preview'||typeof d.settings!=='object')return;
  window.__prev=Object.assign(window.__prev||{},d.settings);Object.assign(SET,d.settings);const a=document.getElementById('announce');if(a){a.textContent=SET.announce||'';a.hidden=!SET.announce}applyTheme();if(!/^#\/checkout/.test(location.hash))route();renderChrome()});
  parent.postMessage({type:'touli-preview-ready'},location.origin)}
+
+/* ===== live product draft from the admin editor (unsaved values shown on the real product page) ===== */
+if(new URLSearchParams(location.search).has('preview')){addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(!d||d.type!=='touli-product-draft'||!d.row)return;const r=d.row,id=Number(r.id);if(!id)return;
+ (window.__draft=window.__draft||{})[id]=1;
+ let p=products.find(x=>x.id===id);
+ if(!p){p=sbBlank({...r,id});products.push(p)}
+ else{if(r.name)p.name=r.name;if(r.cat&&r.cat!=='Lòt')p.cat=r.cat;if(r.img)p.img=r.img;p.price=Number(r.price)||0;p.bonus=r.bonus||'';p.desc=r.descr||'';
+  p.gallery=Array.isArray(r.images)?r.images.filter(u=>typeof u==='string'&&/^https?:\/\//.test(u)):[];
+  p.noPhoto=r.allow_photo===false;p.noText=r.allow_text===false;p.photoLabel=r.photo_label||'';p.textLabel=r.text_label||''}
+ try{applyCfg(p,r.config)}catch(x){console.warn(x)}
+ if(!/^#\/checkout/.test(location.hash))route()})}
 
 /* ===== click-to-edit inside the admin preview (?preview=1&edit=1) ===== */
 if(new URLSearchParams(location.search).get('edit')==='1'){(function(){
