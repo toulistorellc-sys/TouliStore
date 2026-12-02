@@ -886,7 +886,26 @@ async function deleteR2ProductImage(publicUrl){
 async function prod(ringMode){
   let q0=sb.from('products').select('*');q0=ringMode?q0.eq('cat','Rings'):q0.neq('cat','Rings');const{data,error}=await q0.order('id');
   if(error){$('v').innerHTML=`<div class="item">${esc(t('loadErr')+error.message)}</div>`;return}
-  $('headact').innerHTML=(ringMode?`<span style="display:inline-flex;gap:6px;align-items:center;margin-right:6px"><input id="bulk" type="number" step="1" placeholder="%" style="width:72px"><button class="btn g sm" id="bulkb" type="button">${esc(t('ringBulk'))}</button></span>`:'')+`<button class="btn g sm" id="pex">${t('prodExport')}</button><button class="btn" id="new">${ringMode?t('newRing'):t('newProduct')}</button>`;
+  $('headact').innerHTML=(ringMode?`<span style="display:inline-flex;gap:6px;align-items:center;margin-right:6px"><input id="bulk" type="number" step="1" placeholder="%" style="width:72px"><button class="btn g sm" id="bulkb" type="button">${esc(t('ringBulk'))}</button></span>`:'')+`<button class="btn g sm" id="trash">${esc(t('deletedItems')||'Deleted items')}</button><button class="btn g sm" id="pex">${t('prodExport')}</button><button class="btn" id="new">${ringMode?t('newRing'):t('newProduct')}</button>`;
+  const openTrash=async()=>{
+    const {data:items,error:te}=await sb.from('product_trash').select('*').order('created_at',{ascending:false}).limit(100);
+    if(te){toast('Run SUPABASE-TRASH-RESTORE.sql first: '+te.message);return}
+    const modal=document.createElement('div');modal.className='product-preview-modal';
+    const rows=(items||[]).map(x=>`<div class="item" style="margin:10px 0"><b>${x.item_type==='product'?'Product':'Photo'} · ${esc(x.payload?.product?.name||x.payload?.url||('ID '+x.product_id))}</b><div class="mu">${esc(new Date(x.created_at).toLocaleString())}</div><button class="btn sm restore" data-id="${x.id}">↶ RESTORE</button></div>`).join('')||'<div class="item">No deleted items.</div>';
+    modal.innerHTML=`<div class="ppbar"><b>🗑️ Deleted items</b><button class="ppclose">Fèmen</button></div><div style="padding:16px;overflow:auto;max-height:80vh">${rows}</div>`;
+    modal.querySelector('.ppclose').onclick=()=>modal.remove();
+    modal.querySelectorAll('.restore').forEach(b=>b.onclick=async()=>{
+      b.disabled=true;const item=(items||[]).find(x=>String(x.id)===b.dataset.id);if(!item)return;
+      let err=null;
+      if(item.item_type==='product'){const r=await sb.from('products').insert(item.payload.product);err=r.error;if(!err&&item.payload.source){const sr=await sb.from('product_sources').upsert(item.payload.source);err=sr.error}}
+      else if(item.item_type==='photo'){const {data:p,error:pe}=await sb.from('products').select('img,images').eq('id',item.product_id).maybeSingle();err=pe;if(!err&&!p)err=new Error('Pwodwi a pa egziste ankò.');if(!err){const L=[p.img,...(Array.isArray(p.images)?p.images:[])].filter(Boolean);if(!L.includes(item.payload.url))L.splice(Math.min(item.payload.index||0,L.length),0,item.payload.url);const r=await sb.from('products').update({img:L[0]||'',images:L.slice(1)}).eq('id',item.product_id);err=r.error}}
+      if(err){toast('Restore failed: '+err.message);b.disabled=false;return}
+      const d=await sb.from('product_trash').delete().eq('id',item.id);if(d.error){toast(d.error.message);return}
+      toast('Item restored successfully ✓');modal.remove();await prod(ringMode)
+    });
+    document.body.appendChild(modal);
+  };
+  $('trash').onclick=openTrash;
   const MAXI=8;
   const catOpts=p=>CATS.concat(CATS.includes(p.cat)?[]:[p.cat||'Lòt']).map(c=>`<option value="${esc(c)}" ${c===p.cat?'selected':''}>${esc(catName(c))}</option>`).join('');
   const imgsOf=p=>[p.img,...(Array.isArray(p.images)?p.images:[])].filter(u=>u&&typeof u==='string');
@@ -1004,7 +1023,7 @@ async function prod(ringMode){
     q('.pvcust').innerHTML=[q('.ap').checked?`📷 ${esc(q('.pl').value||t('photoLblPh'))}`:'',q('.at').checked?`✍️ ${esc(q('.tl').value||t('textLblPh'))}`:''].filter(Boolean).map(x=>`<div>${x}</div>`).join('');
     q('.gmgrid').innerHTML=L.map((u,i)=>`<div class="gmi ${i===0?'main':''}"><img src="${esc(u)}" alt=""><span class="gmb">${i===0?'★ '+esc(t('mainPh')):''}</span><div class="gma">${i===0?'':`<button type="button" class="btn g sm mk" data-i="${i}" title="${esc(t('makeMain'))}">★</button>`}<button type="button" class="btn r sm rm" data-i="${i}" title="${esc(t('removePh'))}">✕</button></div></div>`).join('')||`<span class="mu">${esc(t('noPhotoYet'))}</span>`;
     q('.gmgrid').querySelectorAll('.mk').forEach(b=>b.onclick=()=>persist(el,[L[+b.dataset.i],...L.filter((_,j)=>j!==+b.dataset.i)]));
-    q('.gmgrid').querySelectorAll('.rm').forEach(b=>b.onclick=async()=>{if(!confirm(t('confirmRmPhoto')))return;const gone=L[+b.dataset.i];if(await persist(el,L.filter((_,j)=>j!==+b.dataset.i))){try{await deleteR2ProductImage(gone)}catch(e){console.warn(e)}toast(t('photoGone'))}})};
+    q('.gmgrid').querySelectorAll('.rm').forEach(b=>b.onclick=async()=>{if(!confirm(t('confirmRmPhoto')))return;const index=+b.dataset.i,gone=L[index];const ar=await sb.from('product_trash').insert({item_type:'photo',product_id:+el.dataset.id,payload:{url:gone,index}});if(ar.error){toast('Run SUPABASE-TRASH-RESTORE.sql first: '+ar.error.message);return}if(await persist(el,L.filter((_,j)=>j!==index))){toast('Photo removed. You can restore it from Deleted items ✓')}else{await sb.from('product_trash').delete().eq('product_id',+el.dataset.id).eq('item_type','photo').contains('payload',{url:gone})}})};
   const persist=async(el,L)=>{const{error}=await sb.from('products').update({img:L[0]||'',images:L.slice(1)}).eq('id',el.dataset.id);
     if(error){toast((/images|column|schema/i.test(error.message||'')?t('v5Err')+' ':'')+error.message);return false}setL(el,L);return true};
   const save=async(id,el)=>{
@@ -1046,11 +1065,13 @@ async function prod(ringMode){
       const id=el.dataset.id,name=el.querySelector('.nm').value,L=getL(el);
       if(!confirm(t('confirmDel',{name})))return;
       const delBtn=el.querySelector('.del');delBtn.disabled=true;delBtn.textContent=t('removing');
+      const source=SRC[String(id)]||null;
+      const archived=await sb.from('product_trash').insert({item_type:'product',product_id:+id,payload:{product:(data||[]).find(x=>String(x.id)===String(id)),source}});
+      if(archived.error){toast('Run SUPABASE-TRASH-RESTORE.sql first: '+archived.error.message);delBtn.disabled=false;delBtn.textContent=t('remove');return}
       const{error:dbError}=await sb.from('products').delete().eq('id',id);
       if(!dbError&&hasV9)await sb.from('product_sources').delete().eq('product_id',id);
-      if(dbError){toast(t('delErr')+dbError.message);delBtn.disabled=false;delBtn.textContent=t('remove');return}
-      let left=0;for(const u of L){try{await deleteR2ProductImage(u)}catch(cleanErr){left++}}
-      toast(left?t('delPhotoLeft'):(L.length?t('delFull'):t('delDone')));
+      if(dbError){await sb.from('product_trash').delete().eq('product_id',+id).eq('item_type','product');toast(t('delErr')+dbError.message);delBtn.disabled=false;delBtn.textContent=t('remove');return}
+      toast('Product deleted and saved in Deleted items. You can restore it ✓');
       await prod(ringMode)}});
   document.querySelectorAll('.product .dup').forEach(b=>b.onclick=async()=>{const el=b.closest('.product'),id=el.dataset.id,nid=Date.now()%1e9;
     const row={id:nid,name:(el.querySelector('.nm').value||'')+' (2)',price:+el.querySelector('.pc').value||0,bonus:el.querySelector('.bn').value,descr:el.querySelector('.ds').value,cat:el.querySelector('.ct').value,active:false,
