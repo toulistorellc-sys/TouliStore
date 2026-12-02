@@ -266,6 +266,10 @@ ht:{nav_dash:'Tablo',nav_orders:'Kòmand',nav_msg:'Mesaj',nav_prod:'Pwodwi',nav_
  siteSaved:'Sit la mete ajou ✓ Rafrechi boutik la pou w wè l.',saveAll:'Sove tout chanjman yo',v2Err:'Kouri SUPABASE-UPDATE-V2.sql nan Supabase, apre sa eseye ankò: '},
 fr:{nav_msg:'Messages',sub_msg:'Messages de vos clients',nav_page:'Éditeur du site',sub_page:'Textes, photos, couleurs, polices, animations et e-mails'},
 es:{nav_msg:'Mensajes',sub_msg:'Mensajes de tus clientes',nav_page:'Editor del sitio',sub_page:'Textos, fotos, colores, fuentes, animaciones y correos'}};
+Object.assign(V2.en,{prodFilterAll:'All products',prodFilterLive:'Visible',prodFilterHidden:'Hidden',prodFilterLow:'Low stock',prodExport:'Export products',prodCount:'products'});
+Object.assign(V2.ht,{prodFilterAll:'Tout pwodwi',prodFilterLive:'Vizib',prodFilterHidden:'Kache',prodFilterLow:'Stòk ba',prodExport:'Ekspòte pwodwi',prodCount:'pwodwi'});
+Object.assign(V2.fr,{prodFilterAll:'Tous les produits',prodFilterLive:'Visibles',prodFilterHidden:'Masqués',prodFilterLow:'Stock faible',prodExport:'Exporter les produits',prodCount:'produits'});
+Object.assign(V2.es,{prodFilterAll:'Todos los productos',prodFilterLive:'Visibles',prodFilterHidden:'Ocultos',prodFilterLow:'Poco stock',prodExport:'Exportar productos',prodCount:'productos'});
 Object.assign(V2.en,{nav_cust:'Customers',sub_cust:'Everyone who ordered, and how much they spent',search:'Search…',exportCsv:'Export CSV',printSlip:'Print packing slip',adminNote:'Internal note (only you see it)',avgOrder:'Average order',topProd:'Best sellers',lowStock:'Low stock (5 or less)',stockL:'Stock (empty = unlimited)',nOrders:'orders',spent:'Spent',noCust:'No customers yet.',filterProd:'Filter products…',soldOut:'Sold out — hidden from store'});
 Object.assign(V2.ht,{nav_cust:'Kliyan',sub_cust:'Tout moun ki achte, ak konbe yo depanse',search:'Chèche…',exportCsv:'Ekspòte CSV',printSlip:'Enprime bòdwo kolis',adminNote:'Nòt entèn (se sèlman ou k ap wè l)',avgOrder:'Kòmand mwayèn',topProd:'Pwodwi ki vann plis',lowStock:'Stòk ki ba (5 oswa mwens)',stockL:'Stòk (vid = san limit)',nOrders:'kòmand',spent:'Depanse',noCust:'Poko gen kliyan.',filterProd:'Filtre pwodwi…',soldOut:'Fini — kache sou boutik la'});
 Object.assign(V2.fr,{nav_cust:'Clients'});Object.assign(V2.es,{nav_cust:'Clientes'});
@@ -597,7 +601,7 @@ async function orders(){
   $('headact').innerHTML=all.length?`<button class="btn g sm" id="oex">${t('exportCsv')}</button>`:'';
   $('v').innerHTML=`<input id="oq" placeholder="${esc(t('search'))}" style="margin-bottom:12px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${chips}</div>`+(list.map(o=>{const c=o.customer||{},em=c.e||(o.meta&&o.meta.email)||'',ph=String(c.p||'').replace(/\D/g,''),sc=o.ship_carrier||'UPS';
    const addr=[c.a,c.c,c.s,c.z,c.k].filter(Boolean).join(', ');
-   return`<div class="item order" data-id="${esc(o.id)}" data-q="${esc((o.id+' '+(c.n||'')+' '+em+' '+(o.tracking||'')).toLowerCase())}" style="${o.status==='nouvo'?'border-color:var(--ac)':''}">
+   return`<div class="item order" data-id="${esc(o.id)}" data-q="${esc((o.id+' '+(c.n||'')+' '+em+' '+(c.p||'')+' '+addr+' '+(o.tracking||'')+' '+(o.location||'')+' '+(o.method||'')+' '+(o.items||[]).map(i=>i.name+' '+itemOpts(i)).join(' ')).toLowerCase())}" style="${o.status==='nouvo'?'border-color:var(--ac)':''}">
   <div class="ohead"><b>#${esc(o.id)} <span class="pill ${stCls(o.status)}">${esc(t(stKey(o.status)))}</span></b><span class="mu">${money(o.total)} · ${esc(o.method||'')} · ${esc(when(o.created_at))}</span></div>
   <div class="card" style="margin:10px 0;padding:12px;background:var(--card2)"><b>${t('cust')}:</b> ${esc(c.n||'—')}<br>
    ${em?`✉ <a style="color:var(--ac2)" href="mailto:${esc(em)}?subject=${encodeURIComponent('Touli Store · '+t('msgOrder')+' '+o.id)}">${esc(em)}</a>`:''}${ph?` · ☎ <a style="color:var(--ac2)" href="tel:+${ph}">${esc(c.p)}</a> · <a style="color:var(--ac2)" target="_blank" rel="noopener" href="https://wa.me/${ph}">WhatsApp</a>`:''}<br>
@@ -741,12 +745,12 @@ async function deleteR2ProductImage(publicUrl){
 async function prod(){
   const{data,error}=await sb.from('products').select('*').order('id');
   if(error){$('v').innerHTML=`<div class="item">${esc(t('loadErr')+error.message)}</div>`;return}
-  $('headact').innerHTML=`<button class="btn" id="new">${t('newProduct')}</button>`;
+  $('headact').innerHTML=`<button class="btn g sm" id="pex">${t('prodExport')}</button><button class="btn" id="new">${t('newProduct')}</button>`;
   const MAXI=8;
   const catOpts=p=>CATS.concat(CATS.includes(p.cat)?[]:[p.cat||'Lòt']).map(c=>`<option value="${esc(c)}" ${c===p.cat?'selected':''}>${esc(catName(c))}</option>`).join('');
   const imgsOf=p=>[p.img,...(Array.isArray(p.images)?p.images:[])].filter(u=>u&&typeof u==='string');
   const hasV5=(data||[]).length?('images' in data[0]):true;
-  $('v').innerHTML=(hasV5?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v5Err'))}</div>`)+`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p><input id="pq" placeholder="${esc(t('filterProd'))}" style="margin-bottom:14px">`+(data||[]).map(p=>{const L=imgsOf(p);return`<div class="item product" data-id="${esc(p.id)}" data-imgs="${esc(JSON.stringify(L))}">
+  $('v').innerHTML=(hasV5?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v5Err'))}</div>`)+`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><input id="pq" placeholder="${esc(t('filterProd'))}" style="flex:1;min-width:180px"><select id="pfilt" style="width:auto;min-width:145px"><option value="all">${esc(t('prodFilterAll'))}</option><option value="live">${esc(t('prodFilterLive'))}</option><option value="hidden">${esc(t('prodFilterHidden'))}</option><option value="low">${esc(t('prodFilterLow'))}</option></select><span class="mu" id="pcount" style="align-self:center"></span></div>`+(data||[]).map(p=>{const L=imgsOf(p);return`<div class="item product" data-id="${esc(p.id)}" data-imgs="${esc(JSON.stringify(L))}">
   <div class="pgrid">
    <div class="pvcard" aria-label="${esc(t('livePrev'))}"><div class="pvtag">${esc(t('livePrev'))}</div><div class="pvmain"></div><div class="pvthumbs"></div><div class="pvname"></div><div class="pvprice"></div><div class="pvbonus"></div><div class="pvdesc"></div><div class="pvcust"></div></div>
    <div>
@@ -758,7 +762,9 @@ async function prod(){
      <label class="lbl">${t('photoLbl')}<input class="pl" value="${esc(p.photo_label||'')}" placeholder="${esc(t('photoLblPh'))}"></label><label class="lbl">${t('textLbl')}<input class="tl" value="${esc(p.text_label||'')}" placeholder="${esc(t('textLblPh'))}"></label></div></div>
     <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><button class="btn sv">${t('save')}</button><button class="btn r del">${t('remove')}</button></div>
    </div></div></div>`}).join('')||`<div class="card empty">—</div>`;
-  $('pq').oninput=()=>{const q=$('pq').value.toLowerCase();document.querySelectorAll('.product').forEach(e=>e.style.display=e.querySelector('.nm').value.toLowerCase().includes(q)?'':'none')};
+  const filterProducts=()=>{const q=$('pq').value.toLowerCase(),f=$('pfilt').value;let shown=0;document.querySelectorAll('.product').forEach(e=>{const p=(data||[]).find(x=>String(x.id)===e.dataset.id)||{},hay=[p.name,p.cat,p.bonus,p.descr].join(' ').toLowerCase(),matchQ=hay.includes(q),matchF=f==='all'||(f==='live'&&p.active)||(f==='hidden'&&!p.active)||(f==='low'&&p.stock!=null&&p.stock<=5),yes=matchQ&&matchF;e.style.display=yes?'':'none';if(yes)shown++});$('pcount').textContent=shown+' '+t('prodCount')};
+  $('pq').oninput=filterProducts;$('pfilt').onchange=filterProducts;filterProducts();
+  $('pex').onclick=()=>dlCSV('touli-products.csv',[['id','name','category','price','bonus','description','stock','visible','allow_customer_photo','allow_customer_text','main_image','additional_images'],...(data||[]).map(p=>[p.id,p.name,p.cat,p.price,p.bonus||'',p.descr||'',p.stock==null?'unlimited':p.stock,p.active?'yes':'no',p.allow_photo===false?'no':'yes',p.allow_text===false?'no':'yes',p.img||'',(Array.isArray(p.images)?p.images:[]).join(' | ')])]);
   const getL=el=>{try{return JSON.parse(el.dataset.imgs||'[]')}catch(e){return[]}};
   const setL=(el,L)=>{el.dataset.imgs=JSON.stringify(L);draw(el)};
   const draw=el=>{
@@ -819,7 +825,7 @@ const ANIMS=['up','down','left','right','fade','zoom'];
 function loadFont(f){if(!f||document.getElementById('gf_'+f))return;const l=document.createElement('link');l.id='gf_'+f;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f.replace(/ /g,'+')+':wght@400;700&display=swap';document.head.appendChild(l)}
 async function page(){
   const{data}=await sb.from('settings').select('*');const m=Object.fromEntries((data||[]).map(r=>[r.key,r.value]));const v=(k,d='')=>m[k]??d;
-  const sec=(ti,body)=>`<details class="item" open><summary style="cursor:pointer;font-weight:800;font-size:16px">${ti}</summary><div style="display:grid;gap:12px;margin-top:14px">${body}</div></details>`;
+  const sec=(ti,body)=>`<details class="item"><summary style="cursor:pointer;font-weight:800;font-size:16px">${ti}</summary><div style="display:grid;gap:12px;margin-top:14px">${body}</div></details>`;
   const fontSel=(k,list,def)=>`<label class="lbl">${t(k)}<select data-k="${k}" data-font="1"><option value="">${t('fontDef')}</option>${list.map(f=>`<option ${v(k)===f?'selected':''}>${f}</option>`).join('')}</select></label>`;
     const BADGE_ICONS=['check','truck','lock','gift','heart','spark','star','shield','clock','box','pen','bag'];
   const BADGE_EMO={check:'✔',truck:'🚚',lock:'🔒',gift:'🎁',heart:'❤',spark:'✨',star:'⭐',shield:'🛡',clock:'⏱',box:'📦',pen:'✏',bag:'🛍'};
