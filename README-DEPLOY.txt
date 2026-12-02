@@ -42,3 +42,9 @@ ADMIN V6 — COMPACT MANAGEMENT TOOLS:
 - Products now have Visible / Hidden / Low stock filters, broader search (name, category, bonus, description), a visible result count, and CSV export.
 - Order search now also matches customer phone, shipping address, item names/options, payment method, and current delivery location.
 - No new database migration or environment variable is required for V6. Keep the V5 SQL migration and existing Supabase / R2 / Vercel configuration.
+
+ADMIN V7 — NOUVEAUTÉS
+- Dans Produits, bouton « Full product preview / Aperçu complet » pou louvri paj pwodwi a jan kliyan wè li. Sove chanjman yo anvan ou verifye aperçu a.
+- Galri foto pwodwi a toujou pèmèt ajoute plizyè foto, chwazi foto prensipal la, retire foto, epi klike sou ti foto yo pou chanje aperçu a.
+- Nan Edit Site, aperçu reyèl sit la parèt otomatikman sou ekran telefòn ak òdinatè; ou ka kache/afiche li ak bouton Preview.
+- V7 modifye admin.html sèlman; index.html ak fichye fonksyònman storefront yo pa chanje.
