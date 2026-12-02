@@ -1019,7 +1019,7 @@ async function prod(ringMode){
   const getL=el=>{try{return JSON.parse(el.dataset.imgs||'[]')}catch(e){return[]}};
   const draftOf=el=>{const q=s=>el.querySelector(s),L=getL(el),id=el.dataset.id;return{id:+id,name:q('.nm').value,cat:q('.ct').value,price:+q('.pc').value||0,bonus:q('.bn').value,descr:q('.ds').value,img:L[0]||'',images:L.slice(1),allow_photo:q('.ap').checked,allow_text:q('.at').checked,photo_label:q('.pl').value.trim(),text_label:q('.tl').value.trim(),config:cfgFull(el,id)}};
   const pushDraft=el=>{const f=el.querySelector('.spvf');if(!f||!f.contentWindow||!f.dataset.ready||!CFG[el.dataset.id])return;clearTimeout(el._pd);el._pd=setTimeout(()=>{try{f.contentWindow.postMessage({type:'touli-product-draft',row:draftOf(el)},location.origin)}catch(e){}},150)};
-  if(!window.__spvL){window.__spvL=1;addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='touli-preview-ready')return;document.querySelectorAll('.spvf').forEach(f=>{if(f.contentWindow===e.source){f.dataset.ready='1';const el=f.closest('.product');el&&el._pushDraft&&el._pushDraft()}})})}
+  if(!window.__spvL){window.__spvL=1;addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='touli-pedit'){document.querySelectorAll('.spvf').forEach(f=>{if(f.contentWindow===e.source){const el=f.closest('.product');el&&window.__peditH&&window.__peditH(el,e.data)}});return}if(e.origin!==location.origin||!e.data||e.data.type!=='touli-preview-ready')return;document.querySelectorAll('.spvf').forEach(f=>{if(f.contentWindow===e.source){f.dataset.ready='1';const el=f.closest('.product');el&&el._pushDraft&&el._pushDraft()}})})}
   const setL=(el,L)=>{el.dataset.imgs=JSON.stringify(L);draw(el);pushDraft(el)};
   const draw=el=>{
     const L=getL(el),q=s=>el.querySelector(s);
@@ -1051,13 +1051,31 @@ async function prod(ringMode){
     modal.innerHTML=`<div class="ppbar"><b>${lang==='fr'?'Aperçu de la fiche produit':lang==='es'?'Vista previa del producto':'Full product page preview'} · #${esc(id)}</b><button class="ppclose" type="button">✕ ${lang==='fr'?'Fermer':lang==='es'?'Cerrar':'Close'}</button></div><iframe title="${lang==='fr'?'Aperçu produit':lang==='es'?'Vista del producto':'Product preview'}" src="/?preview=1#/product/${encodeURIComponent(id)}"></iframe>`;
     modal.querySelector('.ppclose').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.appendChild(modal);
   };
+  window.__peditH=async(el,d)=>{
+    try{
+      const k=String(d.view||'');if(d.action==='keep'||!k)return;
+      const L=getL(el),c=CFG[el.dataset.id];
+      const gi=k==='photo'?0:/^g\d+$/.test(k)?(+k.slice(1))+1:-1;
+      const pick=()=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept='image/jpeg,image/png,image/webp';i.onchange=()=>r(i.files[0]||null);i.click()});
+      if(gi>=0){
+        if(d.action==='remove'){if(!confirm(t('confirmRmPhoto')))return;const gone=L[gi];if(await persist(el,L.filter((_,j)=>j!==gi))){try{await deleteR2ProductImage(gone)}catch(e){console.warn(e)}toast(t('photoGone'))}return}
+        if(d.action==='replace'){const f=await pick();if(!f)return;toast(t('saving'));const u=await uploadProductImage(f);const L2=[...L];L2[gi]=u;if(await persist(el,L2)){try{await deleteR2ProductImage(L[gi])}catch(e){console.warn(e)}toast(t('photoSet'))}else{try{await deleteR2ProductImage(u)}catch(e){}}return}
+        return}
+      if(!/^[a-z]{3,10}$/.test(k)||!c)return;
+      let f=null;
+      if(d.action==='replace'){if(L.length>=MAXI)return toast(t('maxImgs',{n:MAXI}));f=await pick();if(!f)return}
+      const hs=new Set(c.hiddenViews||[]);hs.add(k);c.hiddenViews=[...hs];drawAuto(el);
+      if(f){toast(t('saving'));const u=await uploadProductImage(f);if(!(await persist(el,[...L,u]))){try{await deleteR2ProductImage(u)}catch(e){}}}
+      await save(el.dataset.id,el);try{pushDraft(el)}catch(e){}
+    }catch(e){toast(e.message)}
+  };
   document.querySelectorAll('.product').forEach(el=>{
     CFG[el.dataset.id]=cfgOf((data||[]).find(x=>String(x.id)===el.dataset.id)||{});renderOpts(el);bindOpts(el);initDs(el);drawAuto(el);
     draw(el);
     el._pushDraft=()=>pushDraft(el);
     ['input','change'].forEach(ev=>el.addEventListener(ev,()=>pushDraft(el)));el.addEventListener('click',()=>setTimeout(()=>pushDraft(el),60));
     {const spvT=el.querySelector('.spvt'),spvB=el.querySelector('.spvbox');
-     const spvOpen=()=>{if(!spvB.querySelector('iframe')){const f=document.createElement('iframe');f.className='spvf';f.title=t('sitePrev');f.style.cssText='width:100%;height:820px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:8px';f.src='/?preview=1#/product/'+encodeURIComponent(el.dataset.id);spvB.appendChild(f)}{const pg=el.querySelector('.pgrid');if(pg&&spvB.previousElementSibling!==pg){spvB.classList.add('spvwide');pg.after(spvB)}}spvB.hidden=false;spvT.textContent='✕ '+t('sitePrevHide')};
+     const spvOpen=()=>{if(!spvB.querySelector('iframe')){const f=document.createElement('iframe');f.className='spvf';f.title=t('sitePrev');f.style.cssText='width:100%;height:820px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:8px';f.src='/?preview=1&pedit=1#/product/'+encodeURIComponent(el.dataset.id);const hn=document.createElement('p');hn.className='mu';hn.style.cssText='margin:8px 0 0;font-weight:700;color:#ff7900';hn.textContent=({ht:'👆 Klike sou gwo imaj la nan apèsi a pou chanje l, ranplase l, retire l oswa kite l.',fr:'👆 Cliquez sur la grande image ci-dessous pour la changer, la remplacer, la retirer ou la garder.',es:'👆 Haz clic en la imagen grande para cambiarla, reemplazarla, quitarla o dejarla.',en:'👆 Click the big image below to change, replace, remove or keep it.'})[lang]||'';spvB.appendChild(hn);spvB.appendChild(f)}{const pg=el.querySelector('.pgrid');if(pg&&spvB.previousElementSibling!==pg){spvB.classList.add('spvwide');pg.after(spvB)}}spvB.hidden=false;spvT.textContent='✕ '+t('sitePrevHide')};
      spvT.onclick=()=>{if(spvB.hidden)spvOpen();else{spvB.hidden=true;spvT.textContent='🖥 '+t('sitePrev')}};
      if(ringMode)el.addEventListener('toggle',()=>{if(el.open&&spvB.hidden)spvOpen()})}
     const showTab=n=>{el.dataset.tab=n;el.querySelectorAll('.ptabs .pt').forEach(b=>b.classList.toggle('on',b.dataset.t===n));el.querySelectorAll('.ptp').forEach(x=>x.hidden=x.dataset.p!==n)};
