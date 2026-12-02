@@ -399,7 +399,7 @@ async function sbSync(){
       }}
     if(st.ok){const rows=await st.json();if(Array.isArray(rows)){rows.forEach(r=>{if(!(window.__prev&&r.key in window.__prev))SET[r.key]=r.value});
       const a=document.getElementById('announce');if(a){a.textContent=SET.announce||'';a.hidden=!SET.announce}
-      applyTheme();applyApps();try{renderChrome()}catch(e){}changed=true}}
+      applyExtras();applyTheme();applyApps();try{renderChrome()}catch(e){}changed=true}}
     if(changed&&!/^#\/checkout/.test(location.hash))route();
   }catch(e){console.warn('Supabase sync skipped:',e&&e.message||e)}
 }
@@ -543,7 +543,7 @@ function doSearch(e){e.preventDefault();let q=$('sq').value.trim(),c=$('scat').v
 /* ================= HELPERS ================= */
 const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
 const rate=id=>{let r=reviews[id]||[];return r.length?r.reduce((a,b)=>a+b.stars,0)/r.length:0};
-function card(p){let r=reviews[p.id]||[];return `<a class="pc" href="#/product/${p.id}"><div class="im"><span class="tag">${p.cat}</span><img src="${p.img}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.opacity=.15"></div><div class="in"><h3>${esc(p.name)}</h3>${r.length?`<div class="stars">${stars(rate(p.id))} <span class="small">(${r.length})</span></div>`:''}<div class="price"><small>${t('from')}</small> ${money(p.price)}</div><span class="pill">${ic('gift')} ${esc(p.bonus)}</span><span class="fship">${ic('truck')} ${t('freeUS')}</span></div></a>`}
+function card(p){let r=reviews[p.id]||[];return `<a class="pc" href="#/product/${p.id}"><div class="im"><span class="tag">${p.cat}</span><img src="${p.img}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.opacity=.15"></div><div class="in"><h3>${esc(p.name)}</h3>${r.length?`<div class="stars">${stars(rate(p.id))} <span class="small">(${r.length})</span></div>`:''}<div class="price"><small>${t('from')}</small> ${p.was?`<s class="small" style="opacity:.6">${money(p.was)}</s> `:''}${money(p.price)}</div><span class="pill">${ic('gift')} ${esc(p.bonus)}</span><span class="fship">${ic('truck')} ${t('freeUS')}</span></div></a>`}
 const shipCost=(sub,m='std')=>m==='exp'?STORE.exp:0; // free standard shipping, USA only
 function setTitle(s){document.title=s?s+' — Touli Store':'Touli Store — Make it personal'}
 
@@ -995,5 +995,27 @@ renderChrome();route();sbSync();sbVisit();setTimeout(oneTap,1500);
  window.addEventListener('scroll',function(){hdr&&hdr.classList.toggle('sc',window.scrollY>10)},{passive:true});
  var cn=document.getElementById('cn');if(cn)new MutationObserver(function(){cn.classList.remove('pop');void cn.offsetWidth;cn.classList.add('pop')}).observe(cn,{childList:true,characterData:true,subtree:true});
 })();
+</script>
+<script>
+/* Fortune Studio v10 storefront hooks: promos, services ON/OFF, socials, custom categories (all from Supabase settings) */
+function applyExtras(){try{
+ let P={};try{P=JSON.parse(SET.promos||'{}')}catch(e){}
+ products.forEach(p=>{const base=(p._pp!=null&&p.price===p._pp)?p._base:p.price,q=P[p.id];
+  if(q&&q.on&&q.v>0){let np=Math.round((q.type==='fixed'?q.v:base*(1-q.v/100))*100)/100;if(np>0&&np<base){p._base=base;p.was=base;p.price=np;p._pp=np}else{p.was=0;p._pp=null;p.price=base}}
+  else{p.was=0;if(p._pp!=null&&p.price===p._pp)p.price=base;p._pp=null}
+  if(SET.svc_personalize==='0'){p.noPhoto=true;p.noText=true}});
+ try{JSON.parse(SET.cats_custom||'[]').forEach(c=>{if(c&&c.k&&!CATS.includes(c.k))CATS.push(c.k)})}catch(e){}
+ let st=document.getElementById('svcCss');if(!st){st=document.createElement('style');st.id='svcCss';document.head.appendChild(st)}
+ st.textContent=(SET.svc_ai==='0'?'#aiFab,#aiBox{display:none!important}':'')+(SET.svc_store==='0'?'a[href="#/checkout"]{display:none!important}':'');
+ let b=document.getElementById('svcBanner');
+ if(SET.svc_store==='0'){if(!b){b=document.createElement('div');b.id='svcBanner';b.style.cssText='background:#b42318;color:#fff;text-align:center;padding:10px 14px;font-weight:600';document.body.prepend(b)}b.textContent=SET.svc_store_msg||'The store is temporarily closed.';if(/^#\/checkout/.test(location.hash))location.hash='#/shop'}
+ else if(b)b.remove();
+ applySocials()}catch(e){console.warn(e)}}
+const SOC_MAP={instagram:'soc_instagram',facebook:'soc_facebook',tiktok:'soc_tiktok'};
+function applySocials(){document.querySelectorAll('.soc').forEach(box=>{
+ box.querySelectorAll('a[aria-label]').forEach(a=>{const u=SET[SOC_MAP[a.getAttribute('aria-label').toLowerCase()]];if(/^https?:\/\//.test(u||'')){a.href=u;a.target='_blank';a.rel='noopener'}});
+ [['YouTube','soc_youtube'],['Pinterest','soc_pinterest'],['WhatsApp','soc_whatsapp']].forEach(([l,k])=>{const u=SET[k];if(!/^https?:\/\//.test(u||'')||box.querySelector('[data-x="'+k+'"]'))return;const a=document.createElement('a');a.dataset.x=k;a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;a.setAttribute('aria-label',l);a.style.cssText='font-size:12px;font-weight:600;padding:0 6px';box.appendChild(a)})})}
+{let tm;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(applySocials,120)}).observe(document.body,{childList:true,subtree:true})}
+addEventListener('hashchange',()=>{if(SET.svc_store==='0'&&/^#\/checkout/.test(location.hash))location.hash='#/shop'});
 </script>
 </body></html>

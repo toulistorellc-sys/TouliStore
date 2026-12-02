@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d0f13">
-<title>Touli Admin</title>
+<title>Fortune Studio · Admin</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%9B%8D%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="./config.js"></script>
@@ -172,6 +172,22 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 40px}
 .gma{position:absolute;right:4px;bottom:4px;display:flex;gap:4px}.gma .btn{padding:4px 8px;background:#0009;backdrop-filter:blur(4px)}
 .bgrow{display:grid;grid-template-columns:auto 120px minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}
 .bgrow input[type=checkbox]{width:20px;height:20px}
+
+/* v10 modern layer */
+:root{--ac:#6c7bff;--ac2:#8f9bff;--side-w:256px}
+.btn{color:#fff}.btn.g,.btn.r{color:var(--tx)}.btn.r{color:var(--bad)}
+.card{border-radius:16px}
+.ngrp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);padding:14px 12px 4px;font-weight:700}
+.tg{position:relative;display:inline-block;width:46px;height:26px;flex:none}.tg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.tg i{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}.tg i:before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.tg input:checked+i{background:var(--ok)}.tg input:checked+i:before{transform:translateX(20px)}
+.svrow{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)}.svrow:last-child{border:0}.svrow small{display:block;color:var(--mu);margin-top:2px}.svrow>div{flex:1;min-width:0}
+.socgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.socgrid label{display:grid;gap:4px}
+.prow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.chip{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--line);margin:2px;font-size:13px}
+.aimsgs{height:min(56vh,480px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}.aib{max-width:88%;padding:10px 14px;border-radius:14px;line-height:1.5}.aib.a{background:var(--card2);align-self:flex-start}.aib.u{background:var(--ac);color:#fff;align-self:flex-end}
+.aiin{display:flex;gap:8px;margin-top:12px}.aiact{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:10px}.aiact span{flex:1;min-width:160px;color:var(--mu);font-size:13px}
+@media(max-width:700px){.prow{grid-template-columns:1fr 1fr}.prow b{grid-column:1/-1}}
 </style></head><body>
 <div id="app"></div><div class="toast" id="t"></div>
 <script>
@@ -504,7 +520,7 @@ function recoveryScreen(){screen={name:'recovery'};
     if(error){toast(error.message);b.disabled=false;return}
     toast(t('pwDone'));history.replaceState(null,'',location.pathname);start()}}
 
-async function start(){
+async function start(){try{await loadCustomCats()}catch(e){}
   const{data:{session}}=await sb.auth.getSession();if(!session)return loginScreen();
   const{data:ok,error:adminCheckError}=await sb.rpc('is_admin');
   if(adminCheckError)return loginScreen('adminFail',adminCheckError.message);
@@ -518,8 +534,56 @@ async function start(){
   render()}
 
 /* ---------- App shell: sidebar (desktop) + top bar and bottom menu (phone) ---------- */
-const TABS=['dash','orders','msg','claims','prod','rings','cust','apps','page','car','space','status','account'];
-const MAIN=['dash','orders','msg','claims','more'],MORE=['prod','rings','cust','apps','page','car','space','status','account'];
+/* ===== Fortune Studio admin v10: grouped menu, services, brand, promos, categories, AI ===== */
+Object.assign(I18N.fr,{brand:'Fortune Studio',g_sales:'Ventes',g_catalog:'Catalogue',g_site:'Site',g_services:'Services',g_system:'Système',nav_svc:'Services & agents',sub_svc:'Activer ou couper chaque service',nav_brand:'Logo & réseaux',sub_brand:'Logo et réseaux sociaux',nav_promo:'Promotions',sub_promo:'Prix promo par produit',nav_cats:'Catégories',sub_cats:'Ajouter ou retirer des catégories',nav_ai:'Assistant IA',sub_ai:'Rédige, traduit, propose des modifications'});
+Object.assign(I18N.en,{brand:'Fortune Studio',g_sales:'Sales',g_catalog:'Catalog',g_site:'Site',g_services:'Services',g_system:'System',nav_svc:'Services & agents',sub_svc:'Turn each service on or off',nav_brand:'Logo & social',sub_brand:'Logo and social networks',nav_promo:'Promotions',sub_promo:'Sale price per product',nav_cats:'Categories',sub_cats:'Add or remove categories',nav_ai:'AI assistant',sub_ai:'Writes, translates, suggests changes'});
+Object.assign(I18N.es,{brand:'Fortune Studio',g_sales:'Ventas',g_catalog:'Catálogo',g_site:'Sitio',g_services:'Servicios',g_system:'Sistema',nav_svc:'Servicios y agentes',sub_svc:'Activar o apagar cada servicio',nav_brand:'Logo y redes',sub_brand:'Logo y redes sociales',nav_promo:'Promociones',sub_promo:'Precio promo por producto',nav_cats:'Categorías',sub_cats:'Añadir o quitar categorías',nav_ai:'Asistente IA',sub_ai:'Redacta, traduce, propone cambios'});
+Object.assign(IC,{svc:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/>',brand:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',promo:'<path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.2"/>',cats:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',ai:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'});
+const N={fr:{on:'Activé',off:'Désactivé',saved:'Enregistré ✓',store:'Boutique ouverte',storeD:'Si coupé : le paiement est bloqué et un message s’affiche.',storeMsg:'Message boutique fermée',ai:'Assistant IA du site',aiD:'Bulle d’aide affichée aux clients.',agent:'Agent en ligne (humain)',agentD:'Affiche « En ligne » et permet d’écrire à une personne.',pers:'Personnalisation client',persD:'Photo et texte envoyés par le client.',pr:'Produit',base:'Prix',promo:'Promo',pct:'% remise',fix:'Prix fixe',active:'Actif',saveAll:'Tout enregistrer',soc:'Réseaux sociaux',socD:'Liens affichés dans le pied de page de la boutique.',logo:'Logo',logoD:'Le logo se change dans Édition du site.',goPage:'Ouvrir l’édition du site',catAdd:'Ajouter',catName:'Nom (anglais, sert d’identifiant)',catDel:'Retirer',catBase:'Catégories de base (non modifiables)',custom:'Catégories personnalisées',aiHi:'Bonjour ! Demandez-moi une description, une traduction, un texte promo…',aiPh:'Écrivez votre demande…',send:'Envoyer',apply:'Appliquer',applied:'Appliqué ✓',aiErr:'Assistant indisponible. Ajoutez ANTHROPIC_API_KEY dans Vercel.',noProd:'Aucun produit.',err:'Erreur'},
+en:{on:'On',off:'Off',saved:'Saved ✓',store:'Store open',storeD:'If off: checkout is blocked and a message is shown.',storeMsg:'Store closed message',ai:'Site AI assistant',aiD:'Help bubble shown to customers.',agent:'Online agent (human)',agentD:'Shows “Online” and lets customers message a person.',pers:'Customer personalization',persD:'Photo and text sent by the customer.',pr:'Product',base:'Price',promo:'Promo',pct:'% off',fix:'Fixed price',active:'Active',saveAll:'Save all',soc:'Social networks',socD:'Links shown in the store footer.',logo:'Logo',logoD:'Change the logo in Edit site.',goPage:'Open site editor',catAdd:'Add',catName:'Name (English, used as ID)',catDel:'Remove',catBase:'Base categories (read-only)',custom:'Custom categories',aiHi:'Hi! Ask me for a description, translation, promo text…',aiPh:'Type your request…',send:'Send',apply:'Apply',applied:'Applied ✓',aiErr:'Assistant unavailable. Add ANTHROPIC_API_KEY in Vercel.',noProd:'No products.',err:'Error'},
+es:{on:'Activado',off:'Apagado',saved:'Guardado ✓',store:'Tienda abierta',storeD:'Si se apaga: el pago se bloquea y se muestra un mensaje.',storeMsg:'Mensaje de tienda cerrada',ai:'Asistente IA del sitio',aiD:'Burbuja de ayuda para clientes.',agent:'Agente en línea (humano)',agentD:'Muestra «En línea» y permite escribir a una persona.',pers:'Personalización del cliente',persD:'Foto y texto enviados por el cliente.',pr:'Producto',base:'Precio',promo:'Promo',pct:'% descuento',fix:'Precio fijo',active:'Activo',saveAll:'Guardar todo',soc:'Redes sociales',socD:'Enlaces en el pie de la tienda.',logo:'Logo',logoD:'El logo se cambia en Edición del sitio.',goPage:'Abrir edición del sitio',catAdd:'Añadir',catName:'Nombre (inglés, es el identificador)',catDel:'Quitar',catBase:'Categorías base (solo lectura)',custom:'Categorías personalizadas',aiHi:'¡Hola! Pídeme una descripción, traducción, texto promo…',aiPh:'Escribe tu petición…',send:'Enviar',apply:'Aplicar',applied:'Aplicado ✓',aiErr:'Asistente no disponible. Añade ANTHROPIC_API_KEY en Vercel.',noProd:'Sin productos.',err:'Error'}};
+const n=k=>(N[lang]||N.en)[k]??N.en[k]??k;
+const tok=async()=>(await sb.auth.getSession()).data.session?.access_token||'';
+const getSet=async()=>{const{data,error}=await sb.from('settings').select('*');if(error)throw error;return Object.fromEntries((data||[]).map(r=>[r.key,r.value]))};
+const putSet=async(k,v)=>{const{error}=await sb.from('settings').upsert({key:k,value:v});if(error)throw error};
+const tg=(k,on)=>`<label class="tg"><input type="checkbox" data-sk="${k}" ${on?'checked':''}><i></i></label>`;
+function bindTg(){document.querySelectorAll('input[data-sk]').forEach(i=>i.onchange=async()=>{try{await putSet(i.dataset.sk,i.checked?'1':'0');toast(n('saved'))}catch(e){i.checked=!i.checked;toast(e.message)}})}
+function bindTxt(){document.querySelectorAll('[data-tk]').forEach(i=>i.onchange=async()=>{try{await putSet(i.dataset.tk,i.value.trim());toast(n('saved'))}catch(e){toast(e.message)}})}
+async function loadCustomCats(){try{const s=await getSet();const a=JSON.parse(s.cats_custom||'[]');a.forEach(c=>{if(c&&c.k&&!CATN[c.k]){CATN[c.k]={en:c.en||c.k,es:c.es||c.k,fr:c.fr||c.k};CATS.push(c.k)}});return{s,a}}catch(e){return{s:{},a:[]}}}
+async function svcView(){const s=await getSet(),on=(k,d='1')=>(s[k]??d)==='1';
+ const row=(k,tt,d,extra='')=>`<div class="svrow"><div><b>${n(tt)}</b><small>${n(d)}</small>${extra}</div>${tg(k,on(k))}</div>`;
+ $('v').innerHTML=`<div class="card svc">${row('svc_store','store','storeD',`<input data-tk="svc_store_msg" value="${esc(s.svc_store_msg||'')}" placeholder="${esc(n('storeMsg'))}" style="margin-top:8px">`)}${row('svc_ai','ai','aiD')}${row('agent_online','agent','agentD',`<input data-tk="agent_name" value="${esc(s.agent_name||'')}" placeholder="Agent" style="margin-top:8px">`).replace('data-sk="agent_online"','data-sk="agent_online"')}${row('svc_personalize','pers','persD')}</div>`;
+ bindTg();bindTxt()}
+const SOCIALS=[['soc_instagram','Instagram','https://instagram.com/…'],['soc_facebook','Facebook','https://facebook.com/…'],['soc_tiktok','TikTok','https://tiktok.com/@…'],['soc_youtube','YouTube','https://youtube.com/@…'],['soc_pinterest','Pinterest','https://pinterest.com/…'],['soc_whatsapp','WhatsApp','https://wa.me/1555…']];
+async function brandView(){const s=await getSet();
+ $('v').innerHTML=`<div class="card"><h3>${n('logo')}</h3><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><img src="${esc(s.logo_img||'assets/logo.png')}" style="height:56px;max-width:180px;object-fit:contain;background:#fff;border-radius:10px;padding:6px"><p class="mu" style="flex:1;margin:0">${n('logoD')}</p><button class="btn g sm" id="gp">${n('goPage')}</button></div></div><div class="card" style="margin-top:14px"><h3>${n('soc')}</h3><p class="mu">${n('socD')}</p><div class="socgrid">${SOCIALS.map(([k,l,p])=>`<label><span class="mu">${l}</span><input data-tk="${k}" value="${esc(s[k]||'')}" placeholder="${p}" inputmode="url"></label>`).join('')}</div></div>`;
+ $('gp').onclick=()=>{tab='page';render()};bindTxt()}
+async function promoView(){const{data:pr,error}=await sb.from('products').select('id,name,price,active').order('id');if(error)return $('v').innerHTML=`<div class="card">${esc(error.message)}</div>`;
+ const s=await getSet();let P={};try{P=JSON.parse(s.promos||'{}')}catch(e){}
+ if(!pr.length)return $('v').innerHTML=`<div class="card mu">${n('noProd')}</div>`;
+ $('v').innerHTML=`<div class="card"><div class="ptable">${pr.map(p=>{const q=P[p.id]||{};return `<div class="prow" data-id="${p.id}"><b>${esc(p.name)}</b><span class="mu">${n('base')}: ${money(p.price)}</span><select class="pt"><option value="pct" ${q.type!=='fixed'?'selected':''}>${n('pct')}</option><option value="fixed" ${q.type==='fixed'?'selected':''}>${n('fix')}</option></select><input class="pv" type="number" min="0" step=".01" value="${q.v??''}" placeholder="${n('promo')}"><label class="tg"><input type="checkbox" class="po" ${q.on?'checked':''}><i></i></label></div>`}).join('')}</div><button class="btn" id="psv" style="margin-top:14px">${n('saveAll')}</button></div>`;
+ $('psv').onclick=async()=>{const o={};document.querySelectorAll('.prow').forEach(r=>{const v=parseFloat(r.querySelector('.pv').value);if(v>0)o[r.dataset.id]={type:r.querySelector('.pt').value,v,on:r.querySelector('.po').checked}});try{await putSet('promos',JSON.stringify(o));toast(n('saved'))}catch(e){toast(e.message)}}}
+async function catsView(){const{a}=await loadCustomCats();
+ const base=Object.keys(CATN).filter(k=>!a.find(c=>c.k===k));
+ $('v').innerHTML=`<div class="card"><h3>${n('catBase')}</h3><p>${base.map(k=>`<span class="chip">${esc(catName(k))}</span>`).join(' ')}</p></div><div class="card" style="margin-top:14px"><h3>${n('custom')}</h3>${a.map((c,i)=>`<div class="prow"><b>${esc(c.k)}</b><span class="mu">${esc(c.fr||'')} · ${esc(c.es||'')}</span><button class="btn r sm" data-d="${i}">${n('catDel')}</button></div>`).join('')}<div class="socgrid" style="margin-top:12px"><input id="ck" placeholder="${esc(n('catName'))}"><input id="cf" placeholder="Français"><input id="ce" placeholder="Español"></div><button class="btn" id="ca" style="margin-top:12px">${n('catAdd')}</button></div>`;
+ const save=async arr=>{try{await putSet('cats_custom',JSON.stringify(arr));toast(n('saved'));location.reload()}catch(e){toast(e.message)}};
+ $('ca').onclick=()=>{const k=$('ck').value.trim();if(!k||CATN[k])return toast(n('err'));save([...a,{k,en:k,fr:$('cf').value.trim()||k,es:$('ce').value.trim()||k}])};
+ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>save(a.filter((_,i)=>i!==+b.dataset.d)))}
+const AI_KEYS=['announce','banner_title','banner_sub','hero_eyebrow','hero_btn'];
+async function aiView(){const{data:pr}=await sb.from('products').select('id,name,cat,price').order('id'),s=await getSet();const hist=[];
+ $('v').innerHTML=`<div class="card aichat"><div id="aim" class="aimsgs"><div class="aib a">${esc(n('aiHi'))}</div></div><div class="aiin"><input id="aiq" placeholder="${esc(n('aiPh'))}"><button class="btn" id="ais">${n('send')}</button></div></div>`;
+ const add=(h,c)=>{const m=$('aim');m.insertAdjacentHTML('beforeend',`<div class="aib ${c}">${h}</div>`);m.scrollTop=m.scrollHeight;return m.lastElementChild};
+ const run=async()=>{const q=$('aiq').value.trim();if(!q)return;$('aiq').value='';add(esc(q),'u');hist.push({role:'user',content:q});const w=add('…','a');
+  try{const r=await fetch('/api/admin-assistant',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await tok()},body:JSON.stringify({messages:hist,lang,context:{products:pr,settings:Object.fromEntries(AI_KEYS.map(k=>[k,s[k]||'']))}})});const d=await r.json();if(!r.ok)throw new Error(d.error||n('aiErr'));
+   hist.push({role:'assistant',content:d.text});w.innerHTML=esc(d.text).replace(/\n/g,'<br>');
+   (d.actions||[]).forEach(a=>{const lab=a.type==='setting'?a.key:'#'+a.id+' '+(pr.find(p=>p.id==a.id)||{}).name;const b=document.createElement('div');b.className='aiact';b.innerHTML=`<b>${esc(lab)}</b><span>${esc(a.value)}</span><button class="btn sm">${n('apply')}</button>`;w.appendChild(b);
+    b.querySelector('button').onclick=async e=>{try{if(a.type==='setting'&&AI_KEYS.includes(a.key))await putSet(a.key,a.value);else if(a.type==='descr'&&pr.find(p=>p.id==a.id)){const{error}=await sb.from('products').update({descr:a.value}).eq('id',a.id);if(error)throw error}else throw new Error(n('err'));e.target.textContent=n('applied');e.target.disabled=true}catch(x){toast(x.message)}}})
+  }catch(e){w.textContent=e.message||n('aiErr')}};
+ $('ais').onclick=run;$('aiq').onkeydown=e=>{if(e.key==='Enter')run()}}
+
+const GROUPS=[['g_sales',['dash','orders','msg','claims','cust']],['g_catalog',['prod','rings','promo','cats']],['g_site',['page','brand','apps']],['g_services',['svc','ai','car']],['g_system',['space','status','account']]];
+const TABS=GROUPS.flatMap(g=>g[1]);
+const MAIN=['dash','orders','msg','claims','more'],MORE=TABS.filter(k=>!['dash','orders','msg','claims'].includes(k));
 let problems=0;
 function render(){screen={name:'app'};
   const badge=k=>(k==='status'&&problems?`<span class="badge red">${problems}</span>`:'');
@@ -527,7 +591,7 @@ function render(){screen={name:'app'};
   const act=k=>k==='more'?(tab==='more'||MORE.includes(tab)):tab===k;
   app.innerHTML=`<div class="shell">
   <aside class="side"><div class="brand"><div class="mark">🛍️</div><div><b>${t('brand')}</b><small>${t('store')}</small></div></div>
-   <nav class="nav">${TABS.map(k=>`<button data-t="${k}" class="${tab===k?'on':''}">${ico(k)}<span>${t('nav_'+k)}</span>${badge(k)}</button>`).join('')}</nav>
+   <nav class="nav">${GROUPS.map(g=>`<div class="ngrp">${t(g[0])}</div>`+g[1].map(k=>`<button data-t="${k}" class="${tab===k?'on':''}">${ico(k)}<span>${t('nav_'+k)}</span>${badge(k)}</button>`).join('')).join('')}</nav>
    <div class="sidefoot">${langSelect('lg')}<a class="btn g sm" href="/" target="_blank" rel="noopener" style="text-decoration:none">${ico('store')}${t('viewStore')}</a><button class="btn g sm" id="so">${ico('out')}${t('signOut')}</button></div></aside>
   <div class="content"><div class="topbar"><div class="brand"><div class="mark">🛍️</div><div><b>${t('brand')}</b></div></div>${langSelect('lg2')}<button class="btn g" id="so2" aria-label="${esc(t('signOut'))}">${ico('out')}</button></div>
    <main id="m"></main></div></div>
@@ -536,7 +600,7 @@ function render(){screen={name:'app'};
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
   const out=async()=>{stopAlerts();await sb.auth.signOut();loginScreen()};$('so').onclick=out;$('so2').onclick=out;
   $('m').innerHTML=`<div class="pagehead"><div><h2>${t('nav_'+tab)}</h2><p class="mu">${t('sub_'+tab)}</p></div><span id="headact"></span></div><div id="v">${skel(3)}</div>`;
-  ({dash,orders,msg:msgView,claims:claimsView,cust,prod:()=>prod(false),rings:()=>prod(true),apps:appsView,car,page,space,status:statusView,account:accountView,more:moreView})[tab]();paintBadges();paintCounts()}
+  ({dash,orders,msg:msgView,claims:claimsView,cust,prod:()=>prod(false),rings:()=>prod(true),apps:appsView,car,page,space,svc:svcView,brand:brandView,promo:promoView,cats:catsView,ai:aiView,status:statusView,account:accountView,more:moreView})[tab]();paintBadges();paintCounts()}
 
 
 /* ---------- badges for the Status tab ---------- */
