@@ -1007,6 +1007,27 @@ if(new URLSearchParams(location.search).get('edit')==='1'){(function(){
  },true);
 })()}
 
+/* ===== click-an-image menu inside the admin product preview (?preview=1&pedit=1) ===== */
+if(new URLSearchParams(location.search).get('pedit')==='1'){(function(){
+ const LB={ht:{ch:'📷 Chanje foto a',rp:'📷 Ranplase ak foto m',rm:'✕ Retire foto a',hd:'✕ Kache vi sa a',kp:'✓ Kite l konsa'},fr:{ch:'📷 Changer la photo',rp:'📷 Remplacer par ma photo',rm:'✕ Retirer la photo',hd:'✕ Masquer cette vue',kp:'✓ Garder tel quel'},es:{ch:'📷 Cambiar la foto',rp:'📷 Reemplazar con mi foto',rm:'✕ Quitar la foto',hd:'✕ Ocultar esta vista',kp:'✓ Dejar como está'},en:{ch:'📷 Change photo',rp:'📷 Replace with my photo',rm:'✕ Remove photo',hd:'✕ Hide this view',kp:'✓ Keep as is'}};
+ let lg='en';try{lg=localStorage.getItem('adminLang')||'en'}catch(e){}const L=LB[lg]||LB.en;
+ const st=document.createElement('style');st.textContent='#gview{cursor:pointer!important;position:relative}#gview:hover{outline:2px dashed #ff7900;outline-offset:-3px}#pemenu{position:absolute;z-index:50;left:50%;top:14px;transform:translateX(-50%);background:#fff;border:1px solid #e5ded3;border-radius:14px;box-shadow:0 10px 30px #0003;padding:10px;display:grid;gap:6px;min-width:220px}#pemenu b{font-size:12px;color:#7a6e5d;text-align:center}#pemenu button{border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer;background:#fff3e6;color:#b45309;font-family:inherit}#pemenu button.r{background:#fee4e2;color:#b42318}#pemenu button.k{background:#f2f4f7;color:#344054}';
+ document.head.appendChild(st);
+ const close=()=>{const m=document.getElementById('pemenu');m&&m.remove()};
+ document.addEventListener('click',e=>{
+  if(e.target.closest('#pemenu'))return;
+  const gv=e.target.closest('#gview');
+  if(!gv){close();return}
+  e.preventDefault();e.stopPropagation();close();
+  const k=draft.tab||'preview',p=products.find(x=>x.id===draft.id);if(!p)return;
+  const real=k==='photo'||/^g\d+$/.test(k);
+  const m=document.createElement('div');m.id='pemenu';
+  m.innerHTML='<b>'+esc(vlabel(k,p)||'')+'</b><button data-a="replace">'+(real?L.ch:L.rp)+'</button><button class="r" data-a="remove">'+(real?L.rm:L.hd)+'</button><button class="k" data-a="keep">'+L.kp+'</button>';
+  m.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;ev.stopPropagation();close();parent.postMessage({type:'touli-pedit',action:b.dataset.a,view:k,id:draft.id},location.origin)};
+  gv.appendChild(m);
+ },true);
+})()}
+
 renderChrome();route();sbSync();sbAutoRefresh();sbVisit();setTimeout(oneTap,1500);
 </script>
 <div id="rtbar"></div>
