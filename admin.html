@@ -184,6 +184,7 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 40px}
 .ostat{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mu)}.ostat i{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid #6b7384}
 .pvopts{display:grid;gap:5px;margin-top:8px;font-size:12px;color:var(--mu)}.pvopts div{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.pvopts span.c{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #6b7384}.pvopts span.z{border:1px solid var(--line);border-radius:6px;padding:1px 7px}
 .gmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.avgrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.avt{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px}.avt.off span{text-decoration:line-through;opacity:.5}
 .gmw{display:flex;flex-direction:column;gap:4px}.gcap{font-size:12px;padding:5px 7px;width:100%;box-sizing:border-box}
 .gmi{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1;background:#fff}.gmi.main{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
 .gmi img{width:100%;height:100%;object-fit:cover}.gmb{position:absolute;left:4px;top:4px;background:var(--ac);color:#111;font-size:10px;font-weight:800;border-radius:6px;padding:0 5px}.gmb:empty{display:none}
@@ -371,10 +372,14 @@ Object.assign(V2.fr,{tabCard:'Carte liste',tabPage:'Page produit',tabShip:'Livra
 Object.assign(V2.ht,{newRing:'+ Nouvo bagy',newRingName:'Nouvo bagy',hiddenL:'Kache'});
 Object.assign(V2.fr,{newRing:'+ Nouvelle bague',newRingName:'Nouvelle bague',hiddenL:'Masqué'});
 Object.assign(V2.es,{newRing:'+ Nuevo anillo',newRingName:'Nuevo anillo',hiddenL:'Oculto'});
-Object.assign(V2.en,{capPh:'Style name (e.g. Marble)',autoViewsT:'Auto-generated views',autoViewsH:'Extra pictures the site draws by itself (color tile, side/top views). Untick to remove them from the product page — only your real photos will stay.',autoPrev:'Show the color preview tile',autoAng:'Show auto-generated angles (side, top, back…)'});
-Object.assign(V2.ht,{capPh:'Non style (egz: Mab)',autoViewsT:'Vi otomatik',autoViewsH:'Ti imaj sit la desine li menm (kare koulè, vi sou kote/anlè). Demake pou retire yo nan paj pwodwi a — se sèlman vrè foto ou yo ki ap rete.',autoPrev:'Montre kare previzyalizasyon koulè a',autoAng:'Montre ang otomatik yo (kote, anlè, dèyè…)'});
+Object.assign(V2.en,{capPh:'Style name (e.g. Marble)',autoViewsT:'Auto-generated views',autoViewsH:'The small pictures the site draws by itself under the big photo. Click ✕ to remove one, or Restore to bring it back. Then press Save.',autoPrev:'Show the color preview tile',autoAng:'Show auto-generated angles (side, top, back…)'});
+Object.assign(V2.ht,{capPh:'Non style (egz: Mab)',autoViewsT:'Vi otomatik',autoViewsH:'Se ti imaj sit la desine poukont li anba gwo foto a. Klike ✕ pou retire youn, oswa Remete pou retounen l. Apre sa peze Sove.',autoPrev:'Montre kare previzyalizasyon koulè a',autoAng:'Montre ang otomatik yo (kote, anlè, dèyè…)'});
 Object.assign(V2.fr,{capPh:'Nom du style (ex : Marbre)',autoViewsT:'Vues générées automatiquement',autoViewsH:'Images que le site dessine lui-même (pastille couleur, vues côté/dessus). Décochez pour les retirer de la fiche produit — seules vos vraies photos restent.',autoPrev:'Afficher la vignette d’aperçu couleur',autoAng:'Afficher les angles automatiques (côté, dessus, dos…)'});
 Object.assign(V2.es,{capPh:'Nombre del estilo (ej: Mármol)',autoViewsT:'Vistas automáticas',autoViewsH:'Imágenes que el sitio dibuja solo (muestra de color, vistas lateral/superior). Desmarca para quitarlas de la página del producto: solo quedarán tus fotos reales.',autoPrev:'Mostrar la miniatura de color',autoAng:'Mostrar ángulos automáticos (lado, arriba, atrás…)'});
+Object.assign(V2.en,{avPreview:'Color tile',avSide:'Side view',avTop:'Top view',avBack:'Back view',avFront:'Front view',avDetail:'Detail view',avBack2:'Restore'});
+Object.assign(V2.ht,{avPreview:'Kare koulè',avSide:'Vi kote',avTop:'Vi anlè (wonn nwa)',avBack:'Vi dèyè',avFront:'Vi devan',avDetail:'Vi detay',avBack2:'Remete'});
+Object.assign(V2.fr,{avPreview:'Pastille couleur',avSide:'Vue côté',avTop:'Vue dessus',avBack:'Vue dos',avFront:'Vue face',avDetail:'Vue détail',avBack2:'Remettre'});
+Object.assign(V2.es,{avPreview:'Muestra de color',avSide:'Vista lateral',avTop:'Vista superior',avBack:'Vista trasera',avFront:'Vista frontal',avDetail:'Vista detalle',avBack2:'Restaurar'});
 Object.assign(V2.en,{dsTitle:'Fulfilment / Dropshipping',dsHint:'Supplier, link and cost are private (only you see them). Only the delivery text is shown to customers.',dsMode:'Who makes and ships it?',dsOwn:'I make it myself',dsDrop:'Supplier ships it (dropship)',dsSupplier:'Supplier name',dsUrl:'Supplier product link',dsCostL:'My cost from supplier $ (per item)',dsNotes:'Private notes (SKU, variant, color…)',dsShipTxt:'Delivery text shown to customers',dsShipPh:'Ships from our partner · 7–14 business days',dsProfitL:'Profit per item',dsOpen:'Open supplier link',dsOrder:'Dropship',dsCost:'Cost',dsProfit:'Profit',v9Err:'Run SUPABASE-UPDATE-V9.sql in Supabase > SQL Editor first, then refresh this page.'});
 Object.assign(V2.ht,{dsTitle:'Livrezon / Dropshipping',dsHint:'Founisè a, lyen an ak kou a prive (se sèlman ou k wè yo). Se sèlman tèks livrezon an kliyan yo wè.',dsMode:'Kilès ki fè l epi voye l?',dsOwn:'Mwen menm mwen fè l',dsDrop:'Founisè a voye l (dropship)',dsSupplier:'Non founisè a',dsUrl:'Lyen pwodwi a bò founisè a',dsCostL:'Kou mwen nan men founisè a $ (pou yon pwodwi)',dsNotes:'Nòt prive (SKU, varyant, koulè…)',dsShipTxt:'Tèks livrezon kliyan an wè',dsShipPh:'Li soti bò patnè nou an · 7–14 jou ouvrab',dsProfitL:'Pwofi pou yon pwodwi',dsOpen:'Louvri lyen founisè a',dsOrder:'Dropship',dsCost:'Kou',dsProfit:'Pwofi',v9Err:'Kouri SUPABASE-UPDATE-V9.sql nan Supabase > SQL Editor dabò, apre sa rafrechi paj sa a.'});
 Object.assign(V2.en,{sitePrev:'Live preview on the site',sitePrevHide:'Hide site preview'});Object.assign(V2.fr,{sitePrev:'Aperçu en direct sur le site',sitePrevHide:'Masquer l’aperçu du site'});Object.assign(V2.es,{sitePrev:'Vista previa en vivo en el sitio',sitePrevHide:'Ocultar vista previa'});Object.assign(V2.ht,{sitePrev:'Previzyalizasyon dirèk sou sit la',sitePrevHide:'Kache previzyalizasyon sit la'});
@@ -911,7 +916,7 @@ async function prod(ringMode){
     <div class="row"><label class="lbl" style="grid-column:1/-1">${t('pDesc')}<textarea class="ds" rows="2">${esc(p.descr||'')}</textarea></label></div>
     <div class="gm"><b>${t('galTitle')}</b> <span class="mu">${esc(t('galHint',{n:MAXI}))}</span><div class="gmgrid"></div>
      <label class="btn g sm" style="display:inline-flex;gap:6px;cursor:pointer;margin-top:8px">+ ${t('addPhotos')}<input type="file" class="addph" multiple accept="image/jpeg,image/png,image/webp,image/avif" style="display:none"></label></div>
-    <div class="gm autov"><b>🖼 ${t('autoViewsT')}</b> <span class="mu">${esc(t('autoViewsH'))}</span><div class="form3" style="margin-top:8px"><label class="chk"><input type="checkbox" class="avp" ${(p.config&&p.config.hidePreview)?'':'checked'}> ${t('autoPrev')}</label><label class="chk"><input type="checkbox" class="ava" ${(p.config&&p.config.hideAngles)?'':'checked'}> ${t('autoAng')}</label></div></div>
+    <div class="gm autov"><b>🖼 ${t('autoViewsT')}</b> <span class="mu">${esc(t('autoViewsH'))}</span><div class="avgrid"></div></div>
     <div class="gm optbox"></div>
     <div class="gm"><b>${t('custTitle')}</b><div class="form3" style="margin-top:8px"><label class="chk"><input type="checkbox" class="ap" ${p.allow_photo===false?'':'checked'}> ${t('allowPhoto')}</label><label class="chk"><input type="checkbox" class="at" ${p.allow_text===false?'':'checked'}> ${t('allowText')}</label>
      <label class="lbl">${t('photoLbl')}<input class="pl" value="${esc(p.photo_label||'')}" placeholder="${esc(t('photoLblPh'))}"></label><label class="lbl">${t('textLbl')}<input class="tl" value="${esc(p.text_label||'')}" placeholder="${esc(t('textLblPh'))}"></label></div></div>
@@ -947,7 +952,7 @@ async function prod(ringMode){
       sizeLabel:S(c.sizeLabel),sizes:c.sizes.filter(x=>S(x.label)).map(x=>({label:S(x.label),price:P(x.price)})),
       extra:c.extra.filter(e=>S(e.label)).map(e=>e.type==='text'?{k:e.k,label:S(e.label),type:'text',max:Math.min(200,Math.max(1,parseInt(e.max,10)||30)),ph:S(e.ph),req:!!e.req}:{k:e.k,label:S(e.label),type:'select',opts:(e.opts||[]).filter(o=>S(o.label)).map(o=>{const r={label:S(o.label),price:P(o.price)};if(o.hex)r.hex=o.hex;return r})}).filter(e=>e.type==='text'||e.opts.length)};
     out.cap=Object.fromEntries(Object.entries(c.cap||{}).map(([k,v])=>[k,S(v).slice(0,30)]).filter(e=>e[1]));
-    out.hidePreview=!!c.hidePreview;out.hideAngles=!!c.hideAngles;
+    out.hiddenViews=Array.isArray(c.hiddenViews)?c.hiddenViews:[];
     if(c.textMax)out.textMax=c.textMax;if(c.textPh)out.textPh=c.textPh;return out};
   const optHTML=c=>{
     const rm=(a,i,j)=>`<button type="button" class="btn r sm" data-act="${a}" data-i="${i}"${j==null?'':` data-j="${j}"`} title="${esc(t('remove'))}">✕</button>`;
@@ -968,6 +973,12 @@ async function prod(ringMode){
     q.innerHTML=[c.colors.filter(x=>String(x.name||'').trim()).length?`<div>${c.colors.filter(x=>String(x.name||'').trim()).map(x=>`<span class="c" title="${S(x.name)}" style="background:${esc(x.hex)}"></span>`).join('')}</div>`:'',
       c.sizes.filter(x=>String(x.label||'').trim()).length?`<div>${c.sizes.filter(x=>String(x.label||'').trim()).map(x=>`<span class="z">${S(x.label)}${+x.price?' +$'+(+x.price).toFixed(2):''}</span>`).join('')}</div>`:'',
       ...c.extra.filter(e=>String(e.label||'').trim()).map(e=>`<div><b>${S(e.label)}:</b> ${e.type==='text'?'✍️':(e.opts||[]).map(o=>S(o.label)).filter(Boolean).join(' · ')}</div>`)].join('')};
+  const AVL={preview:'avPreview',side:'avSide',top:'avTop',back:'avBack',front:'avFront',detail:'avDetail'};
+  const angOf=p=>{const id=+p.id;if(p.cat==='Rings')return['side','detail'];if(id===3||id===15)return['back','front','side'];return({1:['side','top'],4:['side','top'],5:['back'],6:['back'],7:['back'],2:['side'],8:['detail']}[id]||[])};
+  const drawAuto=el=>{const c=CFG[el.dataset.id],box=el.querySelector('.avgrid');if(!c||!box)return;const p=(data||[]).find(x=>String(x.id)===el.dataset.id)||{id:el.dataset.id,cat:''};
+    const hid=new Set(c.hiddenViews||[]);
+    box.innerHTML=['preview',...angOf(p)].map(k=>`<div class="avt ${hid.has(k)?'off':''}"><span>${esc(t(AVL[k]))}</span><button type="button" class="btn ${hid.has(k)?'g':'r'} sm" data-k="${k}">${hid.has(k)?'↺ '+esc(t('avBack2')):'✕ '+esc(t('removePh'))}</button></div>`).join('');
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=new Set(c.hiddenViews||[]);s.has(b.dataset.k)?s.delete(b.dataset.k):s.add(b.dataset.k);c.hiddenViews=[...s];drawAuto(el);try{pushDraft(el)}catch(e){}})};
   const renderOpts=el=>{const box=el.querySelector('.optbox'),c=CFG[el.dataset.id];box.innerHTML=optHTML(c);drawOpts(el)};
   const optAction=(el,a,i,j,val)=>{const c=CFG[el.dataset.id];i=+i;j=j==null?null:+j;
     if(a==='addcol')c.colors.push({name:'',hex:'#cccccc'});
@@ -1032,7 +1043,7 @@ async function prod(ringMode){
     modal.querySelector('.ppclose').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.appendChild(modal);
   };
   document.querySelectorAll('.product').forEach(el=>{
-    CFG[el.dataset.id]=cfgOf((data||[]).find(x=>String(x.id)===el.dataset.id)||{});renderOpts(el);bindOpts(el);initDs(el);[['.avp','hidePreview'],['.ava','hideAngles']].forEach(([q,k])=>{const i=el.querySelector(q);if(i)i.addEventListener('change',()=>{CFG[el.dataset.id][k]=!i.checked})});
+    CFG[el.dataset.id]=cfgOf((data||[]).find(x=>String(x.id)===el.dataset.id)||{});renderOpts(el);bindOpts(el);initDs(el);drawAuto(el);
     draw(el);
     el._pushDraft=()=>pushDraft(el);
     ['input','change'].forEach(ev=>el.addEventListener(ev,()=>pushDraft(el)));el.addEventListener('click',()=>setTimeout(()=>pushDraft(el),60));
