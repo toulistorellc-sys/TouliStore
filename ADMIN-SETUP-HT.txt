@@ -26,3 +26,27 @@ rezilta yo, epi konfime efasman manyèlman. Pa aktive efasman otomatik san tès.
 
 REMAK: Script SQL sa a sèlman prepare kont administratè a. Li pa kreye lòt tab
 app la itilize yo (products, orders, carriers, page_views, settings).
+
+
+7) MIZ AJOU V5 POU PWODWI:
+   Nan Supabase > SQL Editor, louvri SUPABASE-UPDATE-V5.sql epi peze Run.
+   Sa ajoute galri plizyè foto, deskripsyon, ak opsyon pou kliyan voye foto oswa tèks
+   pou pèsonalize pwodwi. Li pa efase okenn done ki te la deja.
+
+8) NAN ADMIN:
+   - Products: ajoute plizyè foto, chwazi foto prensipal la, retire foto, epi wè yon ti
+     aperçu pwodwi a pandan w ap modifye li.
+   - Page: wè sit reyèl la nan aperçu telefòn oswa òdinatè pandan w ap modifye tèks,
+     foto prensipal, koulè, font, animasyon, badj, ak ajan anliy.
+   - Ajan anliy: bouton MAP AN LIY / MAP OFF LIY, mesaj otomatik pou chak eta.
+   - Orders: louvri kòmand lan pou wè enfòmasyon kliyan ak tout atik/opisyon li te chwazi.
+
+
+9) V6 — TI ZOUTI ADMIN SAN CHAJMAN SIT KLIYAN:
+   - Nan Products, filtre pwodwi ki vizib, kache, oswa ki gen stòk ba.
+   - Chèche pwodwi selon non, kategori, òf, oswa deskripsyon.
+   - Ekspòte lis pwodwi yo an CSV pou konsève nan òdinatè w.
+   - Nan Orders, rechèch la jwenn kòmand tou selon telefòn, adrès, non pwodwi,
+     opsyon pèsonalizasyon, metòd peman, ak kote livrezon an ye.
+   - Nan Page, seksyon editè yo fèmen okòmansman pou paj Admin lan pa pran twòp espas.
+   Pa gen nouvo SQL pou V6. Kenbe mizajou V5 la.
