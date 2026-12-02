@@ -295,9 +295,9 @@ html{scroll-behavior:smooth}
 <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
 </defs></svg>
 
-<div id="announce" hidden></div>
+<div id="announce" hidden data-edit="announce"></div>
 <header class="header"><div class="hrow">
-<a class="logoa" href="#/"><img class="logo" src="assets/logo.png" alt="Touli Store"></a>
+<a class="logoa" href="#/"><img class="logo" id="siteLogo" src="assets/logo.png" alt="Touli Store" data-edit-img="logo_img"></a>
 <form class="search" id="sf" onsubmit="doSearch(event)"><select id="scat"></select><input id="sq" type="search" autocomplete="off"><button aria-label="Search"><svg class="ic"><use href="#i-search"/></svg></button></form>
 <div class="lang"><button class="cur" id="langcur" onclick="document.getElementById('langmenu').classList.toggle('open')" aria-label="Language"></button><div class="langmenu" id="langmenu"></div></div>
 <a class="hbtn" id="acct" href="#/account"></a>
@@ -519,7 +519,7 @@ const agentOn=()=>SET.agent_online==='1';
 
 /* ================= CHROME ================= */
 function renderChrome(){
- document.documentElement.lang=lang;$('sq').placeholder=t('search');
+ document.documentElement.lang=lang;{const lg=document.getElementById('siteLogo');if(lg){const u=String(SET.logo_img||'').trim();const w=/^https?:\/\//.test(u)?u:'assets/logo.png';if(lg.getAttribute('src')!==w)lg.setAttribute('src',w)}}$('sq').placeholder=t('search');
  $('scat').innerHTML=`<option value="">${t('all')}</option>`+CATS.map(c=>`<option>${c}</option>`).join('');
  $('langcur').innerHTML=flag(LANGS[lang][1])+' '+lang.toUpperCase();
  $('langmenu').innerHTML=Object.entries(LANGS).map(([k,v])=>`<button onclick="setLang('${k}')">${flag(v[1])} ${v[2]}</button>`).join('');
@@ -563,7 +563,7 @@ document.addEventListener('click',e=>{let a=e.target.closest('a[href^="#/"]');if
 /* ================= HOME ================= */
 function pgHome(){setTitle('');
  let tile=(c,idx)=>{let ps=products.filter(p=>p.cat===c).concat(products).slice(0,4);return `<a class="catcard" href="#/shop?cat=${c}"><h3>${c}</h3><div class="imgs">${ps.map(p=>`<img src="${p.img}" alt="" onerror="this.style.opacity=.15">`).join('')}</div><span>Shop ${c} ›</span></a>`};
- $('app').innerHTML=`<section class="hero"><div class="hero-in"><div><div class="eyebrow">${SET.hero_eyebrow?esc(SET.hero_eyebrow):'YOUR IDEAS. YOUR STYLE. YOUR STORE.'}</div><h1>${SET.banner_title?esc(SET.banner_title):'Make every gift <span>personal.</span>'}</h1><p>${SET.banner_sub?esc(SET.banner_sub):'Custom creations for the moments, people and brands that matter. Pick a product, choose your style, add your photo and name — and see it before you order.'}</p><a class="btn" href="#/shop">${SET.hero_btn?esc(SET.hero_btn):'Explore the collection →'}</a></div><div class="hero-art">${/^https?:\/\//.test(SET.hero_img||'')?`<img src="${esc(SET.hero_img)}" alt="" style="grid-column:1/-1;max-width:100%">`:'<img src="assets/mug.jpg" alt=""><img src="assets/canvas.jpg" alt=""><img src="assets/tumbler.jpg" alt="">'}</div></div></section>
+ $('app').innerHTML=`<section class="hero"><div class="hero-in"><div><div class="eyebrow" data-edit="hero_eyebrow">${SET.hero_eyebrow?esc(SET.hero_eyebrow):'YOUR IDEAS. YOUR STYLE. YOUR STORE.'}</div><h1 data-edit="banner_title">${SET.banner_title?esc(SET.banner_title):'Make every gift <span>personal.</span>'}</h1><p data-edit="banner_sub">${SET.banner_sub?esc(SET.banner_sub):'Custom creations for the moments, people and brands that matter. Pick a product, choose your style, add your photo and name — and see it before you order.'}</p><a class="btn" data-edit="hero_btn" href="#/shop">${SET.hero_btn?esc(SET.hero_btn):'Explore the collection →'}</a></div><div class="hero-art" data-edit-img="hero_img">${/^https?:\/\//.test(SET.hero_img||'')?`<img src="${esc(SET.hero_img)}" alt="" style="grid-column:1/-1;max-width:100%">`:'<img src="assets/mug.jpg" alt=""><img src="assets/canvas.jpg" alt=""><img src="assets/tumbler.jpg" alt="">'}</div></div></section>
  <div class="wrap"><div class="cats">${['Drinkware','Apparel','Prints','Accessories'].map(tile).join('')}</div>
  <div class="trust">${(getBadges()||[{i:'spark',t:'Made personal'},{i:'truck',t:t('freeUS')},{i:'lock',t:'Secure checkout'},{i:'heart',t:'Thoughtful gifts'}]).map(b=>`<div>${ic(b.i)}${esc(b.t)}</div>`).join('')}</div>
  <div class="ringband"><div class="sechead"><div><h2>Custom rings · Bagy</h2><p>Engraved with a name, date or photo — in gold, silver or rose gold.</p></div><a href="#/shop?cat=Rings">${t('viewAll')} ›</a></div><div class="grid">${products.filter(p=>p.id===16).map(card).join('')}</div></div>
@@ -826,7 +826,7 @@ function finishOrder(method,ppId){let sub=total(),sc=shipCost(sub,co.ship),tx=ta
 function emailOrder(o){   // confirmation email (Resend) — only after PayPal really captured the payment
  if(o.method!=='paypal'||!o.pp)return;
  try{fetch('/api/send-order-email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({orderId:o.id,paypalOrderId:o.pp,lang,date:o.date,email:(o.addr&&o.addr.e)||o.email,name:(o.addr&&o.addr.n)||'',service:o.service,subtotal:o.sub,shipping:o.ship,tax:o.tax||0,total:o.total,addr:o.addr,
-  items:o.items.map(x=>({name:x.name,qty:x.qty,price:x.price,img:x.img,options:lineOpts(x).replace(/&[a-z#0-9]+;/g,' ').replace(/&amp;/g,'&')}))})}).catch(()=>{})}catch(e){}}
+  items:o.items.map(x=>({id:x.id,text:x.text||'',hasPhoto:!!x.photo,name:x.name,qty:x.qty,price:x.price,img:x.img,options:lineOpts(x).replace(/&[a-z#0-9]+;/g,' ').replace(/&amp;/g,'&')}))})}).catch(()=>{})}catch(e){}}
 function sendOrder(o){if(!ORDER_WEBHOOK_URL)return;
  try{fetch(ORDER_WEBHOOK_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({order:o.id,date:o.date,carrier:'USPS',service:o.service,total:o.total,tax:o.tax||0,payment:o.method,
   ship_to:{name:o.addr.n,phone:o.addr.p,email:o.addr.e||o.email,street:o.addr.a,city:o.addr.c,state:o.addr.s||'',zip:o.addr.z,country:o.addr.k},
@@ -952,6 +952,25 @@ document.body.insertAdjacentHTML('beforeend',`<button id="aiFab" onclick="aiOpen
 if(new URLSearchParams(location.search).has('preview')){addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(!d||d.type!=='touli-preview'||typeof d.settings!=='object')return;
  window.__prev=Object.assign(window.__prev||{},d.settings);Object.assign(SET,d.settings);const a=document.getElementById('announce');if(a){a.textContent=SET.announce||'';a.hidden=!SET.announce}applyTheme();if(!/^#\/checkout/.test(location.hash))route();renderChrome()});
  parent.postMessage({type:'touli-preview-ready'},location.origin)}
+
+/* ===== click-to-edit inside the admin preview (?preview=1&edit=1) ===== */
+if(new URLSearchParams(location.search).get('edit')==='1'){(function(){
+ const st=document.createElement('style');st.textContent='[data-edit],[data-edit-img]{cursor:pointer!important}[data-edit]:hover,[data-edit-img]:hover{outline:2px dashed #ff7900;outline-offset:3px}[data-edit][contenteditable=true]{outline:2px solid #ff7900!important;outline-offset:3px;background:#fff8f0;color:#111a2e;cursor:text!important}#announce[hidden][data-edit]{display:block!important;min-height:26px;opacity:.55}#announce[hidden][data-edit]:empty:before{content:"＋ Click to add an announcement";color:#fff}';document.head.appendChild(st);
+ const send=m=>parent.postMessage(Object.assign({type:'touli-edit'},m),location.origin);
+ document.addEventListener('click',e=>{
+  const img=e.target.closest('[data-edit-img]');
+  const tx=e.target.closest('[data-edit]');
+  if(tx&&tx.isContentEditable)return;
+  if(tx){e.preventDefault();e.stopPropagation();
+   tx.removeAttribute('hidden');tx.contentEditable='true';tx.focus();
+   const r=document.createRange();r.selectNodeContents(tx);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+   const done=()=>{tx.removeEventListener('blur',done);tx.contentEditable='false';send({action:'text',key:tx.dataset.edit,value:tx.innerText.replace(/\s+/g,' ').trim()})};
+   tx.addEventListener('blur',done);
+   tx.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();tx.blur()}if(ev.key==='Escape'){tx.blur()}});
+   return}
+  if(img){e.preventDefault();e.stopPropagation();send({action:'image',key:img.dataset.editImg})}
+ },true);
+})()}
 
 renderChrome();route();sbSync();sbVisit();setTimeout(oneTap,1500);
 </script>
