@@ -10,16 +10,21 @@ module.exports = async (req, res) => {
   if (!token) return json(res, 401, { error: 'Admin login required.' });
   const e = process.env;
   const R2_BUCKET = e.R2_BUCKET || e.R2_BUCKET_NAME;
-  if (!e.SUPABASE_URL || !e.SUPABASE_ANON_KEY) return json(res, 500, { error: 'Supabase/R2 configuration is incomplete in Vercel.' });
+  let body = req.body;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
+  // The browser sends its own (public) Supabase URL and anon key so we can tell the admin if Vercel uses different ones.
+  const norm = (v) => String(v || '').trim().replace(/\/+$/, '');
+  const match = { url: !!body?.url && norm(body.url) === norm(e.SUPABASE_URL), key: !!body?.key && norm(body.key) === norm(e.SUPABASE_ANON_KEY) };
+  if (!e.SUPABASE_URL || !e.SUPABASE_ANON_KEY) return json(res, 500, { error: 'Supabase/R2 configuration is incomplete in Vercel.', match });
   try {
     const sb = createClient(e.SUPABASE_URL, e.SUPABASE_ANON_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: `Bearer ${token}` } }
     });
     const { data: userData, error: userError } = await sb.auth.getUser(token);
-    if (userError || !userData?.user) return json(res, 401, { error: 'Admin session is not valid.' });
+    if (userError || !userData?.user) return json(res, 401, { error: 'Admin session is not valid.', detail: String(userError?.message || 'no user').slice(0, 160), match });
     const { data: isAdmin, error: adminError } = await sb.rpc('is_admin');
-    if (adminError || isAdmin !== true) return json(res, 403, { error: 'Admin access only.' });
+    if (adminError || isAdmin !== true) return json(res, 403, { error: 'Admin access only.', detail: String(adminError?.message || 'not admin').slice(0, 160), match });
 
     const env = {
       SUPABASE_URL: !!e.SUPABASE_URL, SUPABASE_ANON_KEY: !!e.SUPABASE_ANON_KEY,
