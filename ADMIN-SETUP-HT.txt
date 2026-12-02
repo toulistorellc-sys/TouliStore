@@ -50,3 +50,9 @@ app la itilize yo (products, orders, carriers, page_views, settings).
      opsyon pèsonalizasyon, metòd peman, ak kote livrezon an ye.
    - Nan Page, seksyon editè yo fèmen okòmansman pou paj Admin lan pa pran twòp espas.
    Pa gen nouvo SQL pou V6. Kenbe mizajou V5 la.
+
+ADMIN V7 — NOUVEAUTÉS
+- Dans Produits, bouton « Full product preview / Aperçu complet » pou louvri paj pwodwi a jan kliyan wè li. Sove chanjman yo anvan ou verifye aperçu a.
+- Galri foto pwodwi a toujou pèmèt ajoute plizyè foto, chwazi foto prensipal la, retire foto, epi klike sou ti foto yo pou chanje aperçu a.
+- Nan Edit Site, aperçu reyèl sit la parèt otomatikman sou ekran telefòn ak òdinatè; ou ka kache/afiche li ak bouton Preview.
+- V7 modifye admin.html sèlman; index.html ak fichye fonksyònman storefront yo pa chanje.
