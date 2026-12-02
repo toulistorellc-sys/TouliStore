@@ -132,6 +132,12 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 40px}
 .pvbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .pvframe{overflow:hidden;border-radius:12px;background:#fff;border:1px solid var(--line)}
 .pvframe iframe{border:0;transform-origin:top center;background:#fff;flex:none}
+/* V7: full product preview modal */
+.product-preview-modal{position:fixed;inset:0;z-index:9999;background:#101828dd;display:flex;flex-direction:column;padding:12px;gap:10px}
+.product-preview-modal .ppbar{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;max-width:1400px;width:100%;margin:0 auto}
+.product-preview-modal iframe{display:block;flex:1;width:100%;max-width:1400px;margin:0 auto;border:0;border-radius:14px;background:#fff}
+.product-preview-modal .ppclose{background:#fff;color:#111;border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer}
+@media(max-width:700px){.product-preview-modal{padding:6px}.product-preview-modal iframe{border-radius:8px}}
 .pvpane.off .pvframe{display:none!important}
 .pgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:1000px){.pgrid{grid-template-columns:230px minmax(0,1fr)}}
@@ -760,7 +766,7 @@ async function prod(){
      <label class="btn g sm" style="display:inline-flex;gap:6px;cursor:pointer;margin-top:8px">+ ${t('addPhotos')}<input type="file" class="addph" multiple accept="image/jpeg,image/png,image/webp,image/avif" style="display:none"></label></div>
     <div class="gm"><b>${t('custTitle')}</b><div class="form3" style="margin-top:8px"><label class="chk"><input type="checkbox" class="ap" ${p.allow_photo===false?'':'checked'}> ${t('allowPhoto')}</label><label class="chk"><input type="checkbox" class="at" ${p.allow_text===false?'':'checked'}> ${t('allowText')}</label>
      <label class="lbl">${t('photoLbl')}<input class="pl" value="${esc(p.photo_label||'')}" placeholder="${esc(t('photoLblPh'))}"></label><label class="lbl">${t('textLbl')}<input class="tl" value="${esc(p.text_label||'')}" placeholder="${esc(t('textLblPh'))}"></label></div></div>
-    <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><button class="btn sv">${t('save')}</button><button class="btn r del">${t('remove')}</button></div>
+    <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><button class="btn g sm fullpv" type="button">👁 ${lang==='fr'?'Aperçu complet':lang==='es'?'Vista completa':'Full product preview'}</button><button class="btn sv">${t('save')}</button><button class="btn r del">${t('remove')}</button></div>
    </div></div></div>`}).join('')||`<div class="card empty">—</div>`;
   const filterProducts=()=>{const q=$('pq').value.toLowerCase(),f=$('pfilt').value;let shown=0;document.querySelectorAll('.product').forEach(e=>{const p=(data||[]).find(x=>String(x.id)===e.dataset.id)||{},hay=[p.name,p.cat,p.bonus,p.descr].join(' ').toLowerCase(),matchQ=hay.includes(q),matchF=f==='all'||(f==='live'&&p.active)||(f==='hidden'&&!p.active)||(f==='low'&&p.stock!=null&&p.stock<=5),yes=matchQ&&matchF;e.style.display=yes?'':'none';if(yes)shown++});$('pcount').textContent=shown+' '+t('prodCount')};
   $('pq').oninput=filterProducts;$('pfilt').onchange=filterProducts;filterProducts();
@@ -789,10 +795,16 @@ async function prod(){
       if(e)throw e;toast(t('saved'));
     }catch(e){toast((/descr|column|schema|allow_|label/i.test(e.message||'')?t('v5Err')+' ':'')+(e.message||t('saveErr')))}
     finally{btn.disabled=false;btn.textContent=t('save')}};
+  const openFullProductPreview=id=>{
+    const modal=document.createElement('div');modal.className='product-preview-modal';
+    modal.innerHTML=`<div class="ppbar"><b>${lang==='fr'?'Aperçu de la fiche produit':lang==='es'?'Vista previa del producto':'Full product page preview'} · #${esc(id)}</b><button class="ppclose" type="button">✕ ${lang==='fr'?'Fermer':lang==='es'?'Cerrar':'Close'}</button></div><iframe title="${lang==='fr'?'Aperçu produit':lang==='es'?'Vista del producto':'Product preview'}" src="/?preview=1#/product/${encodeURIComponent(id)}"></iframe>`;
+    modal.querySelector('.ppclose').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.appendChild(modal);
+  };
   document.querySelectorAll('.product').forEach(el=>{
     draw(el);
     el.querySelectorAll('.nm,.pc,.bn,.ds,.pl,.tl').forEach(i=>i.oninput=()=>draw(el));el.querySelectorAll('.ap,.at').forEach(i=>i.onchange=()=>draw(el));
     el.querySelector('.sv').onclick=()=>save(el.dataset.id,el);
+    el.querySelector('.fullpv').onclick=()=>{toast(lang==='fr'?'Enregistrez les modifications avant de voir la page complète.':lang==='es'?'Guarda los cambios antes de abrir la vista completa.':'Save your changes first to preview the complete product page.');openFullProductPreview(el.dataset.id)};
     el.querySelector('.addph').onchange=async ev=>{const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
       let L=getL(el);const room=MAXI-L.length;if(room<=0)return toast(t('maxImgs',{n:MAXI}));
       let n=0;for(const f of files.slice(0,room)){try{toast(t('uploadingN',{a:++n,b:Math.min(files.length,room)}));const u=await uploadProductImage(f);L=[...L,u];if(!(await persist(el,L))){try{await deleteR2ProductImage(u)}catch(x){}break}}catch(e){toast(e.message);break}}
@@ -882,7 +894,7 @@ async function page(){
   pane.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{pane.dataset.dev=b.dataset.dev;pane.querySelectorAll('[data-dev]').forEach(x=>x.classList.toggle('g',x!==b));fit()});
   $('pvt').onclick=()=>{pane.classList.toggle('off');$('pvt').textContent=pane.classList.contains('off')?t('showPrev'):t('hidePrev');fit();sendPrev()};
   $('pvr').onclick=()=>{pf.src=pf.src};
-  if(innerWidth<1180)pane.classList.add('off');$('pvt').textContent=pane.classList.contains('off')?t('showPrev'):t('hidePrev');
+  $('pvt').textContent=pane.classList.contains('off')?t('showPrev'):t('hidePrev');
   addEventListener('resize',fit);fit();
   $('sp').onclick=async()=>{const rows=[...document.querySelectorAll('[data-k]')].map(i=>({key:i.dataset.k,value:i.type==='checkbox'?(i.checked?'1':'0'):i.value}));const{error}=await sb.from('settings').upsert(rows);toast(error?error.message:t('siteSaved'))};
   const setHero=async(url)=>{const old=v('hero_img');const{error}=await sb.from('settings').upsert({key:'hero_img',value:url});if(error)throw error;if(old&&old!==url)try{await deleteR2ProductImage(old)}catch(e){console.warn(e)}};
