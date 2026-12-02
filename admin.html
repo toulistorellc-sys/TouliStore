@@ -581,7 +581,7 @@ async function aiView(){const{data:pr}=await sb.from('products').select('id,name
   }catch(e){w.textContent=e.message||n('aiErr')}};
  $('ais').onclick=run;$('aiq').onkeydown=e=>{if(e.key==='Enter')run()}}
 
-const GROUPS=[['g_sales',['dash','orders','msg','claims','cust']],['g_catalog',['prod','promo','cats']],['g_site',['page','brand','apps']],['g_services',['svc','ai','car']],['g_system',['space','status','account']]];
+const GROUPS=[['g_sales',['dash','orders','msg','claims','cust']],['g_catalog',['prod','rings','promo','cats']],['g_site',['page','brand','apps']],['g_services',['svc','ai','car']],['g_system',['space','status','account']]];
 const TABS=GROUPS.flatMap(g=>g[1]);
 const MAIN=['dash','orders','msg','claims','more'],MORE=TABS.filter(k=>!['dash','orders','msg','claims'].includes(k));
 let problems=0;
@@ -600,7 +600,7 @@ function render(){screen={name:'app'};
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
   const out=async()=>{stopAlerts();await sb.auth.signOut();loginScreen()};$('so').onclick=out;$('so2').onclick=out;
   $('m').innerHTML=`<div class="pagehead"><div><h2>${t('nav_'+tab)}</h2><p class="mu">${t('sub_'+tab)}</p></div><span id="headact"></span></div><div id="v">${skel(3)}</div>`;
-  ({dash,orders,msg:msgView,claims:claimsView,cust,prod:()=>prod(),apps:appsView,car,page,space,svc:svcView,brand:brandView,promo:promoView,cats:catsView,ai:aiView,status:statusView,account:accountView,more:moreView})[tab]();paintBadges();paintCounts()}
+  ({dash,orders,msg:msgView,claims:claimsView,cust,prod:()=>prod(false),rings:()=>prod(true),apps:appsView,car,page,space,svc:svcView,brand:brandView,promo:promoView,cats:catsView,ai:aiView,status:statusView,account:accountView,more:moreView})[tab]();paintBadges();paintCounts()}
 
 
 /* ---------- badges for the Status tab ---------- */
@@ -862,17 +862,17 @@ async function deleteR2ProductImage(publicUrl){
   const payload=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(apiErr(payload.error,t('api_del')));
   return true}
-async function prod(){
-  const{data,error}=await sb.from('products').select('*').order('id');
+async function prod(ringMode){
+  let q0=sb.from('products').select('*');q0=ringMode?q0.eq('cat','Rings'):q0.neq('cat','Rings');const{data,error}=await q0.order('id');
   if(error){$('v').innerHTML=`<div class="item">${esc(t('loadErr')+error.message)}</div>`;return}
-  $('headact').innerHTML=`<button class="btn g sm" id="pex">${t('prodExport')}</button><button class="btn" id="new">${t('newProduct')}</button>`;
+  $('headact').innerHTML=(ringMode?`<span style="display:inline-flex;gap:6px;align-items:center;margin-right:6px"><input id="bulk" type="number" step="1" placeholder="%" style="width:72px"><button class="btn g sm" id="bulkb" type="button">${esc(t('ringBulk'))}</button></span>`:'')+`<button class="btn g sm" id="pex">${t('prodExport')}</button><button class="btn" id="new">${ringMode?t('newRing'):t('newProduct')}</button>`;
   const MAXI=8;
   const catOpts=p=>CATS.concat(CATS.includes(p.cat)?[]:[p.cat||'Lòt']).map(c=>`<option value="${esc(c)}" ${c===p.cat?'selected':''}>${esc(catName(c))}</option>`).join('');
   const imgsOf=p=>[p.img,...(Array.isArray(p.images)?p.images:[])].filter(u=>u&&typeof u==='string');
   const{data:srcRows,error:srcErr}=await sb.from('product_sources').select('*'),hasV9=!srcErr,hasV10=!(await sb.from('product_sources').select('auto_forward').limit(1)).error,SRC=Object.fromEntries((srcRows||[]).map(r=>[String(r.product_id),r]));
   const hasV5=(data||[]).length?('images' in data[0]):true,hasV8=(data||[]).length?('config' in data[0]):true;
-  $('v').innerHTML=(hasV5?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v5Err'))}</div>`)+(hasV8?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v8Err'))}</div>`)+(hasV9?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v9Err'))}</div>`)+`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><input id="pq" placeholder="${esc(t('filterProd'))}" style="flex:1;min-width:180px"><select id="pcatfilter" style="width:auto;min-width:150px"><option value="all">Tout kategori</option>${CATS.map(c=>`<option value="${esc(c)}">${esc(catName(c))}</option>`).join('')}</select><select id="pfilt" style="width:auto;min-width:145px"><option value="all">${esc(t('prodFilterAll'))}</option><option value="live">${esc(t('prodFilterLive'))}</option><option value="hidden">${esc(t('prodFilterHidden'))}</option><option value="low">${esc(t('prodFilterLow'))}</option></select><span class="mu" id="pcount" style="align-self:center"></span></div>`+(data||[]).map(p=>{const L=imgsOf(p);return`<details class="item product" data-id="${esc(p.id)}" data-imgs="${esc(JSON.stringify(L))}">
-  <summary class="phead"><span class="pht" style="${L[0]?`background-image:url('${esc(L[0])}')`:''}">${L[0]?'':'🛍'}</span><span class="phm"><b class="phn">${esc(p.name)}</b><small class="mu phs">$${Number(p.price).toFixed(2)} · ${esc(catName(p.cat))}${p.stock!=null&&p.stock<=0?' · '+esc(t('soldOut')):''}</small></span><span class="phv ${p.active?'on':''}">${p.active?'● '+esc(t('ringVisible')):'○ '+esc(t('hiddenL'))}</span><span class="phc">▾</span></summary>
+  $('v').innerHTML=(hasV5?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v5Err'))}</div>`)+(hasV8?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v8Err'))}</div>`)+(hasV9?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v9Err'))}</div>`)+`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><input id="pq" placeholder="${esc(t('filterProd'))}" style="flex:1;min-width:180px"><select id="pfilt" style="width:auto;min-width:145px"><option value="all">${esc(t('prodFilterAll'))}</option><option value="live">${esc(t('prodFilterLive'))}</option><option value="hidden">${esc(t('prodFilterHidden'))}</option><option value="low">${esc(t('prodFilterLow'))}</option></select><span class="mu" id="pcount" style="align-self:center"></span></div>`+(data||[]).map(p=>{const L=imgsOf(p);return`<details class="item product" data-id="${esc(p.id)}" data-imgs="${esc(JSON.stringify(L))}">
+  <summary class="phead"><span class="pht" style="${L[0]?`background-image:url('${esc(L[0])}')`:''}">${L[0]?'':(ringMode?'💍':'🛍')}</span><span class="phm"><b class="phn">${esc(p.name)}</b><small class="mu phs">$${Number(p.price).toFixed(2)} · ${esc(catName(p.cat))}${p.stock!=null&&p.stock<=0?' · '+esc(t('soldOut')):''}</small></span><span class="phv ${p.active?'on':''}">${p.active?'● '+esc(t('ringVisible')):'○ '+esc(t('hiddenL'))}</span><span class="phc">▾</span></summary>
   <div class="pgrid" style="margin-top:14px">
    <div class="pvcard" aria-label="${esc(t('livePrev'))}"><div class="pvtag">${esc(t('livePrev'))}</div><div class="pvmain"></div><div class="pvthumbs"></div><div class="pvname"></div><div class="pvprice"></div><div class="pvbonus"></div><div class="pvdesc"></div><div class="pvcust"></div><div class="pvopts"></div></div>
    <div>
@@ -896,8 +896,8 @@ async function prod(){
      <label class="lbl">${t('photoLbl')}<input class="pl" value="${esc(p.photo_label||'')}" placeholder="${esc(t('photoLblPh'))}"></label><label class="lbl">${t('textLbl')}<input class="tl" value="${esc(p.text_label||'')}" placeholder="${esc(t('textLblPh'))}"></label></div></div>
     <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><button class="btn g sm fullpv" type="button">👁 ${lang==='fr'?'Aperçu complet':lang==='es'?'Vista completa':'Full product preview'}</button><button class="btn g sm dup" type="button">⎘ ${t('dupProd')}</button><button class="btn sv">${t('save')}</button><button class="btn r del">${t('remove')}</button></div>
    </div></div></details>`}).join('')||`<div class="card empty">—</div>`;
-  const filterProducts=()=>{const q=$('pq').value.toLowerCase(),f=$('pfilt').value,cat=$('pcatfilter').value;let shown=0;document.querySelectorAll('.product').forEach(e=>{const p=(data||[]).find(x=>String(x.id)===e.dataset.id)||{},hay=[p.name,p.cat,p.bonus,p.descr].join(' ').toLowerCase(),matchQ=hay.includes(q),matchCat=cat==='all'||p.cat===cat,matchF=f==='all'||(f==='live'&&p.active)||(f==='hidden'&&!p.active)||(f==='low'&&p.stock!=null&&p.stock<=5),yes=matchQ&&matchCat&&matchF;e.style.display=yes?'':'none';if(yes)shown++});$('pcount').textContent=shown+' '+t('prodCount')};
-  $('pq').oninput=filterProducts;$('pfilt').onchange=filterProducts;$('pcatfilter').onchange=filterProducts;filterProducts();
+  const filterProducts=()=>{const q=$('pq').value.toLowerCase(),f=$('pfilt').value;let shown=0;document.querySelectorAll('.product').forEach(e=>{const p=(data||[]).find(x=>String(x.id)===e.dataset.id)||{},hay=[p.name,p.cat,p.bonus,p.descr].join(' ').toLowerCase(),matchQ=hay.includes(q),matchF=f==='all'||(f==='live'&&p.active)||(f==='hidden'&&!p.active)||(f==='low'&&p.stock!=null&&p.stock<=5),yes=matchQ&&matchF;e.style.display=yes?'':'none';if(yes)shown++});$('pcount').textContent=shown+' '+t('prodCount')};
+  $('pq').oninput=filterProducts;$('pfilt').onchange=filterProducts;filterProducts();
   $('pex').onclick=()=>dlCSV('touli-products.csv',[['id','name','category','price','bonus','description','stock','visible','allow_customer_photo','allow_customer_text','main_image','additional_images'],...(data||[]).map(p=>[p.id,p.name,p.cat,p.price,p.bonus||'',p.descr||'',p.stock==null?'unlimited':p.stock,p.active?'yes':'no',p.allow_photo===false?'no':'yes',p.allow_text===false?'no':'yes',p.img||'',(Array.isArray(p.images)?p.images:[]).join(' | ')])]);
   /* ===== Product options editor (colors, sizes, styles, extra fields, details) -> products.config ===== */
   const PAL=[['Black','#16181d'],['White','#ffffff'],['Gray','#9aa1ab'],['Silver','#c8ced8'],['Gold','#d8a82f'],['Red','#d93a3a'],['Pink','#f4a6c0'],['Orange','#f28a1f'],['Yellow','#f2c230'],['Green','#2e9b57'],['Teal','#2f9aa8'],['Blue','#4a90d9'],['Navy','#1c2b4a'],['Purple','#8a2fb5'],['Brown','#7a4b2a'],['Beige','#e6d5b8']];
@@ -1008,22 +1008,20 @@ async function prod(){
       if(dbError){toast(t('delErr')+dbError.message);delBtn.disabled=false;delBtn.textContent=t('remove');return}
       let left=0;for(const u of L){try{await deleteR2ProductImage(u)}catch(cleanErr){left++}}
       toast(left?t('delPhotoLeft'):(L.length?t('delFull'):t('delDone')));
-      await prod()}});
+      await prod(ringMode)}});
   document.querySelectorAll('.product .dup').forEach(b=>b.onclick=async()=>{const el=b.closest('.product'),id=el.dataset.id,nid=Date.now()%1e9;
     const row={id:nid,name:(el.querySelector('.nm').value||'')+' (2)',price:+el.querySelector('.pc').value||0,bonus:el.querySelector('.bn').value,descr:el.querySelector('.ds').value,cat:el.querySelector('.ct').value,active:false,
       allow_photo:el.querySelector('.ap').checked,allow_text:el.querySelector('.at').checked,photo_label:el.querySelector('.pl').value.trim(),text_label:el.querySelector('.tl').value.trim(),config:cfgFull(el,id)};
-    const{error}=await sb.from('products').insert(row);if(!error&&hasV9){const sr=srcRow(el,id);sr.product_id=nid;await sb.from('product_sources').upsert(sr)}if(error)return toast((/config/i.test(error.message||'')?t('v8Err')+' ':'')+error.message);toast(t('dupDone'));await prod();const all=document.querySelectorAll('.product'),last=[...all].find(x=>x.dataset.id===String(nid));last&&last.scrollIntoView({behavior:'smooth',block:'start'})});
-  $('new').onclick=async()=>{
-    const suggested=$('pcatfilter').value!=='all'?$('pcatfilter').value:'Accessories';
-    const chooser=document.createElement('div');chooser.className='product-preview-modal';
-    chooser.innerHTML=`<div style="background:var(--card);color:var(--tx);padding:22px;border-radius:16px;width:min(460px,96vw);margin:auto;display:grid;gap:14px"><h3 style="margin:0">Chwazi kategori pwodwi a</h3><p class="mu" style="margin:0">Chwazi kategori a anvan ou kreye epi ouvri fich pwodwi a.</p><label class="lbl">Kategori<select id="newcat">${CATS.map(c=>`<option value="${esc(c)}">${esc(catName(c))}</option>`).join('')}</select></label><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn g" id="cancelnew">Anile</button><button class="btn" id="createnew">Kontinye</button></div></div>`;
-    document.body.appendChild(chooser);chooser.querySelector('#cancelnew').onclick=()=>chooser.remove();
-    chooser.querySelector('#createnew').onclick=async()=>{const category=chooser.querySelector('#newcat').value;chooser.remove();const id=Date.now()%1e9;
-      const row={id,name:t('newName'),cat:category,price:0,active:false,allow_photo:true,allow_text:true};
-      const{error}=await sb.from('products').insert(row);if(error)return toast(error.message);toast(t('newDone'));await prod();const last=[...document.querySelectorAll('.product')].find(x=>x.dataset.id===String(id));if(last){last.open=true;last.scrollIntoView({behavior:'smooth',block:'start'})}
-    };
-  };
-
+    const{error}=await sb.from('products').insert(row);if(!error&&hasV9){const sr=srcRow(el,id);sr.product_id=nid;await sb.from('product_sources').upsert(sr)}if(error)return toast((/config/i.test(error.message||'')?t('v8Err')+' ':'')+error.message);toast(t('dupDone'));await prod(ringMode);const all=document.querySelectorAll('.product'),last=[...all].find(x=>x.dataset.id===String(nid));last&&last.scrollIntoView({behavior:'smooth',block:'start'})});
+  $('new').onclick=async()=>{const id=Date.now()%1e9;
+    const sizes=[];for(let n=5;n<=12;n+=.5)sizes.push({label:String(n),price:0});
+    const cfgRing={det:['Name, word or date engraved on the band','Choose gold, silver or rose gold finish','Comfort-fit inside edge','Arrives in a free gift box'],colorLabel:'Metal',colors:[{name:'Gold',hex:'#d8a82f'},{name:'Silver',hex:'#c8ced8'},{name:'Rose gold',hex:'#e3a58f'}],sizeLabel:'Ring size (US)',sizes,extra:[{k:'font',label:'Engraving style',type:'select',req:false,opts:[{label:'Script',price:0},{label:'Block capitals',price:0},{label:'Classic serif',price:0}]}],textMax:14,textPh:'e.g. Vanessa'};
+    const row=ringMode?{id,name:t('newRingName'),cat:'Rings',price:29.99,bonus:'Free gift box',active:false,allow_photo:false,allow_text:true,text_label:'Engraving'}:{id,name:t('newName'),cat:'Accessories',price:0,active:false};
+    let r=await sb.from('products').insert(ringMode?{...row,config:cfgRing}:row);
+    if(r.error&&ringMode)r=await sb.from('products').insert(row);
+    if(r.error)return toast(r.error.message);toast(t('newDone'));await prod(ringMode);const last=[...document.querySelectorAll('.product')].find(x=>x.dataset.id===String(id));if(last){last.open=true;last.scrollIntoView({behavior:'smooth',block:'start'})}}
+  if(ringMode){$('bulkb').onclick=async()=>{const pc=parseFloat($('bulk').value);if(!pc||!confirm(t('ringBulkAsk',{n:pc})))return;
+    try{for(const p of data||[]){const np=Math.max(1,Math.round(p.price*(1+pc/100)*100)/100);const{error}=await sb.from('products').update({price:np}).eq('id',p.id);if(error)throw error}toast(t('optSaved'));prod(true)}catch(e){toast(e.message)}}}
 }
 
 /* ---------- Apps (one-click add-ons for the storefront; values live in the settings table) ---------- */
