@@ -448,7 +448,7 @@ function applyCfg(p,c){
   if('textPh' in c)p.textPh=S(c.textPh,80);
   if(['round','tall','wide','pill'].includes(c.shape))p.shape=c.shape;
   p.cap=(c.cap&&typeof c.cap==='object'&&!Array.isArray(c.cap))?Object.fromEntries(Object.entries(c.cap).slice(0,30).map(([k,v])=>[k,S(v,30).trim()]).filter(e=>e[1])):{};
-  p.hidePreview=!!c.hidePreview;p.hideAngles=!!c.hideAngles;
+  p.hiddenViews=Array.isArray(c.hiddenViews)?c.hiddenViews.filter(k=>/^[a-z]{3,10}$/.test(k)).slice(0,10):[];
   if('shipText' in c)p.shipText=S(c.shipText,160).trim()}
 
 /* ================= APPS (installed from Admin > Apps; values come from the settings table) ================= */
@@ -723,7 +723,7 @@ const gcap=(k,p)=>(p&&p.cap&&p.gallery&&p.cap[p.gallery[+k.slice(1)]])||'';
 const vlabel=(k,p)=>/^g\d+$/.test(k)?(gcap(k,p)||'Photo '+(+k.slice(1)+2)):t(({preview:'vPrev',photo:'vPhoto',back:'vBack',front:'vFront',side:'vSide',top:'vTop',detail:'vDetail'})[k]);
 function setBrand(b){draft.brand=b;draft.model=modelsFor(b)[0][0];document.querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('on',x.dataset.b===b));$('msel').innerHTML=modelsFor(b).map(m=>`<option>${m[0]}</option>`).join('');gtab(draft.tab||'preview')}
 function gtab(x){let p=products.find(q=>q.id===draft.id),g=$('gview');if(!g)return;
- let keys=[...(p.hidePreview?[]:['preview']),'photo',...(p.gallery||[]).map((u,i)=>'g'+i),...(p.hideAngles?[]:ANG(p))];if(!keys.includes(x))x=keys[0];draft.tab=x;
+ let keys=[...['preview'].filter(k=>!(p.hiddenViews||[]).includes(k)),'photo',...(p.gallery||[]).map((u,i)=>'g'+i),...ANG(p).filter(k=>!(p.hiddenViews||[]).includes(k))];if(!keys.includes(x))x=keys[0];draft.tab=x;
  if(x==='photo')g.innerHTML=`<div class="gmain"><img src="${p.img}" alt="${esc(p.name)}"></div>`;
  else if(/^g\d+$/.test(x))g.innerHTML=`<div class="gmain">${gcap(x,p)?`<span class="vlbl">${esc(gcap(x,p))}</span>`:''}<img src="${(p.gallery||[])[+x.slice(1)]||p.img}" alt="${esc(p.name)}" style="cursor:zoom-in" onclick="zoomImg(this.src)"></div>`;
  else if(x==='preview'&&!p.models&&!p.ring){g.innerHTML='<div class="prev" id="prev"></div>';drawShape()}
