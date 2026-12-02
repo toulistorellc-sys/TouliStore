@@ -123,6 +123,30 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 40px}
 .summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px;border-radius:var(--r);margin-bottom:14px;font-weight:700}
 .summary.ok{background:#3ecf8e14;border:1px solid #3ecf8e55;color:var(--ok)}.summary.bad{background:#ef5b5b12;border:1px solid #ef5b5b55;color:var(--bad)}.summary.warn{background:#e8b24a14;border:1px solid #e8b24a55;color:var(--ac2)}
 @media(max-width:860px){.bottomnav{grid-template-columns:repeat(5,1fr)!important}}
+
+/* v5: live preview, product gallery, badges */
+.pgsplit{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1180px){.pgsplit{grid-template-columns:minmax(0,1fr) 420px}.pvpane{position:sticky;top:14px;align-self:start}}
+.pvpane{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;order:-1}
+@media(min-width:1180px){.pvpane{order:0}}
+.pvbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.pvframe{overflow:hidden;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.pvframe iframe{border:0;transform-origin:top center;background:#fff;flex:none}
+.pvpane.off .pvframe{display:none!important}
+.pgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.pgrid{grid-template-columns:230px minmax(0,1fr)}}
+.pvcard{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px;align-self:start;display:grid;gap:6px;font-size:13px}
+.pvtag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.pvmain{aspect-ratio:1;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden}.pvmain img{width:100%;height:100%;object-fit:cover}
+.pvthumbs{display:flex;gap:6px;flex-wrap:wrap}.pvthumbs img{width:40px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.pvname{font-weight:800;font-size:15px}.pvprice{color:var(--ac2);font-weight:800}.pvbonus,.pvdesc,.pvcust{color:var(--mu)}
+.gm{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.gmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.gmi{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1;background:#fff}.gmi.main{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.gmi img{width:100%;height:100%;object-fit:cover}.gmb{position:absolute;left:4px;top:4px;background:var(--ac);color:#111;font-size:10px;font-weight:800;border-radius:6px;padding:0 5px}.gmb:empty{display:none}
+.gma{position:absolute;right:4px;bottom:4px;display:flex;gap:4px}.gma .btn{padding:4px 8px;background:#0009;backdrop-filter:blur(4px)}
+.bgrow{display:grid;grid-template-columns:auto 120px minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}
+.bgrow input[type=checkbox]{width:20px;height:20px}
 </style></head><body>
 <div id="app"></div><div class="toast" id="t"></div>
 <script>
@@ -256,6 +280,8 @@ Object.assign(V2.ht,{nav_claims:'Demann ranbousman',sub_claims:'Pwoblèm ak dema
  fault:'Eske se konpayi livrezon an ki fè erè a?',f_unknown:'Mwen poko sèten',f_yes:'Wi — fè yon rklamasyon bò konpayi livrezon an',f_no:'Non',refundAmt:'Montan ranbousman ($)',replyCust:'Repons pou kliyan an (li ap wè l)',
  noRefundAuto:'Anyen pa ranbouse otomatikman. Si ou apwouve, voye lajan an ou menm nan PayPal. ID PayPal: {id}',noClaims:'Poko gen demann ranbousman.',v4Err:'Kouri SUPABASE-UPDATE-V4.sql nan Supabase dabò: ',orderStatus:'Estati kòmand',emailDecision:'Voye desizyon pa imèl'});
 Object.assign(V2.fr,{nav_claims:'Remboursements'});Object.assign(V2.es,{nav_claims:'Reembolsos'});
+Object.assign(V2.en,{livePrev:"Live preview",showPrev:"Show preview",hidePrev:"Hide preview",secBadges:"Trust badges",badgesHint:"Small badges under the home page banner and in the footer (secure checkout, warranty, free shipping…). Tick to show, untick to hide.",addBadge:"Add a badge",badgePreset:"Professional set",badgeReset:"Use default badges",badgeText:"Badge text",noBadges:"No custom badges — the store shows its default badges.",secAgent:"Online agent (live chat)",agentOnL:"I am ONLINE",agentOffL:"I am OFFLINE",agentOnHint:"Customers see a green “Online” in the assistant and can message you.",agentOffHint:"Customers see “Offline” and your away message.",agentName:"Agent name (optional)",agentMsg:"Automatic message when you are online",agentMsgPh:"Hi! I am online. Tell me what happened and I will help you right away.",agentOffMsg:"Automatic message when you are offline",agentOffMsgPh:"We are away right now. Leave your message and we reply by email soon.",agentHint:"When a customer has a problem (order, returns, custom) or the assistant cannot answer, your automatic message appears with a “Message a person” button. Their message arrives in Messages.",agentNowOn:"You are now ONLINE ✓",agentNowOff:"You are now offline ✓",galTitle:"Photos",galHint:"Up to {n}. The ★ photo is the main one; customers can click the others to see the product better.",addPhotos:"Add photos",mainPh:"Main",makeMain:"Make main photo",removePh:"Delete photo",noPhotoYet:"No photo yet",maxImgs:"Maximum {n} photos per product.",uploadingN:"Uploading photo {a} of {b}…",custTitle:"What the customer can personalize",allowPhoto:"Customer can upload a photo",allowText:"Customer can write a name / message",photoLbl:"Photo field label",photoLblPh:"Upload your photo",textLbl:"Text field label",textLblPh:"Your name or message",v5Err:"Run SUPABASE-UPDATE-V5.sql in Supabase first (new photo columns).",custText:"Customer text",custDl:"Download photo"});
+Object.assign(V2.ht,{livePrev:"Previzyalizasyon an dirèk",showPrev:"Montre previzyalizasyon",hidePrev:"Kache previzyalizasyon",secBadges:"Badj konfyans",badgesHint:"Ti badj anba bànyè paj dakèy la ak nan ba paj la (peman sekirize, garanti, livrezon gratis…). Make pou montre, demake pou kache.",addBadge:"Ajoute yon badj",badgePreset:"Seri pwofesyonèl",badgeReset:"Itilize badj pa defo yo",badgeText:"Tèks badj la",noBadges:"Pa gen badj pèsonalize — boutik la montre badj pa defo yo.",secAgent:"Ajan an liy (chat dirèk)",agentOnL:"MAP AN LIY",agentOffL:"MAP OFF LIY",agentOnHint:"Kliyan yo wè yon “En ligne” vèt nan asistan an epi yo ka voye w mesaj.",agentOffHint:"Kliyan yo wè “Offline” ak mesaj absans ou a.",agentName:"Non ajan an (opsyonèl)",agentMsg:"Mesaj otomatik lè w an liy",agentMsgPh:"Bonjou! Map an liy. Di m sa ki rive epi m ap ede w touswit.",agentOffMsg:"Mesaj otomatik lè w off liy",agentOffMsgPh:"Nou pa la kounye a. Kite mesaj ou epi n ap reponn ou pa imèl talè.",agentHint:"Lè yon kliyan gen yon pwoblèm (kòmand, retou, kòmand espesyal) oswa asistan an pa konn repons lan, mesaj otomatik ou a parèt ak yon bouton “Voye yon mesaj”. Mesaj li a rive nan Mesaj.",agentNowOn:"Ou an liy kounye a ✓",agentNowOff:"Ou off liy kounye a ✓",galTitle:"Foto",galHint:"Jiska {n}. Foto ★ a se prensipal la; kliyan yo ka klike sou lòt yo pou wè pwodwi a pi byen.",addPhotos:"Ajoute foto",mainPh:"Prensipal",makeMain:"Fè l foto prensipal",removePh:"Efase foto a",noPhotoYet:"Poko gen foto",maxImgs:"Maksimòm {n} foto pou chak pwodwi.",uploadingN:"N ap voye foto {a} sou {b}…",custTitle:"Sa kliyan an ka pèsonalize",allowPhoto:"Kliyan an ka voye yon foto",allowText:"Kliyan an ka ekri yon non / mesaj",photoLbl:"Non chan foto a",photoLblPh:"Voye foto ou",textLbl:"Non chan tèks la",textLblPh:"Non ou oswa mesaj ou",v5Err:"Kouri SUPABASE-UPDATE-V5.sql nan Supabase dabò (nouvo kolòn foto yo).",custText:"Tèks kliyan an",custDl:"Telechaje foto a"});
 for(const k in V2)Object.assign(I18N[k],V2[k]);
 
 let lang=(()=>{try{const s=localStorage.getItem('adminLang');if(LANGS[s])return s}catch(e){}const n=String(navigator.language||'en').slice(0,2).toLowerCase();return LANGS[n]?n:'en'})();
@@ -560,7 +586,9 @@ const stKey=s=>'st_'+String(s).replace(/ /g,'_');
 const stCls=s=>({nouvo:'new',peye:'paid','nan fabrikasyon':'prod',voye:'ship',livre:'done',anile:'cancel'}[s]||'');
 const SHIPCO=['UPS','USPS'];let ordFilter='all';
 const trackUrl=(c,n)=>c==='USPS'?'https://tools.usps.com/go/TrackConfirmAction?tLabels='+encodeURIComponent(n):'https://www.ups.com/track?tracknum='+encodeURIComponent(n);
-const itemOpts=i=>[i.cl,i.sl,i.tl,...Object.entries(i.x||{}).map(([k,v])=>k+': '+v)].filter(x=>x&&typeof x==='string'&&!x.startsWith('data:')).join(' · ');
+const itemText=i=>String(i.tx||i.text||i.t||'').trim().slice(0,200);
+const itemPhoto=i=>{const p=(i.photo&&i.photo!=='yes'?i.photo:'')||i.thumb||'';return typeof p==='string'&&/^data:image\//.test(p)?p:''};
+const itemOpts=i=>[i.color&&((i.cl||'Color')+': '+i.color),i.size&&((i.sl||'Size')+': '+i.size),i.model&&('Model: '+i.model),i.cl,i.sl,i.tl,...Object.entries(i.x||{}).map(([k,v])=>k+': '+v)].filter(x=>x&&typeof x==='string'&&!x.startsWith('data:')).join(' · ');
 async function orders(){
   const{data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(150);
   if(error){$('v').innerHTML=`<div class="item">${esc(error.message)}</div>`;return}
@@ -574,7 +602,7 @@ async function orders(){
   <div class="card" style="margin:10px 0;padding:12px;background:var(--card2)"><b>${t('cust')}:</b> ${esc(c.n||'—')}<br>
    ${em?`✉ <a style="color:var(--ac2)" href="mailto:${esc(em)}?subject=${encodeURIComponent('Touli Store · '+t('msgOrder')+' '+o.id)}">${esc(em)}</a>`:''}${ph?` · ☎ <a style="color:var(--ac2)" href="tel:+${ph}">${esc(c.p)}</a> · <a style="color:var(--ac2)" target="_blank" rel="noopener" href="https://wa.me/${ph}">WhatsApp</a>`:''}<br>
    <span class="mu">${t('shipTo')}:</span> ${esc(addr)||'—'} <button class="linkbtn cp" data-a="${esc(addr)}">⧉</button></div>
-  <div style="margin:4px 0 12px;font-size:14px">${(o.items||[]).map(i=>`<div>• <b>${esc(i.name)}</b> ×${i.qty||i.q||1}${itemOpts(i)?`<div class="mu" style="margin-left:12px">${esc(itemOpts(i))}</div>`:''}</div>`).join('')}</div>
+  <div style="margin:4px 0 12px;font-size:14px">${(o.items||[]).map(i=>`<div>• <b>${esc(i.name)}</b> ×${i.qty||i.q||1}${itemOpts(i)?`<div class="mu" style="margin-left:12px">${esc(itemOpts(i))}</div>`:''}${itemText(i)?`<div style="margin:4px 0 0 12px"><span class="mu">${esc(t('custText'))}:</span> <b>${esc(itemText(i))}</b></div>`:''}${itemPhoto(i)?`<div style="margin:6px 0 0 12px"><img src="${esc(itemPhoto(i))}" style="max-width:140px;max-height:140px;border-radius:10px;border:1px solid var(--line);cursor:zoom-in" onclick="lightbox(this.src)"> <a class="btn g sm" style="text-decoration:none" download="touli-${esc(o.id)}.jpg" href="${esc(itemPhoto(i))}">${esc(t('custDl'))}</a></div>`:''}</div>`).join('')}</div>
   <div class="row"><label class="lbl">${t('nav_orders')}<select class="st">${ST.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${esc(t(stKey(s)))}</option>`).join('')}</select></label>
    <label class="lbl">${t('shipCarrier')}<select class="sc">${SHIPCO.map(x=>`<option ${x===sc?'selected':''}>${x}</option>`).join('')}</select></label>
    <label class="lbl">${t('trackNo')}<input class="tr" value="${esc(o.tracking||'')}"></label>
@@ -714,42 +742,63 @@ async function prod(){
   const{data,error}=await sb.from('products').select('*').order('id');
   if(error){$('v').innerHTML=`<div class="item">${esc(t('loadErr')+error.message)}</div>`;return}
   $('headact').innerHTML=`<button class="btn" id="new">${t('newProduct')}</button>`;
+  const MAXI=8;
   const catOpts=p=>CATS.concat(CATS.includes(p.cat)?[]:[p.cat||'Lòt']).map(c=>`<option value="${esc(c)}" ${c===p.cat?'selected':''}>${esc(catName(c))}</option>`).join('');
-  $('v').innerHTML=`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p><input id="pq" placeholder="${esc(t('filterProd'))}" style="margin-bottom:14px">`+(data||[]).map(p=>`<div class="item product" data-id="${esc(p.id)}" data-img="${esc(p.img||'')}"><div class="prod"><img src="${esc(p.img||'')}" alt="" onerror="this.style.opacity=.2">
-  <div class="row"><label class="lbl">${t('pName')}<input class="nm" value="${esc(p.name)}"></label><label class="lbl">${t('pPrice')}<input class="pc" type="number" step="0.01" value="${p.price}"></label>
-  <label class="lbl">${t('pCat')}<select class="ct">${catOpts(p)}</select></label><label class="lbl">${t('pBonus')}<input class="bn" value="${esc(p.bonus||'')}"></label><label class="lbl">${t('stockL')}<input class="sk" type="number" min="0" value="${p.stock==null?'':p.stock}" style="${p.stock!=null&&p.stock<=0?'border-color:var(--bad)':''}"></label>${p.stock!=null&&p.stock<=0?`<span class="mu" style="color:var(--bad)">${t('soldOut')}</span>`:''}<label class="lbl" style="grid-column:1/-1">${t('pDesc')}<textarea class="ds" rows="2">${esc(p.descr||'')}</textarea></label></div>
-  <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="ph" aria-label="${esc(t('pPhoto'))}" style="flex:1;min-width:180px;width:auto"><button class="btn sv">${t('save')}</button>${p.img?`<button class="btn g rmph">${t('rmPhotoP')}</button>`:''}<button class="btn r del">${t('remove')}</button></div></div></div>`).join('')||`<div class="card empty">—</div>`;
+  const imgsOf=p=>[p.img,...(Array.isArray(p.images)?p.images:[])].filter(u=>u&&typeof u==='string');
+  const hasV5=(data||[]).length?('images' in data[0]):true;
+  $('v').innerHTML=(hasV5?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v5Err'))}</div>`)+`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p><input id="pq" placeholder="${esc(t('filterProd'))}" style="margin-bottom:14px">`+(data||[]).map(p=>{const L=imgsOf(p);return`<div class="item product" data-id="${esc(p.id)}" data-imgs="${esc(JSON.stringify(L))}">
+  <div class="pgrid">
+   <div class="pvcard" aria-label="${esc(t('livePrev'))}"><div class="pvtag">${esc(t('livePrev'))}</div><div class="pvmain"></div><div class="pvthumbs"></div><div class="pvname"></div><div class="pvprice"></div><div class="pvbonus"></div><div class="pvdesc"></div><div class="pvcust"></div></div>
+   <div>
+    <div class="row"><label class="lbl">${t('pName')}<input class="nm" value="${esc(p.name)}"></label><label class="lbl">${t('pPrice')}<input class="pc" type="number" step="0.01" value="${p.price}"></label>
+    <label class="lbl">${t('pCat')}<select class="ct">${catOpts(p)}</select></label><label class="lbl">${t('pBonus')}<input class="bn" value="${esc(p.bonus||'')}"></label><label class="lbl">${t('stockL')}<input class="sk" type="number" min="0" value="${p.stock==null?'':p.stock}" style="${p.stock!=null&&p.stock<=0?'border-color:var(--bad)':''}"></label>${p.stock!=null&&p.stock<=0?`<span class="mu" style="color:var(--bad)">${t('soldOut')}</span>`:''}<label class="lbl" style="grid-column:1/-1">${t('pDesc')}<textarea class="ds" rows="2">${esc(p.descr||'')}</textarea></label></div>
+    <div class="gm"><b>${t('galTitle')}</b> <span class="mu">${esc(t('galHint',{n:MAXI}))}</span><div class="gmgrid"></div>
+     <label class="btn g sm" style="display:inline-flex;gap:6px;cursor:pointer;margin-top:8px">+ ${t('addPhotos')}<input type="file" class="addph" multiple accept="image/jpeg,image/png,image/webp,image/avif" style="display:none"></label></div>
+    <div class="gm"><b>${t('custTitle')}</b><div class="form3" style="margin-top:8px"><label class="chk"><input type="checkbox" class="ap" ${p.allow_photo===false?'':'checked'}> ${t('allowPhoto')}</label><label class="chk"><input type="checkbox" class="at" ${p.allow_text===false?'':'checked'}> ${t('allowText')}</label>
+     <label class="lbl">${t('photoLbl')}<input class="pl" value="${esc(p.photo_label||'')}" placeholder="${esc(t('photoLblPh'))}"></label><label class="lbl">${t('textLbl')}<input class="tl" value="${esc(p.text_label||'')}" placeholder="${esc(t('textLblPh'))}"></label></div></div>
+    <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><button class="btn sv">${t('save')}</button><button class="btn r del">${t('remove')}</button></div>
+   </div></div></div>`}).join('')||`<div class="card empty">—</div>`;
   $('pq').oninput=()=>{const q=$('pq').value.toLowerCase();document.querySelectorAll('.product').forEach(e=>e.style.display=e.querySelector('.nm').value.toLowerCase().includes(q)?'':'none')};
+  const getL=el=>{try{return JSON.parse(el.dataset.imgs||'[]')}catch(e){return[]}};
+  const setL=(el,L)=>{el.dataset.imgs=JSON.stringify(L);draw(el)};
+  const draw=el=>{
+    const L=getL(el),q=s=>el.querySelector(s);
+    q('.pvmain').innerHTML=L[0]?`<img src="${esc(L[0])}" alt="">`:`<span class="mu">${esc(t('noPhotoYet'))}</span>`;
+    q('.pvthumbs').innerHTML=L.slice(1).map(u=>`<img src="${esc(u)}" alt="" data-u="${esc(u)}">`).join('');
+    q('.pvthumbs').querySelectorAll('img').forEach(im=>im.onclick=()=>{q('.pvmain').innerHTML=`<img src="${esc(im.dataset.u)}" alt="">`});
+    q('.pvname').textContent=q('.nm').value||'—';q('.pvprice').textContent='$'+(+q('.pc').value||0).toFixed(2);
+    q('.pvbonus').textContent=q('.bn').value?'🎁 '+q('.bn').value:'';q('.pvdesc').textContent=q('.ds').value;
+    q('.pvcust').innerHTML=[q('.ap').checked?`📷 ${esc(q('.pl').value||t('photoLblPh'))}`:'',q('.at').checked?`✍️ ${esc(q('.tl').value||t('textLblPh'))}`:''].filter(Boolean).map(x=>`<div>${x}</div>`).join('');
+    q('.gmgrid').innerHTML=L.map((u,i)=>`<div class="gmi ${i===0?'main':''}"><img src="${esc(u)}" alt=""><span class="gmb">${i===0?'★ '+esc(t('mainPh')):''}</span><div class="gma">${i===0?'':`<button type="button" class="btn g sm mk" data-i="${i}" title="${esc(t('makeMain'))}">★</button>`}<button type="button" class="btn r sm rm" data-i="${i}" title="${esc(t('removePh'))}">✕</button></div></div>`).join('')||`<span class="mu">${esc(t('noPhotoYet'))}</span>`;
+    q('.gmgrid').querySelectorAll('.mk').forEach(b=>b.onclick=()=>persist(el,[L[+b.dataset.i],...L.filter((_,j)=>j!==+b.dataset.i)]));
+    q('.gmgrid').querySelectorAll('.rm').forEach(b=>b.onclick=async()=>{if(!confirm(t('confirmRmPhoto')))return;const gone=L[+b.dataset.i];if(await persist(el,L.filter((_,j)=>j!==+b.dataset.i))){try{await deleteR2ProductImage(gone)}catch(e){console.warn(e)}toast(t('photoGone'))}})};
+  const persist=async(el,L)=>{const{error}=await sb.from('products').update({img:L[0]||'',images:L.slice(1)}).eq('id',el.dataset.id);
+    if(error){toast((/images|column|schema/i.test(error.message||'')?t('v5Err')+' ':'')+error.message);return false}setL(el,L);return true};
   const save=async(id,el)=>{
     const btn=el.querySelector('.sv');btn.disabled=true;btn.textContent=t('saving');
-    let newImageUrl=null;
     try{
-      const row={name:el.querySelector('.nm').value,price:+el.querySelector('.pc').value,bonus:el.querySelector('.bn').value,descr:el.querySelector('.ds').value,stock:el.querySelector('.sk').value===''?null:Math.max(0,parseInt(el.querySelector('.sk').value,10)||0),cat:el.querySelector('.ct').value,active:el.querySelector('.ac').checked};
-      const oldImageUrl=el.dataset.img||'';
-      const f=el.querySelector('.ph').files[0];
-      if(f){newImageUrl=await uploadProductImage(f);row.img=newImageUrl}
+      const row={name:el.querySelector('.nm').value,price:+el.querySelector('.pc').value,bonus:el.querySelector('.bn').value,descr:el.querySelector('.ds').value,stock:el.querySelector('.sk').value===''?null:Math.max(0,parseInt(el.querySelector('.sk').value,10)||0),cat:el.querySelector('.ct').value,active:el.querySelector('.ac').checked,
+        allow_photo:el.querySelector('.ap').checked,allow_text:el.querySelector('.at').checked,photo_label:el.querySelector('.pl').value.trim(),text_label:el.querySelector('.tl').value.trim()};
       const{error:e}=await sb.from('products').update(row).eq('id',id);
-      if(e){if(newImageUrl){try{await deleteR2ProductImage(newImageUrl)}catch(cleanErr){console.warn('Could not clean newly uploaded R2 image:',cleanErr)}}throw e}
-      if(newImageUrl&&oldImageUrl&&oldImageUrl!==newImageUrl){
-        try{await deleteR2ProductImage(oldImageUrl);toast(t('savedReplaced'))}
-        catch(cleanErr){toast(t('savedOldKept')+cleanErr.message)}
-      }else toast(f?t('savedPhoto'):t('saved'));
-      if(f)await prod();
-    }catch(e){toast((/descr|column|schema/i.test(e.message||'')?t('v2Err'):'')+(e.message||t('saveErr')))}
+      if(e)throw e;toast(t('saved'));
+    }catch(e){toast((/descr|column|schema|allow_|label/i.test(e.message||'')?t('v5Err')+' ':'')+(e.message||t('saveErr')))}
     finally{btn.disabled=false;btn.textContent=t('save')}};
   document.querySelectorAll('.product').forEach(el=>{
+    draw(el);
+    el.querySelectorAll('.nm,.pc,.bn,.ds,.pl,.tl').forEach(i=>i.oninput=()=>draw(el));el.querySelectorAll('.ap,.at').forEach(i=>i.onchange=()=>draw(el));
     el.querySelector('.sv').onclick=()=>save(el.dataset.id,el);
-    const rm=el.querySelector('.rmph');if(rm)rm.onclick=async()=>{if(!confirm(t('confirmRmPhoto')))return;const old=el.dataset.img||'';
-      const{error}=await sb.from('products').update({img:''}).eq('id',el.dataset.id);if(error)return toast(error.message);
-      try{await deleteR2ProductImage(old)}catch(e){console.warn(e)}toast(t('photoGone'));prod()};
+    el.querySelector('.addph').onchange=async ev=>{const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
+      let L=getL(el);const room=MAXI-L.length;if(room<=0)return toast(t('maxImgs',{n:MAXI}));
+      let n=0;for(const f of files.slice(0,room)){try{toast(t('uploadingN',{a:++n,b:Math.min(files.length,room)}));const u=await uploadProductImage(f);L=[...L,u];if(!(await persist(el,L))){try{await deleteR2ProductImage(u)}catch(x){}break}}catch(e){toast(e.message);break}}
+      if(files.length>room)toast(t('maxImgs',{n:MAXI}))};
     el.querySelector('.del').onclick=async()=>{
-      const id=el.dataset.id,name=el.querySelector('.nm').value,imageUrl=el.dataset.img||'';
+      const id=el.dataset.id,name=el.querySelector('.nm').value,L=getL(el);
       if(!confirm(t('confirmDel',{name})))return;
       const delBtn=el.querySelector('.del');delBtn.disabled=true;delBtn.textContent=t('removing');
       const{error:dbError}=await sb.from('products').delete().eq('id',id);
       if(dbError){toast(t('delErr')+dbError.message);delBtn.disabled=false;delBtn.textContent=t('remove');return}
-      if(imageUrl){try{await deleteR2ProductImage(imageUrl);toast(t('delFull'))}catch(cleanErr){toast(t('delPhotoLeft')+cleanErr.message)}}
-      else toast(t('delDone'));
+      let left=0;for(const u of L){try{await deleteR2ProductImage(u)}catch(cleanErr){left++}}
+      toast(left?t('delPhotoLeft'):(L.length?t('delFull'):t('delDone')));
       await prod()}});
   $('new').onclick=async()=>{const id=Date.now()%1e9,{error}=await sb.from('products').insert({id,name:'—',cat:'Accessories',price:0,active:true});error?toast(error.message):prod()}}
 
@@ -772,7 +821,17 @@ async function page(){
   const{data}=await sb.from('settings').select('*');const m=Object.fromEntries((data||[]).map(r=>[r.key,r.value]));const v=(k,d='')=>m[k]??d;
   const sec=(ti,body)=>`<details class="item" open><summary style="cursor:pointer;font-weight:800;font-size:16px">${ti}</summary><div style="display:grid;gap:12px;margin-top:14px">${body}</div></details>`;
   const fontSel=(k,list,def)=>`<label class="lbl">${t(k)}<select data-k="${k}" data-font="1"><option value="">${t('fontDef')}</option>${list.map(f=>`<option ${v(k)===f?'selected':''}>${f}</option>`).join('')}</select></label>`;
-  $('v').innerHTML=
+    const BADGE_ICONS=['check','truck','lock','gift','heart','spark','star','shield','clock','box','pen','bag'];
+  const BADGE_EMO={check:'✔',truck:'🚚',lock:'🔒',gift:'🎁',heart:'❤',spark:'✨',star:'⭐',shield:'🛡',clock:'⏱',box:'📦',pen:'✏',bag:'🛍'};
+  const PRESET=[{i:'lock',t:'Secure checkout',on:1},{i:'truck',t:'Free shipping · USA',on:1},{i:'shield',t:'1-year warranty',on:1},{i:'star',t:'Satisfaction guaranteed',on:1},{i:'clock',t:'Fast customer support',on:1},{i:'gift',t:'Made to order',on:1}];
+  let BG=[];try{BG=JSON.parse(v('badges','null'))||[]}catch(e){BG=[]}if(!Array.isArray(BG))BG=[];
+  const secBadges=sec(t('secBadges'),`<p class="mu" style="margin:0">${esc(t('badgesHint'))}</p><div id="bgl"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g sm" id="bga" type="button">+ ${t('addBadge')}</button><button class="btn g sm" id="bgp" type="button">${t('badgePreset')}</button><button class="btn g sm" id="bgr" type="button">${t('badgeReset')}</button></div><input type="hidden" data-k="badges" id="bgv" value="${esc(v('badges'))}">`);
+  const agentOn=v('agent_online')==='1';
+  const secAgent=sec(t('secAgent'),`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn ${agentOn?'':'g'}" id="agt" type="button">${agentOn?'🟢 '+t('agentOnL'):'⚪ '+t('agentOffL')}</button><span class="mu" id="agh">${esc(t(agentOn?'agentOnHint':'agentOffHint'))}</span></div><input type="hidden" data-k="agent_online" id="agv" value="${agentOn?'1':'0'}">
+   <label class="lbl">${t('agentName')}<input data-k="agent_name" value="${esc(v('agent_name'))}" placeholder="Touli"></label>
+   <label class="lbl">${t('agentMsg')}<textarea data-k="agent_msg" rows="2" placeholder="${esc(t('agentMsgPh'))}">${esc(v('agent_msg'))}</textarea></label>
+   <label class="lbl">${t('agentOffMsg')}<textarea data-k="agent_off_msg" rows="2" placeholder="${esc(t('agentOffMsgPh'))}">${esc(v('agent_off_msg'))}</textarea></label><p class="mu" style="margin:0">${esc(t('agentHint'))}</p>`);
+  const FORM=
   sec(t('secTexts'),KEYS.map(([k,l])=>`<label class="lbl">${esc(t(l))}<input data-k="${k}" value="${esc(v(k))}"></label>`).join('')+`<p class="mu" style="margin:0">${esc(t('announceHint'))}</p>`)+
   sec(t('heroImg'),`<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${v('hero_img')?`<img src="${esc(v('hero_img'))}" style="width:120px;height:90px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">`:''}<input type="file" id="hup" accept="image/jpeg,image/png,image/webp" style="flex:1;min-width:180px;width:auto">${v('hero_img')?`<button class="btn r sm" id="hrm">${t('rmPhoto')}</button>`:''}</div>`)+
   sec(t('secColors'),`<div class="form3">${COLORS.map(([k,d])=>`<label class="lbl">${t(k)}<span style="display:flex;gap:8px"><input type="color" data-k="${k}" value="${esc(v(k,d))}" style="width:56px;height:42px;padding:2px"><button class="btn g sm" data-rc="${k}" data-d="${d}">${t('resetDef')}</button></span></label>`).join('')}</div>`)+
@@ -783,13 +842,42 @@ async function page(){
    <div style="display:flex;gap:14px;align-items:center"><div id="ap" style="width:90px;height:60px;border-radius:12px;background:linear-gradient(135deg,var(--ac2),var(--ac))"></div><button class="btn g sm" id="rp">${t('replay')}</button></div>`)+
   sec(t('secEmail'),`<div class="form3">${fontSel('e_font',MAIL_FONTS)}<label class="lbl">${t('e_head')}<input type="color" data-k="e_head" value="${esc(v('e_head','#ff7900'))}" style="width:56px;height:42px;padding:2px"></label><label class="lbl">${t('e_btn')}<input type="color" data-k="e_btn" value="${esc(v('e_btn','#ff7900'))}" style="width:56px;height:42px;padding:2px"></label></div>
    <label class="lbl">${t('e_lead')}<input data-k="e_lead" value="${esc(v('e_lead'))}"></label><label class="lbl">${t('e_foot')}<input data-k="e_foot" value="${esc(v('e_foot'))}"></label><p class="mu" style="margin:0">${esc(t('e_hint'))}</p>`)+
+  secBadges+secAgent+
   `<div style="position:sticky;bottom:${innerWidth<=860?'86px':'14px'};text-align:right"><button class="btn" id="sp">${t('saveAll')}</button></div>`;
+  $('headact').innerHTML=`<button class="btn g sm" id="pvt" type="button"></button>`;
+  $('v').innerHTML=`<div class="pgsplit"><div class="pgform">${FORM}</div><aside class="pvpane" id="pvp" data-dev="phone"><div class="pvbar"><b>${t('livePrev')}</b><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-dev="phone" type="button">📱</button><button class="btn g sm" data-dev="desk" type="button">🖥</button><button class="btn g sm" id="pvr" type="button">↻</button></span></div><div class="pvframe"><iframe id="pf" src="/?preview=1" title="preview" loading="lazy"></iframe></div></aside></div>`;
   // live previews
   const prevFont=()=>{const f=document.querySelector('[data-k=f_body]').value,h=document.querySelector('[data-k=f_head]').value;[f,h].forEach(loadFont);$('fp').style.fontFamily=`'${h||f||'DM Sans'}',sans-serif`};
   document.querySelectorAll('[data-k=f_body],[data-k=f_head]').forEach(s=>s.onchange=prevFont);prevFont();
   const play=()=>{const fr={up:'translateY(26px)',down:'translateY(-26px)',left:'translateX(-44px)',right:'translateX(44px)',fade:'none',zoom:'scale(.9)'}[$('s_type').value];$('ap').animate([{opacity:0,transform:fr},{opacity:1,transform:'none'}],{duration:+$('s_dur').value,easing:'cubic-bezier(.22,1,.36,1)'})};
   $('rp').onclick=play;$('s_type').onchange=play;$('s_dur').oninput=()=>{$('s_dv').textContent=$('s_dur').value};$('s_dur').onchange=play;
   document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{document.querySelector(`[data-k=${b.dataset.rc}]`).value=b.dataset.d});
+    // ---- badges editor
+  const drawBg=()=>{$('bgl').innerHTML=BG.map((b,i)=>`<div class="bgrow"><input type="checkbox" data-bi="${i}" data-f="on" ${b.on===false||b.on===0?'':'checked'} aria-label="on"><select data-bi="${i}" data-f="i">${BADGE_ICONS.map(k=>`<option value="${k}" ${b.i===k?'selected':''}>${BADGE_EMO[k]} ${k}</option>`).join('')}</select><input data-bi="${i}" data-f="t" value="${esc(b.t||'')}" maxlength="60" placeholder="${esc(t('badgeText'))}"><button class="btn r sm" type="button" data-bd="${i}">✕</button></div>`).join('')||`<span class="mu">${esc(t('noBadges'))}</span>`;
+    $('bgv').value=BG.length?JSON.stringify(BG):'';
+    $('bgl').querySelectorAll('[data-bi]').forEach(el=>el.oninput=el.onchange=()=>{const b=BG[+el.dataset.bi];b[el.dataset.f]=el.type==='checkbox'?(el.checked?1:0):el.value;$('bgv').value=JSON.stringify(BG);sendPrev()});
+    $('bgl').querySelectorAll('[data-bd]').forEach(el=>el.onclick=()=>{BG.splice(+el.dataset.bd,1);drawBg();sendPrev()})};
+  $('bga').onclick=()=>{if(BG.length>=12)return;BG.push({i:'check',t:'',on:1});drawBg();sendPrev();const r=$('bgl').querySelectorAll('input[data-f=t]');r[r.length-1]&&r[r.length-1].focus()};
+  $('bgp').onclick=()=>{BG=PRESET.map(x=>({...x}));drawBg();sendPrev()};
+  $('bgr').onclick=()=>{BG=[];drawBg();sendPrev()};
+  drawBg();
+  // ---- online agent: saved right away so customers see it at once
+  $('agt').onclick=async()=>{const on=$('agv').value!=='1';const{error}=await sb.from('settings').upsert({key:'agent_online',value:on?'1':'0'});if(error)return toast(error.message);
+    $('agv').value=on?'1':'0';$('agt').className='btn '+(on?'':'g');$('agt').textContent=on?'🟢 '+t('agentOnL'):'⚪ '+t('agentOffL');$('agh').textContent=t(on?'agentOnHint':'agentOffHint');toast(on?t('agentNowOn'):t('agentNowOff'));sendPrev()};
+  // ---- live preview of the real store
+  const pf=$('pf'),pane=$('pvp');
+  function fit(){if(!pf||pane.classList.contains('off'))return;const phone=pane.dataset.dev==='phone',W=phone?390:1200,box=pane.querySelector('.pvframe'),k=Math.min(1,box.clientWidth/W),H=Math.max(420,Math.round((innerWidth>=1180?innerHeight-170:innerHeight*.7)));
+    pf.style.width=W+'px';pf.style.height=Math.round(H/k)+'px';pf.style.transform=`scale(${k})`;box.style.height=H+'px';box.style.display='flex';box.style.justifyContent='center'}
+  function sendPrev(){if(!$('pf'))return;const o={};document.querySelectorAll('#v [data-k]').forEach(i=>{o[i.dataset.k]=i.type==='checkbox'?(i.checked?'1':'0'):i.value});try{$('pf').contentWindow.postMessage({type:'touli-preview',settings:o},location.origin)}catch(e){}}
+  let pt;const later=()=>{clearTimeout(pt);pt=setTimeout(sendPrev,250)};
+  $('v').oninput=$('v').onchange=later;
+  window.onmessage=e=>{if(e.origin===location.origin&&e.data&&e.data.type==='touli-preview-ready')sendPrev()};
+  pf.onload=()=>setTimeout(sendPrev,400);
+  pane.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{pane.dataset.dev=b.dataset.dev;pane.querySelectorAll('[data-dev]').forEach(x=>x.classList.toggle('g',x!==b));fit()});
+  $('pvt').onclick=()=>{pane.classList.toggle('off');$('pvt').textContent=pane.classList.contains('off')?t('showPrev'):t('hidePrev');fit();sendPrev()};
+  $('pvr').onclick=()=>{pf.src=pf.src};
+  if(innerWidth<1180)pane.classList.add('off');$('pvt').textContent=pane.classList.contains('off')?t('showPrev'):t('hidePrev');
+  addEventListener('resize',fit);fit();
   $('sp').onclick=async()=>{const rows=[...document.querySelectorAll('[data-k]')].map(i=>({key:i.dataset.k,value:i.type==='checkbox'?(i.checked?'1':'0'):i.value}));const{error}=await sb.from('settings').upsert(rows);toast(error?error.message:t('siteSaved'))};
   const setHero=async(url)=>{const old=v('hero_img');const{error}=await sb.from('settings').upsert({key:'hero_img',value:url});if(error)throw error;if(old&&old!==url)try{await deleteR2ProductImage(old)}catch(e){console.warn(e)}};
   $('hup').onchange=async()=>{const f=$('hup').files[0];if(!f)return;try{toast(t('saving'));await setHero(await uploadProductImage(f));toast(t('photoSet'));page()}catch(e){toast(e.message)}};

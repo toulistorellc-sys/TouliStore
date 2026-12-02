@@ -157,6 +157,7 @@ h1,h2,h3{font-family:Manrope,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
 .cform{display:grid;gap:10px;margin:14px 0}.cform input,.cform select,.cform textarea{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;width:100%}.cform textarea{min-height:110px;resize:vertical}
 .steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:10px}.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;line-height:1.5}.steps li:before{content:counter(s);background:var(--orange);color:#fff;font-weight:800;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:none;font-size:13px}
 /* AI assistant */
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#aaa;vertical-align:middle}.dot.on{background:#22c55e;box-shadow:0 0 0 3px #22c55e33}
 #aiFab{position:fixed;right:18px;bottom:18px;z-index:45;display:flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:13px 20px;background:linear-gradient(135deg,#ff8a1f,#ff6a00);color:#fff;font-weight:800;box-shadow:0 10px 30px #ff79004d;transition:.2s}#aiFab:hover{transform:translateY(-2px)}#aiFab .ic{width:20px;height:20px}
 #aiBox{position:fixed;right:18px;bottom:18px;z-index:46;width:min(390px,calc(100vw - 24px));height:min(600px,calc(100vh - 36px));background:#fff;border-radius:22px;box-shadow:0 24px 70px #1a12062e,0 0 0 1px #eee6da;display:none;flex-direction:column;overflow:hidden}#aiBox.open{display:flex}
 .aih{background:linear-gradient(135deg,#ff8a1f,#ff6a00);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}.aih .av{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--orange);display:flex;align-items:center;justify-content:center}.aih b{display:block}.aih small{opacity:.9}.aih button{margin-left:auto;background:#ffffff33;border:0;border-radius:50%;width:32px;height:32px;color:#fff;font-size:18px}
@@ -291,7 +292,7 @@ html{scroll-behavior:smooth}
 <symbol id="i-fb" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></symbol>
 <symbol id="i-tt" viewBox="0 0 24 24"><path d="M14 3v11.500a3.500 3.500 0 1 1-3.500-3.500M14 3c.5 3 2.500 4.500 5 4.500"/></symbol>
 <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
-<symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
 </defs></svg>
 
 <div id="announce" hidden></div>
@@ -374,11 +375,12 @@ try{JSON.parse(localStorage.getItem('touliProducts')||'[]').forEach(s=>{let p=pr
 const SB=(window.TOULI_CONFIG||{}),SB_OK=/^https:\/\/[^\s]+\.supabase\.co$/i.test(String(SB.supabaseUrl||''))&&String(SB.supabaseAnonKey||'').length>20;
 let SET={};
 const sbFetch=(path,opt={})=>fetch(SB.supabaseUrl+'/rest/v1/'+path,{...opt,headers:{apikey:SB.supabaseAnonKey,'Content-Type':'application/json',...(opt.headers||{})}});
-function sbBlank(r){return{id:r.id,name:r.name,cat:r.cat||'Accessories',price:Number(r.price)||0,bonus:r.bonus||'',img:r.img||'',desc:'',colors:[],shape:'round',det:['Made to order','Personalized for you']}}
+function sbBlank(r){return{gallery:Array.isArray(r.images)?r.images:[],noPhoto:r.allow_photo===false,noText:r.allow_text===false,photoLabel:r.photo_label||'',textLabel:r.text_label||'',id:r.id,name:r.name,cat:r.cat||'Accessories',price:Number(r.price)||0,bonus:r.bonus||'',img:r.img||'',desc:'',colors:[],shape:'round',det:['Made to order','Personalized for you']}}
 async function sbSync(){
   if(!SB_OK)return;
   try{
-    let [pr,st]=await Promise.all([sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock&order=id'),sbFetch('settings?select=key,value')]);
+    let [pr,st]=await Promise.all([sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock,images,allow_photo,allow_text,photo_label,text_label&order=id'),sbFetch('settings?select=key,value')]);
+    if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock&order=id');   // before V5
     if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active&order=id');   // older database without new columns
     let changed=false;
     if(pr.ok){let rows=await pr.json();if(Array.isArray(rows))rows=rows.filter(r=>r.stock==null||Number(r.stock)>0);   // sold out = hidden
@@ -387,11 +389,15 @@ async function sbSync(){
         for(let i=products.length-1;i>=0;i--)if(!ids.has(products[i].id)){products.splice(i,1);changed=true}   // deleted or switched off in admin
         rows.forEach(r=>{const id=Number(r.id);let p=products.find(x=>x.id===id);
           if(!p){p=sbBlank({...r,id});products.push(p);changed=true}
-          else{if(r.name)p.name=r.name;if(r.cat&&r.cat!=='Lòt')p.cat=r.cat;if(r.img)p.img=r.img;p.price=Number(r.price)||p.price;p.bonus=r.bonus||'';if(r.descr)p.desc=r.descr;changed=true}});
+          else{if(r.name)p.name=r.name;if(r.cat&&r.cat!=='Lòt')p.cat=r.cat;if(r.img)p.img=r.img;p.price=Number(r.price)||p.price;p.bonus=r.bonus||'';if(r.descr)p.desc=r.descr;
+            p.gallery=Array.isArray(r.images)?r.images.filter(u=>typeof u==='string'&&/^https?:\/\//.test(u)):[];
+            if(r.allow_photo===false)p.noPhoto=true;else if(r.allow_photo===true)p.noPhoto=false;
+            if(r.allow_text===false)p.noText=true;else if(r.allow_text===true)p.noText=false;
+            if(r.photo_label)p.photoLabel=r.photo_label;if(r.text_label)p.textLabel=r.text_label;changed=true}});
       }}
-    if(st.ok){const rows=await st.json();if(Array.isArray(rows)){rows.forEach(r=>{SET[r.key]=r.value});
+    if(st.ok){const rows=await st.json();if(Array.isArray(rows)){rows.forEach(r=>{if(!(window.__prev&&r.key in window.__prev))SET[r.key]=r.value});
       const a=document.getElementById('announce');if(a){a.textContent=SET.announce||'';a.hidden=!SET.announce}
-      applyTheme();changed=true}}
+      applyTheme();try{renderChrome()}catch(e){}changed=true}}
     if(changed&&!/^#\/checkout/.test(location.hash))route();
   }catch(e){console.warn('Supabase sync skipped:',e&&e.message||e)}
 }
@@ -418,7 +424,7 @@ function applyTheme(){
 function sbVisit(){if(!SB_OK)return;try{if(sessionStorage.getItem('touliVisit'))return;sessionStorage.setItem('touliVisit','1')}catch(e){}
   sbFetch('page_views',{method:'POST',headers:{Prefer:'return=minimal'},keepalive:true,body:JSON.stringify({path:location.pathname||'/'})}).catch(()=>{})}
 function sbOrder(o){if(!SB_OK)return;
-  const items=(o.items||[]).map(it=>JSON.parse(JSON.stringify(it,(k,v)=>typeof v==='string'&&v.length>500?'[photo]':v)));
+  const items=(o.items||[]).map(it=>JSON.parse(JSON.stringify(it,(k,v)=>typeof v==='string'&&v.length>500&&!(/^data:image\//.test(v)&&v.length<400000)?'[photo]':v)));
   const row={id:o.id,total:o.total,status:'nouvo',method:o.method||'',customer:o.addr||{},items,meta:{sub:o.sub,ship:o.ship,tax:o.tax||0,paypal:o.pp||'',service:o.service||'',email:o.email||''}};
   sbFetch('orders',{method:'POST',headers:{Prefer:'return=minimal'},keepalive:true,body:JSON.stringify(row)}).then(r=>{if(!r.ok)console.warn('Order not saved to Supabase',r.status)}).catch(()=>{})}
 
@@ -449,6 +455,13 @@ const total=()=>cart.reduce((a,b)=>a+b.price*b.qty,0);
 const count=()=>cart.reduce((a,b)=>a+b.qty,0);
 let draft={};   // current customizer state
 
+
+/* ===== badges + live agent (editable in admin) ===== */
+const BADGE_ICONS=['check','truck','lock','gift','heart','spark','star','shield','clock','box','pen','bag'];
+const DEF_BADGES=[{i:'spark',t:'Made personal'},{i:'truck',t:'Free shipping · USA'},{i:'lock',t:'Secure checkout'},{i:'heart',t:'Thoughtful gifts'}];
+function getBadges(){try{const b=JSON.parse(SET.badges||'null');if(Array.isArray(b))return b.filter(x=>x&&x.t&&x.on!==false&&x.on!==0).slice(0,12).map(x=>({i:BADGE_ICONS.includes(x.i)?x.i:'check',t:String(x.t).slice(0,60)}))}catch(e){}return null}
+const agentOn=()=>SET.agent_online==='1';
+
 /* ================= CHROME ================= */
 function renderChrome(){
  document.documentElement.lang=lang;$('sq').placeholder=t('search');
@@ -463,7 +476,7 @@ function renderChrome(){
  <div><h4>Customer service</h4><a href="#/page/warranty">Ring warranty &amp; returns</a><a href="#/page/shipping">Shipping &amp; delivery</a><a href="#/page/returns">Returns &amp; refunds</a><a href="#/page/custom">Custom orders</a><a href="#/page/faq">FAQ</a><a href="#/orders">Track your order</a></div>
  <div><h4>Touli Store</h4><a href="#/page/about">About us</a><a href="#/page/contact">Contact</a><a href="#/page/privacy">Privacy policy</a><a href="#/page/terms">Terms of service</a></div>
  <div><h4>${A('needHelp')}</h4><a href="#/page/contact">${A('contactUs')} →</a><a href="#/page/help">${t('help')}</a><a href="#" class="fai" onclick="aiOpen('person');return false">${ic('spark')} ${A('talkAI')}</a></div></div>
- <div class="fbadges"><span>${ic('check')} 1-year ring warranty</span><span>${ic('truck')} ${t('freeUS')}</span><span>${ic('lock')} ${A('secureB')}</span><span>${ic('gift')} ${A('madeB')}</span><span>${ic('heart')} ${A('loveB')}</span></div>
+ <div class="fbadges">${getBadges()?getBadges().map(b=>`<span>${ic(b.i)} ${esc(b.t)}</span>`).join(''):`<span>${ic('check')} 1-year ring warranty</span><span>${ic('truck')} ${t('freeUS')}</span><span>${ic('lock')} ${A('secureB')}</span><span>${ic('gift')} ${A('madeB')}</span><span>${ic('heart')} ${A('loveB')}</span>`}</div>
  <div class="fend"><div class="soc"><a href="#" aria-label="Instagram">${ic('ig')}</a><a href="#" aria-label="Facebook">${ic('fb')}</a><a href="#" aria-label="TikTok">${ic('tt')}</a></div><img class="flogo" src="assets/logo.png" alt="Touli Store"><div>© 2023–${new Date().getFullYear()} Touli Store. Made with care. Made personal. · <a href="#" onclick="openAdmin();return false" style="color:#9aa3b5">Store editor</a></div></div>`;
 }
 function setLang(l){lang=l;if($('aiFab')){$('aiFab').querySelector('span').textContent=A('fab');$('aiBox').dataset.l=''}localStorage.setItem('toulilang',l);$('langmenu').classList.remove('open');renderChrome();route()}
@@ -496,7 +509,7 @@ function pgHome(){setTitle('');
  let tile=(c,idx)=>{let ps=products.filter(p=>p.cat===c).concat(products).slice(0,4);return `<a class="catcard" href="#/shop?cat=${c}"><h3>${c}</h3><div class="imgs">${ps.map(p=>`<img src="${p.img}" alt="" onerror="this.style.opacity=.15">`).join('')}</div><span>Shop ${c} ›</span></a>`};
  $('app').innerHTML=`<section class="hero"><div class="hero-in"><div><div class="eyebrow">${SET.hero_eyebrow?esc(SET.hero_eyebrow):'YOUR IDEAS. YOUR STYLE. YOUR STORE.'}</div><h1>${SET.banner_title?esc(SET.banner_title):'Make every gift <span>personal.</span>'}</h1><p>${SET.banner_sub?esc(SET.banner_sub):'Custom creations for the moments, people and brands that matter. Pick a product, choose your style, add your photo and name — and see it before you order.'}</p><a class="btn" href="#/shop">${SET.hero_btn?esc(SET.hero_btn):'Explore the collection →'}</a></div><div class="hero-art">${/^https?:\/\//.test(SET.hero_img||'')?`<img src="${esc(SET.hero_img)}" alt="" style="grid-column:1/-1;max-width:100%">`:'<img src="assets/mug.jpg" alt=""><img src="assets/canvas.jpg" alt=""><img src="assets/tumbler.jpg" alt="">'}</div></div></section>
  <div class="wrap"><div class="cats">${['Drinkware','Apparel','Prints','Accessories'].map(tile).join('')}</div>
- <div class="trust"><div>${ic('spark')}Made personal</div><div>${ic('truck')}${t('freeUS')}</div><div>${ic('lock')}Secure checkout</div><div>${ic('heart')}Thoughtful gifts</div></div>
+ <div class="trust">${(getBadges()||[{i:'spark',t:'Made personal'},{i:'truck',t:t('freeUS')},{i:'lock',t:'Secure checkout'},{i:'heart',t:'Thoughtful gifts'}]).map(b=>`<div>${ic(b.i)}${esc(b.t)}</div>`).join('')}</div>
  <div class="ringband"><div class="sechead"><div><h2>Custom rings · Bagy</h2><p>Engraved with a name, date or photo — in gold, silver or rose gold.</p></div><a href="#/shop?cat=Rings">${t('viewAll')} ›</a></div><div class="grid">${products.filter(p=>p.id===16).map(card).join('')}</div></div>
  <div class="shipbar">${ic('truck')}<b>${t('promoShort')}</b><span>${t('freeUS')}</span></div>
  <div class="sechead"><h2>Best gifts to personalize</h2><a href="#/shop">${t('viewAll')} ›</a></div><div class="grid">${products.slice(0,8).map(card).join('')}</div>
@@ -533,7 +546,7 @@ function pgProduct(id){let p=products.find(x=>x.id===id);if(!p)return pgHome();s
  ${p.sizes?`<div class="opt"><label>${p.sizeLabel||t('size')}</label><div class="chips">${p.sizes.map((s,i)=>`<button type="button" data-s="${i}" onclick="pick('size',${i})">${s[0]}${s[1]?` <span class="small">+${money(s[1])}</span>`:''}</button>`).join('')}</div></div>`:''}
  ${p.ring?ringGuide():''}
  ${(p.extra||[]).map(e=>e.opts?`<div class="opt"><label>${e.label}</label><select class="field" onchange="draft.x['${e.k}']=this.value;upd();drawPrev()">${e.opts.map(o=>`<option value="${esc(o[0])}">${esc(o[0])}${o[1]?' (+'+money(o[1])+')':''}</option>`).join('')}</select></div>`:`<div class="opt"><label>${e.label} <span>(optional)</span></label><input class="field" maxlength="${e.max||30}" placeholder="${esc(e.ph||'')}" oninput="draft.x['${e.k}']=this.value"></div>`).join('')}
- <div class="opt"><label>${p.textLabel||t('yourText')}${/optional/i.test(p.textLabel||'')||p.ring?'':' <span>(optional)</span>'}</label>${p.ring?`<input class="field" maxlength="${p.textMax||20}" onkeydown="if(event.key==='Enter'){event.preventDefault();addDraft()}" oninput="draft.text=this.value;drawPrev()" placeholder="${esc(p.textPh||'')}">`:`<textarea class="field" maxlength="80" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();addDraft()}" oninput="draft.text=this.value;drawPrev()" placeholder="e.g. Happy Birthday Vanessa 🎉"></textarea>`}</div>
+ ${p.noText?'':''}<div class="opt" ${p.noText?'style="display:none"':''}><label>${p.textLabel||t('yourText')}${/optional/i.test(p.textLabel||'')||p.ring?'':' <span>(optional)</span>'}</label>${p.ring?`<input class="field" maxlength="${p.textMax||20}" onkeydown="if(event.key==='Enter'){event.preventDefault();addDraft()}" oninput="draft.text=this.value;drawPrev()" placeholder="${esc(p.textPh||'')}">`:`<textarea class="field" maxlength="80" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();addDraft()}" oninput="draft.text=this.value;drawPrev()" placeholder="e.g. Happy Birthday Vanessa 🎉"></textarea>`}</div>
  ${p.noPhoto?'':`<div class="opt"><label>${p.photoLabel||(t('yourPhoto')+' <span>(optional)</span>')}</label><input class="field" type="file" accept="image/*" onchange="onPhoto(this)"></div>`}
  <div class="buybox"><div class="price" id="bprice"></div><p class="green">${ic('truck')} ${t('freeUS')}</p><p class="small">Final design is confirmed with you before printing.</p>
  <div class="row"><span class="qtysel"><button onclick="dq(-1)">−</button><span id="dq">1</span><button onclick="dq(1)">+</button></span></div>
@@ -628,13 +641,15 @@ function ringSVG(p,v,c){
  <rect width="900" height="900" fill="url(#${u}g)"/><g ${tf}>${body}</g>${cap&&v!=='detail'?`<text x="450" y="842" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="28" font-weight="600" fill="#7a6e5d">Inside engraving: “${esc(cap)}”</text>`:''}</svg>`}
 
 const ANG=p=>p.ring?['side','detail']:p.models?['back','front','side']:({1:['side','top'],4:['side','top'],5:['back'],6:['back'],7:['back'],2:['side'],8:['detail']}[p.id]||[]);
-const vlabel=k=>t(({preview:'vPrev',photo:'vPhoto',back:'vBack',front:'vFront',side:'vSide',top:'vTop',detail:'vDetail'})[k]);
+const vlabel=k=>/^g\d+$/.test(k)?'Photo '+(+k.slice(1)+2):t(({preview:'vPrev',photo:'vPhoto',back:'vBack',front:'vFront',side:'vSide',top:'vTop',detail:'vDetail'})[k]);
 function setBrand(b){draft.brand=b;draft.model=modelsFor(b)[0][0];document.querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('on',x.dataset.b===b));$('msel').innerHTML=modelsFor(b).map(m=>`<option>${m[0]}</option>`).join('');gtab(draft.tab||'preview')}
 function gtab(x){draft.tab=x;let p=products.find(q=>q.id===draft.id),g=$('gview');if(!g)return;
  if(x==='photo')g.innerHTML=`<div class="gmain"><img src="${p.img}" alt="${esc(p.name)}"></div>`;
+ else if(/^g\d+$/.test(x))g.innerHTML=`<div class="gmain"><img src="${(p.gallery||[])[+x.slice(1)]||p.img}" alt="${esc(p.name)}" style="cursor:zoom-in" onclick="zoomImg(this.src)"></div>`;
  else if(x==='preview'&&!p.models&&!p.ring){g.innerHTML='<div class="prev" id="prev"></div>';drawShape()}
  else g.innerHTML=`<div class="prev"><span class="vlbl">${vlabel(x)}</span>${p.models?phoneSVG(x==='preview'?'back':x,draft.model,draft):genSVG(p,x,draft)}</div>`;
- let keys=['preview','photo',...ANG(p)];$('thumbs').innerHTML=keys.map(k=>`<button type="button" class="${k===x?'on':''}" aria-label="${vlabel(k)}" title="${vlabel(k)}" onclick="gtab('${k}')">${k==='photo'?`<img src="${p.img}" alt="">`:k==='preview'?(p.models?phoneSVG('back',draft.model,draft):p.ring?genSVG(p,'preview',draft):`<span style="width:70%;height:70%;border-radius:10px;background:${draft.color?CL[draft.color][1]:'#ece6dd'}"></span>`):p.models?phoneSVG(k,draft.model,draft):genSVG(p,k,draft)}</button>`).join('')}
+ let keys=['preview','photo',...(p.gallery||[]).map((u,i)=>'g'+i),...ANG(p)];$('thumbs').innerHTML=keys.map(k=>`<button type="button" class="${k===x?'on':''}" aria-label="${vlabel(k)}" title="${vlabel(k)}" onclick="gtab('${k}')">${k==='photo'?`<img src="${p.img}" alt="">`:/^g\d+$/.test(k)?`<img src="${p.gallery[+k.slice(1)]}" alt="">`:k==='preview'?(p.models?phoneSVG('back',draft.model,draft):p.ring?genSVG(p,'preview',draft):`<span style="width:70%;height:70%;border-radius:10px;background:${draft.color?CL[draft.color][1]:'#ece6dd'}"></span>`):p.models?phoneSVG(k,draft.model,draft):genSVG(p,k,draft)}</button>`).join('')}
+function zoomImg(u){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:20px';d.innerHTML='<img src="'+esc(u)+'" style="max-width:100%;max-height:100%;border-radius:12px">';d.onclick=()=>d.remove();document.body.appendChild(d)}
 function drawPrev(){gtab(draft.tab||'preview')}
 function drawShape(){let el=$('prev');if(!el)return;let p=products.find(x=>x.id===draft.id);let bg=draft.color?CL[draft.color][1]:'#ece6dd';
  let fg=draft.color?(DK.includes(draft.color)?'#fff':'#16181d'):'#333';el.style.background='#f3f0ec';
@@ -643,7 +658,7 @@ function onPhoto(inp){let f=inp.files[0];if(!f)return;if(f.size>15e6)return toas
 function addDraft(buy){let p=products.find(x=>x.id===draft.id);
  if(p.ring&&draft.size<0){toast('Please choose your ring size');let el=document.querySelector('[data-s]');el&&el.scrollIntoView({behavior:'smooth',block:'center'});return}
  if(/required/i.test(p.photoLabel||'')&&!draft.photo){toast('Please upload your photo first');return}
- let o={x:Object.fromEntries((p.extra||[]).filter(e=>draft.x[e.k]).map(e=>[e.label,draft.x[e.k]])),tl:p.textLabel||'',sl:p.sizeLabel||'',cl:p.colorLabel||'',key:Date.now()+''+Math.random(),id:p.id,name:p.name,img:p.img,price:unit(),qty:draft.qty,color:draft.color,size:draft.size>=0?p.sizes[draft.size][0]:'',model:draft.model,text:draft.text,photo:draft.photo?'yes':'',thumb:p.ring?ringThumb():draft.photo?thumbOf(draft.photo):''};
+ let o={x:Object.fromEntries((p.extra||[]).filter(e=>draft.x[e.k]).map(e=>[e.label,draft.x[e.k]])),tl:p.textLabel||'',sl:p.sizeLabel||'',cl:p.colorLabel||'',key:Date.now()+''+Math.random(),id:p.id,name:p.name,img:p.img,price:unit(),qty:draft.qty,color:draft.color,size:draft.size>=0?p.sizes[draft.size][0]:'',model:draft.model,text:draft.text,photo:draft.photo||'',thumb:p.ring?ringThumb():draft.photo?thumbOf(draft.photo):''};
  cart.push(o);save('touliCart',cart);$('cn').textContent=count();toast('Added to your cart ✓');if(buy)location.hash='#/cart'}
 function thumbOf(d){return d}
 const ringThumb=()=>{let p=products.find(x=>x.id===draft.id);return 'data:image/svg+xml;utf8,'+encodeURIComponent(ringSVG(p,'preview',draft).replace('<svg ','<svg width="360" height="360" '))}   // already downscaled to 700px
@@ -849,17 +864,24 @@ const aiTx=()=>AI_T[lang]||AI_T.en;
 const AI_KW={order:['track','status','where is','order','kòmand','komand','swiv','pedido','commande'],ship:['ship','deliver','livr','envío','envio','free','gratis','delivery'],returns:['return','refund','damag','retou','rembours','devol','broken','wrong'],custom:['custom','bulk','wedding','business','kantite','espesyal','mayaj','maryaj'],pay:['pay','card','paypal','peman','peye','kat','tarjeta','carte'],person:['person','human','agent','call','phone','talk','pale','moun','telefon','email','contact','imèl','rele','help','èd','ayuda','aide']};
 function aiAdd(html,who){let m=$('aiMsgs');m.insertAdjacentHTML('beforeend',`<div class="aib ${who}">${html}</div>`);m.scrollTop=m.scrollHeight}
 function aiQuick(){let T=aiTx().topics?aiTx():AI_T.en,tp=A('topics');return `<div class="aiq">${Object.keys(tp).map(k=>`<button class="${k==='person'?'p':''}" onclick="aiAsk('${k}')">${tp[k]}</button>`).join('')}</div>`}
-function aiBuild(){$('aiBox').innerHTML=`<div class="aih"><div class="av">${ic('spark')}</div><div><b>${A('title')}</b><small>${A('sub')}</small></div><button onclick="aiClose()" aria-label="Close">×</button></div><div id="aiMsgs"></div><form class="aif" onsubmit="return aiSend(event)"><input id="aiIn" placeholder="${A('ph')}" autocomplete="off"><button aria-label="Send">➤</button></form>`;aiAdd(A('hi'),'bot');aiAdd(aiQuick(),'bot')}
+function aiBuild(){$('aiBox').innerHTML=`<div class="aih"><div class="av">${ic('spark')}</div><div><b>${A('title')}</b><small>${agentOn()?'<i class="dot on"></i> '+(lang==='fr'?'En ligne':lang==='es'?'En línea':'Online')+' · '+(SET.agent_name?esc(SET.agent_name):'Touli'):'<i class="dot"></i> '+(lang==='fr'?'Hors ligne':lang==='es'?'Desconectado':'Offline')}</small></div><button onclick="aiClose()" aria-label="Close">×</button></div><div id="aiMsgs"></div><form class="aif" onsubmit="return aiSend(event)"><input id="aiIn" placeholder="${A('ph')}" autocomplete="off"><button aria-label="Send">➤</button></form>`;aiAdd(agentOn()&&SET.agent_msg?esc(SET.agent_msg):A('hi'),'bot');if(!agentOn()&&SET.agent_off_msg)aiAdd(esc(SET.agent_off_msg),'bot');aiAdd(aiQuick(),'bot')}
 function aiOpen(topic){if(!$('aiMsgs')||$('aiBox').dataset.l!==lang){aiBuild();$('aiBox').dataset.l=lang}
  $('aiBox').classList.add('open');$('aiFab').style.display='none';if(topic)aiAsk(topic,true);else setTimeout(()=>$('aiIn').focus(),50)}
 function aiClose(){$('aiBox').classList.remove('open');$('aiFab').style.display=''}
 function aiPerson(){let a=A('steps');aiAdd(`<h4>${A('personTitle')}</h4>${A('personIntro')}<ol class="steps">${a.map(x=>`<li><span>${x}</span></li>`).join('')}</ol><a class="crow" href="tel:${STORE.tel}">${ic('tel')}<span>${A('call')}<br><small class="muted">${STORE.phone}</small></span></a><a class="crow" href="mailto:${STORE.email}">${ic('mail')}<span>${A('mail')}<br><small class="muted">${STORE.email}</small></span></a><a class="crow" href="#/page/contact" onclick="aiClose()">${ic('pen')}<span>${A('form')}</span></a><a class="crow" href="#/page/help" onclick="aiClose()">${ic('spark')}<span>${A('faq')}</span></a>`,'bot')}
+
+function aiLiveBox(){return `<div class="aiq" style="margin-top:6px"><button class="p" onclick="aiLiveForm()">💬 ${lang==='fr'?'Écrire à une personne':lang==='es'?'Escribir a una persona':'Message a person now'}</button></div>`}
+function aiLiveForm(){aiAdd(`<form onsubmit="return aiLiveSend(event)" style="display:grid;gap:6px"><input class="field" id="alN" placeholder="${lang==='fr'?'Votre nom':lang==='es'?'Tu nombre':'Your name'}" required value="${esc(user?user.name:'')}"><input class="field" id="alE" type="email" placeholder="Email" required value="${esc(user&&user.email?user.email:'')}"><input class="field" id="alO" placeholder="${lang==='fr'?'N° de commande (facultatif)':lang==='es'?'N.º de pedido (opcional)':'Order number (optional)'}"><textarea class="field" id="alM" required placeholder="${lang==='fr'?'Décrivez votre problème':lang==='es'?'Describe tu problema':'Describe your problem'}"></textarea><button class="btn">${lang==='fr'?'Envoyer':lang==='es'?'Enviar':'Send'}</button></form>`,'bot')}
+async function aiLiveSend(e){e.preventDefault();const v=id=>$(id).value.trim(),row={name:v('alN'),email:v('alE'),topic:'Live chat',order_id:v('alO'),body:v('alM')};
+ try{if(SB_OK){const r=await sbFetch('messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)});if(r.ok){fetch('/api/notify-message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row),keepalive:true}).catch(()=>{});e.target.closest('.aib').remove();aiAdd(esc(row.body),'me');aiAdd(lang==='fr'?'Merci ! Nous vous répondons par e-mail très vite.':lang==='es'?'¡Gracias! Te respondemos por correo muy pronto.':'Thank you! We got your message and will reply to your email very soon.','bot');return false}}}catch(x){}
+ location.href=`mailto:${STORE.email}?subject=${encodeURIComponent('Touli Store · Live chat')}&body=${encodeURIComponent(row.body+'\n\n'+row.name+' '+row.email+' '+row.order_id)}`;return false}
+function aiAuto(){if(agentOn())aiAdd((SET.agent_msg?esc(SET.agent_msg):'')+aiLiveBox(),'bot')}
 function aiAsk(k,silent){let tp=A('topics');if(!silent)aiAdd(esc(tp[k]),'me');
- if(k==='person')aiPerson();else aiAdd(A('ans')[k],'bot');
+ if(k==='person'){aiPerson();if(agentOn())aiAdd(aiLiveBox(),'bot')}else{aiAdd(A('ans')[k],'bot');if(['returns','order','custom'].includes(k))aiAuto()}
  aiAdd(A('more')+aiQuick(),'bot')}
 function aiSend(e){e.preventDefault();let i=$('aiIn'),q=i.value.trim();if(!q)return false;i.value='';aiAdd(esc(q),'me');let lq=q.toLowerCase(),best=null,sc=0;
  for(const k in AI_KW){let n=AI_KW[k].filter(w=>lq.includes(w)).length;if(n>sc){sc=n;best=k}}
- if(!best){aiAdd(A('noMatch')+'<div class="aiq" style="margin-top:8px"><button class="p" onclick="aiAsk(\'person\')">'+A('topics').person+'</button></div>','bot')}
+ if(!best){if(agentOn())aiAuto();aiAdd(A('noMatch')+'<div class="aiq" style="margin-top:8px"><button class="p" onclick="aiAsk(\'person\')">'+A('topics').person+'</button></div>','bot')}
  else{if(best==='person')aiPerson();else aiAdd(A('ans')[best],'bot');aiAdd(A('more')+aiQuick(),'bot')}return false}
 async function cSend(e){e.preventDefault();const f=e.target,v=id=>$(id).value.trim();
  const row={name:v('cfn'),email:v('cfe'),topic:$('cft').value,order_id:v('cfo'),body:v('cfm')};
@@ -867,6 +889,12 @@ async function cSend(e){e.preventDefault();const f=e.target,v=id=>$(id).value.tr
  const body=`Name: ${row.name}\nEmail: ${row.email}\nOrder #: ${row.order_id||'-'}\n\n${row.body}`;
  location.href=`mailto:${STORE.email}?subject=${encodeURIComponent('Touli Store · '+row.topic)}&body=${encodeURIComponent(body)}`;toast('Opening your email app…');return false}
 document.body.insertAdjacentHTML('beforeend',`<button id="aiFab" onclick="aiOpen()" aria-label="Ask Touli AI">${ic('spark')}<span>${A('fab')}</span></button><div id="aiBox" role="dialog" aria-label="Assistant"></div>`);
+
+
+/* ===== live preview (admin editor iframe) ===== */
+if(new URLSearchParams(location.search).has('preview')){addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(!d||d.type!=='touli-preview'||typeof d.settings!=='object')return;
+ window.__prev=Object.assign(window.__prev||{},d.settings);Object.assign(SET,d.settings);const a=document.getElementById('announce');if(a){a.textContent=SET.announce||'';a.hidden=!SET.announce}applyTheme();if(!/^#\/checkout/.test(location.hash))route();renderChrome()});
+ parent.postMessage({type:'touli-preview-ready'},location.origin)}
 
 renderChrome();route();sbSync();sbVisit();setTimeout(oneTap,1500);
 </script>
