@@ -426,7 +426,8 @@ function applyCfg(p,c){
       const opts=(Array.isArray(e.opts)?e.opts:[]).filter(o=>o&&String(o.label||'').trim()).slice(0,60).map(o=>{const a=[S(o.label,60).trim(),N(o.price)];if(/^#[0-9a-f]{6}$/i.test(o.hex||''))a.push(o.hex);return a});
       return opts.length?{k,label,opts}:null}).filter(Boolean)}
   if(c.textMax)p.textMax=Math.min(200,Math.max(1,+c.textMax||20));
-  if('textPh' in c)p.textPh=S(c.textPh,80)}
+  if('textPh' in c)p.textPh=S(c.textPh,80);
+  if('shipText' in c)p.shipText=S(c.shipText,160).trim()}
 
 /* ================= APPS (installed from Admin > Apps; values come from the settings table) ================= */
 const appOn=id=>SET['app_'+id]==='1',appV=(id,k)=>String(SET['app_'+id+'_'+k]||'').trim();
@@ -603,7 +604,7 @@ function pgProduct(id){let p=products.find(x=>x.id===id);if(!p)return pgHome();s
  ${(p.extra||[]).map(e=>e.opts?`<div class="opt"><label>${esc(e.label)}</label><select class="field" onchange="draft.x['${e.k}']=this.value;upd();drawPrev()">${e.opts.map(o=>`<option value="${esc(o[0])}">${esc(o[0])}${o[1]?' (+'+money(o[1])+')':''}</option>`).join('')}</select></div>`:`<div class="opt"><label>${esc(e.label)} ${e.req?'':'<span>(optional)</span>'}</label><input class="field" maxlength="${e.max||30}" placeholder="${esc(e.ph||'')}" oninput="draft.x['${e.k}']=this.value"></div>`).join('')}
  ${p.noText?'':''}<div class="opt" ${p.noText?'style="display:none"':''}><label>${p.textLabel||t('yourText')}${/optional/i.test(p.textLabel||'')||p.ring?'':' <span>(optional)</span>'}</label>${p.ring?`<input class="field" maxlength="${p.textMax||20}" onkeydown="if(event.key==='Enter'){event.preventDefault();addDraft()}" oninput="draft.text=this.value;drawPrev()" placeholder="${esc(p.textPh||'')}">`:`<textarea class="field" maxlength="80" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();addDraft()}" oninput="draft.text=this.value;drawPrev()" placeholder="e.g. Happy Birthday Vanessa 🎉"></textarea>`}</div>
  ${p.noPhoto?'':`<div class="opt"><label>${p.photoLabel||(t('yourPhoto')+' <span>(optional)</span>')}</label><input class="field" type="file" accept="image/*" onchange="onPhoto(this)"></div>`}
- <div class="buybox"><div class="price" id="bprice"></div><p class="green">${ic('truck')} ${t('freeUS')}</p><p class="small">Final design is confirmed with you before printing.</p>
+ <div class="buybox"><div class="price" id="bprice"></div><p class="green">${ic('truck')} ${t('freeUS')}</p>${p.shipText?`<p class="small">📦 ${esc(p.shipText)}</p>`:''}${p.noText&&p.noPhoto&&!(p.extra||[]).some(e=>!e.opts)?'':'<p class="small">Final design is confirmed with you before printing.</p>'}
  <div class="row"><span class="qtysel"><button onclick="dq(-1)">−</button><span id="dq">1</span><button onclick="dq(1)">+</button></span></div>
  <button class="btn block" onclick="addDraft()">${ic('cart')} ${t('addCart')}</button><button class="btn dark block" style="margin-top:8px" onclick="addDraft(true)">${t('buyNow')}</button><div class="secure">${ic('lock')} ${t('secure')}</div></div></div></div>
  <div class="card tabs-sec"><h3>${t('desc')}</h3><ul class="det">${p.det.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>

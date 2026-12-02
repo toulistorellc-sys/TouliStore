@@ -43,3 +43,17 @@ Peze "Enstale" sou yon kat, ranpli paramèt yo, Sove, epi rafrechi boutik la. "D
   - Tradiksyon: deja enkli (Anglè, Panyòl, Fransè).
 Pwochen (poko bati): Avi kliyan reyèl, Newsletter, Pakè, Enprime sou demann.
 Apps ki bezwen kont ekstèn (Google, Pinterest, Meta, Klaviyo) mande ou kreye kont lan chak sèvis la anvan.
+
+=====================================================================
+DROPSHIPPING (V9)
+1) Supabase > SQL Editor > kouri SUPABASE-UPDATE-V9.sql (apre V8). Li kreye yon tab PRIVE (product_sources):
+   vizitè sit la pa janm ka wè founisè a, lyen an, ni kou a.
+2) Admin > Pwodwi > chak pwodwi gen yon seksyon "Livrezon / Dropshipping":
+   - "Kilès ki fè l?": "Mwen menm mwen fè l" (pwodwi pèsonalize ou) OSWA "Founisè a voye l (dropship)".
+   - Si dropship: non founisè, lyen pwodwi a, kou ou, nòt prive. Admin lan kalkile pwofi a (pri vant − kou).
+   - "Tèks livrezon" (piblik): pa egzanp "Li soti bò patnè nou an · 7–14 jou ouvrab". Kliyan an wè l sou paj pwodwi a.
+   - Ou mete pri ou ak foto pa w. Ou ka fè sa sou NENPOT pwodwi.
+   - Si pwodwi a pa pèsonalize, dekòche "kliyan voye foto" ak "kliyan ekri tèks" nan seksyon Pèsonalizasyon an.
+3) Admin > Kòmand: chak atik dropship montre founisè a, yon lyen pou kòmande l, kou a ak pwofi a.
+   Ou kòmande l bò founisè a ak adrès kliyan an, epi mete nimewo swivi a.
+ATANSYON: itilize foto ou menm oswa foto founisè a ba ou dwa pou itilize. Pa kopye foto sou lòt sit san pèmisyon.
