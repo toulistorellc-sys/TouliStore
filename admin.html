@@ -977,7 +977,7 @@ async function prod(ringMode){
   const angOf=p=>{const id=+p.id;if(p.cat==='Rings')return['side','detail'];if(id===3||id===15)return['back','front','side'];return({1:['side','top'],4:['side','top'],5:['back'],6:['back'],7:['back'],2:['side'],8:['detail']}[id]||[])};
   const drawAuto=el=>{const c=CFG[el.dataset.id],box=el.querySelector('.avgrid');if(!c||!box)return;const p=(data||[]).find(x=>String(x.id)===el.dataset.id)||{id:el.dataset.id,cat:''};
     const hid=new Set(c.hiddenViews||[]);
-    box.innerHTML=['preview',...angOf(p)].map(k=>`<div class="avt ${hid.has(k)?'off':''}"><span>${esc(t(AVL[k]))}</span><button type="button" class="btn ${hid.has(k)?'g':'r'} sm" data-k="${k}">${hid.has(k)?'↺ '+esc(t('avBack2')):'✕ '+esc(t('removePh'))}</button></div>`).join('');
+    box.innerHTML=['preview',...angOf(p)].map(k=>`<div class="avt ${hid.has(k)?'off':''}"><span>${esc(t(AVL[k]))}</span><button type="button" class="btn ${hid.has(k)?'g':'r'} sm" data-k="${k}">${hid.has(k)?'↺ '+esc(t('avBack2')):'✕ '+esc(t('removePh'))}</button><button type="button" class="btn sm avrep" data-k="${k}">📷 ${({ht:'Ranplase ak foto m',fr:'Remplacer par ma photo',es:'Reemplazar con mi foto',en:'Replace with my photo'})[lang]||'Replace with my photo'}</button></div>`).join('');
     const AVT={ht:{all:'✕ Retire tout vi otomatik yo',rest:'↺ Remete tout',add:'+ Ajoute pwòp foto m'},fr:{all:'✕ Retirer toutes les vues auto',rest:'↺ Tout remettre',add:'+ Ajouter mes photos'},es:{all:'✕ Quitar todas las vistas auto',rest:'↺ Restaurar todas',add:'+ Añadir mis fotos'},en:{all:'✕ Remove all auto views',rest:'↺ Restore all',add:'+ Add my own photos'}}[lang]||{all:'✕ Remove all auto views',rest:'↺ Restore all',add:'+ Add my own photos'};
     const keys=['preview',...angOf(p)];
     const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-top:4px';
@@ -986,7 +986,8 @@ async function prod(ringMode){
     bar.querySelector('.avall').onclick=()=>{c.hiddenViews=[...keys];drawAuto(el);try{pushDraft(el)}catch(e){}};
     bar.querySelector('.avrest').onclick=()=>{c.hiddenViews=[];drawAuto(el);try{pushDraft(el)}catch(e){}};
     bar.querySelector('.avadd').onclick=()=>{const i=el.querySelector('.addph');i&&i.click()};
-    box.querySelectorAll('.avt button').forEach(b=>b.onclick=()=>{const s=new Set(c.hiddenViews||[]);s.has(b.dataset.k)?s.delete(b.dataset.k):s.add(b.dataset.k);c.hiddenViews=[...s];drawAuto(el);try{pushDraft(el)}catch(e){}})};
+    box.querySelectorAll('.avrep').forEach(b=>b.onclick=()=>{const s=new Set(c.hiddenViews||[]);s.add(b.dataset.k);c.hiddenViews=[...s];drawAuto(el);try{pushDraft(el)}catch(e){}const i=el.querySelector('.addph');i&&i.click()});
+    box.querySelectorAll('.avt button:not(.avrep)').forEach(b=>b.onclick=()=>{const s=new Set(c.hiddenViews||[]);s.has(b.dataset.k)?s.delete(b.dataset.k):s.add(b.dataset.k);c.hiddenViews=[...s];drawAuto(el);try{pushDraft(el)}catch(e){}})};
   const renderOpts=el=>{const box=el.querySelector('.optbox'),c=CFG[el.dataset.id];box.innerHTML=optHTML(c);drawOpts(el)};
   const optAction=(el,a,i,j,val)=>{const c=CFG[el.dataset.id];i=+i;j=j==null?null:+j;
     if(a==='addcol')c.colors.push({name:'',hex:'#cccccc'});
