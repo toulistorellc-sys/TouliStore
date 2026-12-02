@@ -212,8 +212,8 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 40px}
    TRANSLATIONS — English, Español, Français
    (order statuses are stored in the database with fixed codes; only the labels change)
    ===================================================================== */
-const LANGS={ht:'Kreyòl',en:'English',es:'Español',fr:'Français'};
-const LOC={ht:'ht',en:'en-US',es:'es',fr:'fr'};
+const LANGS={en:'English',es:'Español',fr:'Français'};
+const LOC={en:'en-US',es:'es',fr:'fr'};
 const I18N={
 en:{
  brand:'Touli Admin',store:'Store management',language:'Language',signOut:'Sign out',viewStore:'View store',loading:'Loading…',save:'Save',saving:'Saving…',saved:'Saved ✓',add:'Add',remove:'Delete',removing:'Deleting…',
@@ -293,7 +293,7 @@ const CATS=Object.keys(CATN);
 const API_MAP={'Admin login required.':'api_login','Admin access only.':'api_only','Photo must be smaller than 8 MB.':'api_size','Supabase/R2 configuration is incomplete in Vercel.':'api_cfg','Could not delete the photo from R2.':'api_del','Could not create the R2 upload link.':'api_link','R2 cleanup failed.':'api_clean','Only WebP photos are accepted.':'api_webp','Only photos in the products folder can be deleted.':'api_folder','Admin session is not valid.':'api_session','Photo URL is not from the configured R2 bucket.':'api_bucket'};
 
 /* ---------- V2 strings (English + Kreyòl complete; fr/es fall back to English for the new screens) ---------- */
-LANGS.ht='Kreyòl';LOC.ht='fr';I18N.ht={};
+/* Kreyòl retire nan lis lang admin lan (tradiksyon yo rete nan kòd la si w vle remete l) */LOC.ht='fr';I18N.ht={};
 const V2={
 en:{nav_msg:'Messages',sub_msg:'Messages from your customers',nav_page:'Site editor',sub_page:'Texts, photos, colors, fonts, animations and emails',
  noMsg:'No messages yet.',reply:'Reply',markRead:'Mark as read',markUnread:'Mark as unread',markAll:'Mark all as read',orderNo:'Order #',delMsg:'Delete this message?',
@@ -368,22 +368,19 @@ Object.assign(V2.en,{tabCard:'List card',tabPage:'Product page',tabShip:'Deliver
 Object.assign(V2.ht,{tabCard:'Kat nan lis la',tabPage:'Paj pwodwi a',tabShip:'Livrezon',cardHint:'Sa kliyan an wè nan lis boutik la: foto, non, pri ak bonus.',pageHint:'Sa kliyan an wè lè li louvri pwodwi a: deskripsyon, foto, koulè, gwosè ak opsyon.',goPhotos:'Chanje / ajoute foto',listPrev:'Kat nan lis boutik la',fromL:'apati'});
 Object.assign(V2.fr,{tabCard:'Carte liste',tabPage:'Page produit',tabShip:'Livraison',cardHint:'Ce que le client voit dans la liste : photo, nom, prix et bonus.',pageHint:'Ce que le client voit sur la fiche : description, photos, couleurs, tailles et options.',goPhotos:'Changer / ajouter des photos',listPrev:'Carte de la liste',fromL:'dès'});
 Object.assign(V2.ht,{newRing:'+ Nouvo bagy',newRingName:'Nouvo bagy',hiddenL:'Kache'});
-Object.assign(V2.ht,{archiveBtn:'Retire (ou ka retabli)',archiveAsk:'Retire pwodwi « {name} » nan boutik la? Pwodwi a ak foto li yo ap rete nan administrasyon an. Ou ka aktive l ankò nenpòt lè.',archiveDone:'Pwodwi a retire nan boutik la. Ou ka retabli li lè ou aktive “Vizib sou boutik la” epi peze Sove.',previewTitle:'Aperçu pwodwi a',previewClose:'Fèmen',previewHint:'Men kijan kliyan yo ap wè pwodwi a.',savedLive:'Chanjman yo anrejistre avèk siksè ✓'});
-Object.assign(V2.en,{archiveBtn:'Hide (restorable)',archiveAsk:'Hide product “{name}” from the store? The product and its photos will remain in admin, and you can restore it anytime.',archiveDone:'Product hidden from the store. To restore it, enable “Visible in store” and click Save.',previewTitle:'Product preview',previewClose:'Close',previewHint:'Live preview of how customers will see this product.',savedLive:'Changes saved successfully ✓'});
-Object.assign(V2.fr,{archiveBtn:'Masquer (restaurable)',archiveAsk:'Masquer le produit « {name} » de la boutique ? Le produit et ses photos resteront dans l’administration et vous pourrez le restaurer.',archiveDone:'Produit masqué. Pour le restaurer, activez « Visible dans la boutique » puis cliquez sur Enregistrer.',previewTitle:'Aperçu du produit',previewClose:'Fermer',previewHint:'Aperçu en direct de la fiche produit.',savedLive:'Modifications enregistrées ✓'});
-Object.assign(V2.es,{archiveBtn:'Ocultar (restaurable)',archiveAsk:'¿Ocultar el producto « {name} » de la tienda? El producto y sus fotos permanecerán en el administrador y podrá restaurarlo cuando quiera.',archiveDone:'Producto ocultado. Para restaurarlo, active «Visible en la tienda» y pulse Guardar.',previewTitle:'Vista previa del producto',previewClose:'Cerrar',previewHint:'Vista previa en directo de cómo verán el producto los clientes.',savedLive:'Cambios guardados correctamente ✓'});
 Object.assign(V2.fr,{newRing:'+ Nouvelle bague',newRingName:'Nouvelle bague',hiddenL:'Masqué'});
 Object.assign(V2.es,{newRing:'+ Nuevo anillo',newRingName:'Nuevo anillo',hiddenL:'Oculto'});
 Object.assign(V2.en,{dsTitle:'Fulfilment / Dropshipping',dsHint:'Supplier, link and cost are private (only you see them). Only the delivery text is shown to customers.',dsMode:'Who makes and ships it?',dsOwn:'I make it myself',dsDrop:'Supplier ships it (dropship)',dsSupplier:'Supplier name',dsUrl:'Supplier product link',dsCostL:'My cost from supplier $ (per item)',dsNotes:'Private notes (SKU, variant, color…)',dsShipTxt:'Delivery text shown to customers',dsShipPh:'Ships from our partner · 7–14 business days',dsProfitL:'Profit per item',dsOpen:'Open supplier link',dsOrder:'Dropship',dsCost:'Cost',dsProfit:'Profit',v9Err:'Run SUPABASE-UPDATE-V9.sql in Supabase > SQL Editor first, then refresh this page.'});
 Object.assign(V2.ht,{dsTitle:'Livrezon / Dropshipping',dsHint:'Founisè a, lyen an ak kou a prive (se sèlman ou k wè yo). Se sèlman tèks livrezon an kliyan yo wè.',dsMode:'Kilès ki fè l epi voye l?',dsOwn:'Mwen menm mwen fè l',dsDrop:'Founisè a voye l (dropship)',dsSupplier:'Non founisè a',dsUrl:'Lyen pwodwi a bò founisè a',dsCostL:'Kou mwen nan men founisè a $ (pou yon pwodwi)',dsNotes:'Nòt prive (SKU, varyant, koulè…)',dsShipTxt:'Tèks livrezon kliyan an wè',dsShipPh:'Li soti bò patnè nou an · 7–14 jou ouvrab',dsProfitL:'Pwofi pou yon pwodwi',dsOpen:'Louvri lyen founisè a',dsOrder:'Dropship',dsCost:'Kou',dsProfit:'Pwofi',v9Err:'Kouri SUPABASE-UPDATE-V9.sql nan Supabase > SQL Editor dabò, apre sa rafrechi paj sa a.'});
+Object.assign(V2.en,{sitePrev:'Live preview on the site',sitePrevHide:'Hide site preview'});Object.assign(V2.fr,{sitePrev:'Aperçu en direct sur le site',sitePrevHide:'Masquer l’aperçu du site'});Object.assign(V2.es,{sitePrev:'Vista previa en vivo en el sitio',sitePrevHide:'Ocultar vista previa'});Object.assign(V2.ht,{sitePrev:'Previzyalizasyon dirèk sou sit la',sitePrevHide:'Kache previzyalizasyon sit la'});
 for(const k in V2)Object.assign(I18N[k],V2[k]);
 
-let lang=(()=>{try{const s=localStorage.getItem('adminLangV2');if(LANGS[s])return s}catch(e){}return 'ht'})();
+let lang=(()=>{try{const s=localStorage.getItem('adminLang');if(LANGS[s])return s}catch(e){}const n=String(navigator.language||'en').slice(0,2).toLowerCase();return LANGS[n]?n:'en'})();
 const t=(k,v)=>{let s=(I18N[lang]&&I18N[lang][k])??I18N.en[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 const apiErr=(m,fallback)=>{m=String(m||'');const k=API_MAP[m];return k?t(k):(m||fallback)};
 const catName=c=>(CATN[c]&&CATN[c][lang])||c;
 const langSelect=id=>`<select id="${id}" aria-label="${esc(t('language'))}">${Object.entries(LANGS).map(([k,n])=>`<option value="${k}" ${k===lang?'selected':''}>${n}</option>`).join('')}</select>`;
-function bindLang(id){const el=$(id);if(el)el.onchange=()=>{lang=el.value;try{localStorage.setItem('adminLangV2',lang)}catch(e){}document.documentElement.lang=lang;redraw()}}
+function bindLang(id){const el=$(id);if(el)el.onchange=()=>{lang=el.value;try{localStorage.setItem('adminLang',lang)}catch(e){}document.documentElement.lang=lang;redraw()}}
 
 /* ---------- Supabase ---------- */
 const SUPA_URL=String(window.TOULI_CONFIG?.supabaseUrl||'').trim();
@@ -898,7 +895,7 @@ async function prod(ringMode){
   $('v').innerHTML=(hasV5?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v5Err'))}</div>`)+(hasV8?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v8Err'))}</div>`)+(hasV9?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v9Err'))}</div>`)+`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><input id="pq" placeholder="${esc(t('filterProd'))}" style="flex:1;min-width:180px"><select id="pfilt" style="width:auto;min-width:145px"><option value="all">${esc(t('prodFilterAll'))}</option><option value="live">${esc(t('prodFilterLive'))}</option><option value="hidden">${esc(t('prodFilterHidden'))}</option><option value="low">${esc(t('prodFilterLow'))}</option></select><span class="mu" id="pcount" style="align-self:center"></span></div>`+(data||[]).map(p=>{const L=imgsOf(p);return`<details class="item product" data-tab="card" data-id="${esc(p.id)}" data-imgs="${esc(JSON.stringify(L))}">
   <summary class="phead"><span class="pht" style="${L[0]?`background-image:url('${esc(L[0])}')`:''}">${L[0]?'':(ringMode?'💍':'🛍')}</span><span class="phm"><b class="phn">${esc(p.name)}</b><small class="mu phs">$${Number(p.price).toFixed(2)} · ${esc(catName(p.cat))}${p.stock!=null&&p.stock<=0?' · '+esc(t('soldOut')):''}</small></span><span class="phv ${p.active?'on':''}">${p.active?'● '+esc(t('ringVisible')):'○ '+esc(t('hiddenL'))}</span><span class="phc">▾</span></summary>
   <div class="pgrid" style="margin-top:14px">
-   <div class="pvcol"><div class="lcard" aria-label="${esc(t('listPrev'))}"><div class="pvtag">${esc(t('listPrev'))}</div><div class="lcim"><span class="lctag"></span><img class="lcimg" alt=""></div><div class="lcin"><h4 class="lcname"></h4><div class="lcprice"></div><span class="lcbonus"></span><span class="lcship">🚚 Free shipping · USA only</span></div></div><div class="pvcard" aria-label="${esc(t('livePrev'))}"><div class="pvtag">${esc(t('livePrev'))}</div><div class="pvmain"></div><div class="pvthumbs"></div><div class="pvname"></div><div class="pvprice"></div><div class="pvbonus"></div><div class="pvdesc"></div><div class="pvcust"></div><div class="pvopts"></div></div></div>
+   <div class="pvcol"><div class="lcard" aria-label="${esc(t('listPrev'))}"><div class="pvtag">${esc(t('listPrev'))}</div><div class="lcim"><span class="lctag"></span><img class="lcimg" alt=""></div><div class="lcin"><h4 class="lcname"></h4><div class="lcprice"></div><span class="lcbonus"></span><span class="lcship">🚚 Free shipping · USA only</span></div></div><div class="pvcard" aria-label="${esc(t('livePrev'))}"><div class="pvtag">${esc(t('livePrev'))}</div><div class="pvmain"></div><div class="pvthumbs"></div><div class="pvname"></div><div class="pvprice"></div><div class="pvbonus"></div><div class="pvdesc"></div><div class="pvcust"></div><div class="pvopts"></div></div><div class="spv" style="margin-top:12px"><button type="button" class="btn g sm spvt">🖥 ${esc(t('sitePrev'))}</button><div class="spvbox" hidden></div></div></div>
    <div>
     <div class="ptabs"><button type="button" class="pt on" data-t="card">🏷 ${t('tabCard')}</button><button type="button" class="pt" data-t="page">📄 ${t('tabPage')}</button><button type="button" class="pt" data-t="ship">🚚 ${t('tabShip')}</button></div>
     <div class="ptp" data-p="card"><p class="mu" style="margin:0 0 8px">${esc(t('cardHint'))}</p>
@@ -926,7 +923,7 @@ async function prod(ringMode){
      <label class="lbl" style="margin-top:8px">${t('dsShipTxt')}<input class="dst" placeholder="${esc(t('dsShipPh'))}"></label>
      <div class="dsp mu dsx" style="margin-top:6px"></div></div>
     </div>
-    <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><button class="btn g sm fullpv" type="button">👁 ${lang==='fr'?'Aperçu complet':lang==='es'?'Vista completa':'Full product preview'}</button><button class="btn g sm dup" type="button">⎘ ${t('dupProd')}</button><button class="btn sv">${t('save')}</button><button class="btn r del">${t('archiveBtn')||t('remove')}</button></div>
+    <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><button class="btn g sm fullpv" type="button">👁 ${lang==='fr'?'Aperçu complet':lang==='es'?'Vista completa':'Full product preview'}</button><button class="btn g sm dup" type="button">⎘ ${t('dupProd')}</button><button class="btn sv">${t('save')}</button><button class="btn r del">${t('remove')}</button></div>
    </div></div></details>`}).join('')||`<div class="card empty">—</div>`;
   const filterProducts=()=>{const q=$('pq').value.toLowerCase(),f=$('pfilt').value;let shown=0;document.querySelectorAll('.product').forEach(e=>{const p=(data||[]).find(x=>String(x.id)===e.dataset.id)||{},hay=[p.name,p.cat,p.bonus,p.descr].join(' ').toLowerCase(),matchQ=hay.includes(q),matchF=f==='all'||(f==='live'&&p.active)||(f==='hidden'&&!p.active)||(f==='low'&&p.stock!=null&&p.stock<=5),yes=matchQ&&matchF;e.style.display=yes?'':'none';if(yes)shown++});$('pcount').textContent=shown+' '+t('prodCount')};
   $('pq').oninput=filterProducts;$('pfilt').onchange=filterProducts;filterProducts();
@@ -963,7 +960,7 @@ async function prod(ringMode){
     q.innerHTML=[c.colors.filter(x=>String(x.name||'').trim()).length?`<div>${c.colors.filter(x=>String(x.name||'').trim()).map(x=>`<span class="c" title="${S(x.name)}" style="background:${esc(x.hex)}"></span>`).join('')}</div>`:'',
       c.sizes.filter(x=>String(x.label||'').trim()).length?`<div>${c.sizes.filter(x=>String(x.label||'').trim()).map(x=>`<span class="z">${S(x.label)}${+x.price?' +$'+(+x.price).toFixed(2):''}</span>`).join('')}</div>`:'',
       ...c.extra.filter(e=>String(e.label||'').trim()).map(e=>`<div><b>${S(e.label)}:</b> ${e.type==='text'?'✍️':(e.opts||[]).map(o=>S(o.label)).filter(Boolean).join(' · ')}</div>`)].join('')};
-  const renderOpts=el=>{const box=el.querySelector('.optbox'),c=CFG[el.dataset.id];box.innerHTML=optHTML(c);drawOpts(el);if(fullPreviewRender)fullPreviewRender()};
+  const renderOpts=el=>{const box=el.querySelector('.optbox'),c=CFG[el.dataset.id];box.innerHTML=optHTML(c);drawOpts(el)};
   const optAction=(el,a,i,j,val)=>{const c=CFG[el.dataset.id];i=+i;j=j==null?null:+j;
     if(a==='addcol')c.colors.push({name:'',hex:'#cccccc'});
     else if(a==='qcol'){const x=PAL[+val];if(!x)return;if(!c.colors.some(y=>String(y.name).toLowerCase()===x[0].toLowerCase()))c.colors.push({name:x[0],hex:x[1]})}
@@ -982,7 +979,7 @@ async function prod(ringMode){
   const bindOpts=el=>{const box=el.querySelector('.optbox');
     box.addEventListener('input',e=>{const x=e.target,c=CFG[el.dataset.id];
       if(x.dataset.det){c.det=x.value.split('\n');return}
-      if(x.dataset.p){setP(c,x.dataset.p,x.dataset.b?x.checked:x.dataset.n?x.value:x.value);drawOpts(el);if(fullPreviewRender)fullPreviewRender()}});
+      if(x.dataset.p){setP(c,x.dataset.p,x.dataset.b?x.checked:x.dataset.n?x.value:x.value);drawOpts(el)}});
     box.addEventListener('change',e=>{const x=e.target;if(x.dataset.act==='qcol'){optAction(el,'qcol',0,null,x.value)}});
     box.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;optAction(el,b.dataset.act,b.dataset.i,b.dataset.j,b.dataset.i)})};
   const cfgFull=(el,id)=>{const c=readCfg(id);c.shipText=el.querySelector('.dst').value.trim();c.shape=el.querySelector('.shp').value;return c};
@@ -992,14 +989,16 @@ async function prod(ringMode){
     const refresh=()=>{const d=q('.dsm').value==='dropship';el.querySelectorAll('.dsx').forEach(x=>x.style.display=d?'':'none');const pr=+q('.pc').value||0,c=+q('.dsc').value||0;q('.dsp').textContent=d?t('dsProfitL')+': $'+(pr-c).toFixed(2)+(pr>0?' ('+Math.round((pr-c)/pr*100)+'%)':''):''};
     ['.dsm','.dsc','.pc'].forEach(x=>{q(x).addEventListener('input',refresh);q(x).addEventListener('change',refresh)});refresh()};
   const getL=el=>{try{return JSON.parse(el.dataset.imgs||'[]')}catch(e){return[]}};
-  const setL=(el,L)=>{el.dataset.imgs=JSON.stringify(L);draw(el)};
+  const draftOf=el=>{const q=s=>el.querySelector(s),L=getL(el),id=el.dataset.id;return{id:+id,name:q('.nm').value,cat:q('.ct').value,price:+q('.pc').value||0,bonus:q('.bn').value,descr:q('.ds').value,img:L[0]||'',images:L.slice(1),allow_photo:q('.ap').checked,allow_text:q('.at').checked,photo_label:q('.pl').value.trim(),text_label:q('.tl').value.trim(),config:cfgFull(el,id)}};
+  const pushDraft=el=>{const f=el.querySelector('.spvf');if(!f||!f.contentWindow||!f.dataset.ready||!CFG[el.dataset.id])return;clearTimeout(el._pd);el._pd=setTimeout(()=>{try{f.contentWindow.postMessage({type:'touli-product-draft',row:draftOf(el)},location.origin)}catch(e){}},150)};
+  if(!window.__spvL){window.__spvL=1;addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='touli-preview-ready')return;document.querySelectorAll('.spvf').forEach(f=>{if(f.contentWindow===e.source){f.dataset.ready='1';const el=f.closest('.product');el&&el._pushDraft&&el._pushDraft()}})})}
+  const setL=(el,L)=>{el.dataset.imgs=JSON.stringify(L);draw(el);pushDraft(el)};
   const draw=el=>{
     const L=getL(el),q=s=>el.querySelector(s);
     q('.pvmain').innerHTML=L[0]?`<img src="${esc(L[0])}" alt="">`:`<span class="mu">${esc(t('noPhotoYet'))}</span>`;
     q('.pvthumbs').innerHTML=L.slice(1).map(u=>`<img src="${esc(u)}" alt="" data-u="${esc(u)}">`).join('');
     q('.pvthumbs').querySelectorAll('img').forEach(im=>im.onclick=()=>{q('.pvmain').innerHTML=`<img src="${esc(im.dataset.u)}" alt="">`});
     {const im=q('.lcimg');if(L[0]){im.src=L[0];im.style.display=''}else{im.removeAttribute('src');im.style.display='none'}q('.lctag').textContent=catName(q('.ct').value);q('.lcname').textContent=q('.nm').value||'—';q('.lcprice').innerHTML='<small>'+esc(t('fromL'))+'</small> $'+(+q('.pc').value||0).toFixed(2);q('.lcbonus').textContent=q('.bn').value?'🎁 '+q('.bn').value:''}
-    if(fullPreviewRender)fullPreviewRender();
     q('.pvname').textContent=q('.nm').value||'—';q('.pvprice').textContent='$'+(+q('.pc').value||0).toFixed(2);
     q('.pvbonus').textContent=q('.bn').value?'🎁 '+q('.bn').value:'';q('.pvdesc').textContent=q('.ds').value;
     q('.pvcust').innerHTML=[q('.ap').checked?`📷 ${esc(q('.pl').value||t('photoLblPh'))}`:'',q('.at').checked?`✍️ ${esc(q('.tl').value||t('textLblPh'))}`:''].filter(Boolean).map(x=>`<div>${x}</div>`).join('');
@@ -1015,60 +1014,44 @@ async function prod(ringMode){
         allow_photo:el.querySelector('.ap').checked,allow_text:el.querySelector('.at').checked,photo_label:el.querySelector('.pl').value.trim(),text_label:el.querySelector('.tl').value.trim(),config:cfgFull(el,id)};
       const{error:e}=await sb.from('products').update(row).eq('id',id);
       if(e)throw e;
-      if(hasV9){const{error:e2}=await sb.from('product_sources').upsert(srcRow(el,id));if(e2)throw e2}{const ph=el.querySelector('.phn');if(ph)ph.textContent=row.name;const ps=el.querySelector('.phs');if(ps)ps.textContent='$'+Number(row.price).toFixed(2)+' · '+catName(row.cat);const pv=el.querySelector('.phv');if(pv){pv.className='phv '+(row.active?'on':'');pv.textContent=row.active?'● '+t('ringVisible'):'○ '+t('hiddenL')}}toast(lang==='ht'?t('savedLive'):t('optSaved'));
+      if(hasV9){const{error:e2}=await sb.from('product_sources').upsert(srcRow(el,id));if(e2)throw e2}{const ph=el.querySelector('.phn');if(ph)ph.textContent=row.name;const ps=el.querySelector('.phs');if(ps)ps.textContent='$'+Number(row.price).toFixed(2)+' · '+catName(row.cat);const pv=el.querySelector('.phv');if(pv){pv.className='phv '+(row.active?'on':'');pv.textContent=row.active?'● '+t('ringVisible'):'○ '+t('hiddenL')}}toast(t('optSaved'));
     }catch(e){toast((/product_sources/i.test(e.message||'')?t('v9Err')+' ':/config/i.test(e.message||'')?t('v8Err')+' ':/descr|column|schema|allow_|label/i.test(e.message||'')?t('v5Err')+' ':'')+(e.message||t('saveErr')))}
     finally{btn.disabled=false;btn.textContent=t('save')}};
-  let fullPreviewRender=null;
   const openFullProductPreview=id=>{
-    const el=[...document.querySelectorAll('.product')].find(x=>String(x.dataset.id)===String(id));
-    if(!el)return;
     const modal=document.createElement('div');modal.className='product-preview-modal';
-    const render=()=>{
-      const L=getL(el),name=el.querySelector('.nm').value||'Pwodwi san non',price=(+el.querySelector('.pc').value||0).toFixed(2);
-      const desc=el.querySelector('.ds').value||'',bonus=el.querySelector('.bn').value||'',cfg=CFG[id]||{};
-      const main=L[0]||'',thumbs=L.map((u,i)=>`<img src="${esc(u)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:2px solid ${i===0?'#222':'#ddd'}">`).join('');
-      const colors=(cfg.colors||[]).filter(x=>x.name).map(x=>`<span style="display:inline-flex;align-items:center;gap:6px;border:1px solid #ddd;border-radius:20px;padding:6px 10px;margin:3px"><i style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${esc(x.hex||'#ccc')}"></i>${esc(x.name)}</span>`).join('');
-      const sizes=(cfg.sizes||[]).filter(x=>x.label).map(x=>`<span style="display:inline-block;border:1px solid #ccc;border-radius:7px;padding:8px 12px;margin:3px">${esc(x.label)}${+x.price?' +$'+(+x.price).toFixed(2):''}</span>`).join('');
-      const details=(cfg.det||[]).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
-      modal.innerHTML=`<div class="ppbar"><b>👁 ${esc(t('previewTitle')||'Product preview')} · ${esc(name)}</b><button class="ppclose" type="button">✕ ${esc(t('previewClose')||'Close')}</button></div>
-      <div style="width:100%;max-width:1200px;margin:0 auto;overflow:auto;background:#fff;color:#202124;border-radius:14px;padding:clamp(14px,3vw,30px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px">
-        <section><div style="aspect-ratio:1;background:#f5f5f5;border-radius:12px;display:grid;place-items:center;overflow:hidden">${main?`<img src="${esc(main)}" style="width:100%;height:100%;object-fit:contain">`:'<span style="color:#777">Pa gen foto</span>'}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${thumbs}</div></section>
-        <section><div style="font-size:12px;color:#777;text-transform:uppercase">Touli Store</div><h1 style="font-size:clamp(24px,4vw,36px);margin:8px 0">${esc(name)}</h1><div style="font-size:26px;font-weight:800;margin:10px 0">$${price}</div>${bonus?`<p style="background:#fff4dc;padding:10px;border-radius:8px">🎁 ${esc(bonus)}</p>`:''}<p style="line-height:1.6;white-space:pre-wrap">${esc(desc)}</p>${colors?`<h3>🎨 Koulè</h3><div>${colors}</div>`:''}${sizes?`<h3>📏 Gwosè</h3><div>${sizes}</div>`:''}${details?`<h3>Detay pwodwi a</h3><ul>${details}</ul>`:''}<div style="margin-top:20px;padding:14px;background:#f6f7f8;border-radius:10px;color:#555">${esc(t('previewHint')||'Preview of the product page')}</div></section>
-      </div>`;
-      modal.querySelector('.ppclose').onclick=()=>{modal.remove();fullPreviewRender=null};
-    };
-    fullPreviewRender=render;render();
-    modal.addEventListener('click',e=>{if(e.target===modal){modal.remove();fullPreviewRender=null}});
-    document.body.appendChild(modal);
+    modal.innerHTML=`<div class="ppbar"><b>${lang==='fr'?'Aperçu de la fiche produit':lang==='es'?'Vista previa del producto':'Full product page preview'} · #${esc(id)}</b><button class="ppclose" type="button">✕ ${lang==='fr'?'Fermer':lang==='es'?'Cerrar':'Close'}</button></div><iframe title="${lang==='fr'?'Aperçu produit':lang==='es'?'Vista del producto':'Product preview'}" src="/?preview=1#/product/${encodeURIComponent(id)}"></iframe>`;
+    modal.querySelector('.ppclose').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.appendChild(modal);
   };
   document.querySelectorAll('.product').forEach(el=>{
     CFG[el.dataset.id]=cfgOf((data||[]).find(x=>String(x.id)===el.dataset.id)||{});renderOpts(el);bindOpts(el);initDs(el);
     draw(el);
+    el._pushDraft=()=>pushDraft(el);
+    ['input','change'].forEach(ev=>el.addEventListener(ev,()=>pushDraft(el)));el.addEventListener('click',()=>setTimeout(()=>pushDraft(el),60));
+    {const spvT=el.querySelector('.spvt'),spvB=el.querySelector('.spvbox');
+     const spvOpen=()=>{if(!spvB.querySelector('iframe')){const f=document.createElement('iframe');f.className='spvf';f.title=t('sitePrev');f.style.cssText='width:100%;height:640px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:8px';f.src='/?preview=1#/product/'+encodeURIComponent(el.dataset.id);spvB.appendChild(f)}spvB.hidden=false;spvT.textContent='✕ '+t('sitePrevHide')};
+     spvT.onclick=()=>{if(spvB.hidden)spvOpen();else{spvB.hidden=true;spvT.textContent='🖥 '+t('sitePrev')}};
+     if(ringMode)el.addEventListener('toggle',()=>{if(el.open&&spvB.hidden)spvOpen()})}
     const showTab=n=>{el.dataset.tab=n;el.querySelectorAll('.ptabs .pt').forEach(b=>b.classList.toggle('on',b.dataset.t===n));el.querySelectorAll('.ptp').forEach(x=>x.hidden=x.dataset.p!==n)};
     el.querySelectorAll('.ptabs .pt').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
     el.querySelector('.gophotos').onclick=()=>{showTab('page');const g=el.querySelector('.gmgrid');g&&g.scrollIntoView({behavior:'smooth',block:'center'})};
     el.querySelector('.ct').addEventListener('change',()=>draw(el));
     el.querySelectorAll('.nm,.pc,.bn,.ds,.pl,.tl').forEach(i=>i.oninput=()=>draw(el));el.querySelectorAll('.ap,.at').forEach(i=>i.onchange=()=>draw(el));
     el.querySelector('.sv').onclick=()=>save(el.dataset.id,el);
-    el.querySelector('.fullpv').onclick=()=>openFullProductPreview(el.dataset.id);
+    el.querySelector('.fullpv').onclick=()=>{toast(lang==='fr'?'Enregistrez les modifications avant de voir la page complète.':lang==='es'?'Guarda los cambios antes de abrir la vista completa.':'Save your changes first to preview the complete product page.');openFullProductPreview(el.dataset.id)};
     el.querySelector('.addph').onchange=async ev=>{const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
       let L=getL(el);const room=MAXI-L.length;if(room<=0)return toast(t('maxImgs',{n:MAXI}));
       let n=0;for(const f of files.slice(0,room)){try{toast(t('uploadingN',{a:++n,b:Math.min(files.length,room)}));const u=await uploadProductImage(f);L=[...L,u];if(!(await persist(el,L))){try{await deleteR2ProductImage(u)}catch(x){}break}}catch(e){toast(e.message);break}}
       if(files.length>room)toast(t('maxImgs',{n:MAXI}))};
     el.querySelector('.del').onclick=async()=>{
-      const id=el.dataset.id,name=el.querySelector('.nm').value;
-      if(!confirm(t('archiveAsk',{name})))return;
+      const id=el.dataset.id,name=el.querySelector('.nm').value,L=getL(el);
+      if(!confirm(t('confirmDel',{name})))return;
       const delBtn=el.querySelector('.del');delBtn.disabled=true;delBtn.textContent=t('removing');
-      try{
-        const{error:dbError}=await sb.from('products').update({active:false}).eq('id',id);
-        if(dbError)throw dbError;
-        el.querySelector('.ac').checked=false;
-        const pv=el.querySelector('.phv');if(pv){pv.className='phv';pv.textContent='○ '+t('hiddenL')}
-        toast(t('archiveDone'));
-      }catch(e){toast(t('delErr')+e.message)}
-      finally{delBtn.disabled=false;delBtn.textContent=t('archiveBtn')||t('remove')}
-    };
-  });
+      const{error:dbError}=await sb.from('products').delete().eq('id',id);
+      if(!dbError&&hasV9)await sb.from('product_sources').delete().eq('product_id',id);
+      if(dbError){toast(t('delErr')+dbError.message);delBtn.disabled=false;delBtn.textContent=t('remove');return}
+      let left=0;for(const u of L){try{await deleteR2ProductImage(u)}catch(cleanErr){left++}}
+      toast(left?t('delPhotoLeft'):(L.length?t('delFull'):t('delDone')));
+      await prod(ringMode)}});
   document.querySelectorAll('.product .dup').forEach(b=>b.onclick=async()=>{const el=b.closest('.product'),id=el.dataset.id,nid=Date.now()%1e9;
     const row={id:nid,name:(el.querySelector('.nm').value||'')+' (2)',price:+el.querySelector('.pc').value||0,bonus:el.querySelector('.bn').value,descr:el.querySelector('.ds').value,cat:el.querySelector('.ct').value,active:false,
       allow_photo:el.querySelector('.ap').checked,allow_text:el.querySelector('.at').checked,photo_label:el.querySelector('.pl').value.trim(),text_label:el.querySelector('.tl').value.trim(),config:cfgFull(el,id)};
