@@ -2,6 +2,7 @@
 // ONLY after PayPal confirms the payment is really COMPLETED.
 // Secrets live in Vercel → Settings → Environment Variables (never in index.html).
 
+const { forwardDropship } = require('./_dropship');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => '$' + Number(n || 0).toFixed(2);
 
@@ -130,8 +131,10 @@ module.exports = async (req, res) => {
     const r1 = await send({ from, to: [b.email], subject, html, reply_to: owner }, 'cust-' + b.paypalOrderId);
     const a = b.addr || {};
     const r2 = await send({ from, to: [owner], subject: '🛍️ New paid order ' + b.orderId + ' — ' + money(b.total), html: `<p><b>${esc(b.orderId)}</b> · ${money(b.total)} · USPS ${esc(b.service)}</p><p>${esc(a.n)}<br>${esc(a.a)}, ${esc(a.c)} ${esc(a.s)} ${esc(a.z)}<br>${esc(a.p)} · ${esc(b.email)}</p><ul>${(b.items || []).map(i => `<li>${esc(i.name)} × ${Number(i.qty) || 1} — ${esc(i.options)}</li>`).join('')}</ul>`, reply_to: b.email }, 'owner-' + b.paypalOrderId);
+    let dropship = [];
+    try { dropship = await forwardDropship(b, v.paid, { send, from, owner }); } catch (e) { dropship = [{ error: String(e.message || e) }]; }
     if (!r1.ok) return res.status(502).json({ error: 'Resend: ' + (await r1.text()) });
-    return res.status(200).json({ ok: true, owner: r2.ok });
+    return res.status(200).json({ ok: true, owner: r2.ok, dropship });
   } catch (e) {
     return res.status(500).json({ error: String(e.message || e) });
   }
