@@ -427,6 +427,7 @@ function applyCfg(p,c){
       return opts.length?{k,label,opts}:null}).filter(Boolean)}
   if(c.textMax)p.textMax=Math.min(200,Math.max(1,+c.textMax||20));
   if('textPh' in c)p.textPh=S(c.textPh,80);
+  if(['round','tall','wide','pill'].includes(c.shape))p.shape=c.shape;
   if('shipText' in c)p.shipText=S(c.shipText,160).trim()}
 
 /* ================= APPS (installed from Admin > Apps; values come from the settings table) ================= */
