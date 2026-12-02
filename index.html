@@ -378,22 +378,43 @@ function sbBlank(r){return{id:r.id,name:r.name,cat:r.cat||'Accessories',price:Nu
 async function sbSync(){
   if(!SB_OK)return;
   try{
-    const [pr,st]=await Promise.all([sbFetch('products?select=id,name,cat,price,bonus,img,active&order=id'),sbFetch('settings?select=key,value')]);
+    let [pr,st]=await Promise.all([sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock&order=id'),sbFetch('settings?select=key,value')]);
+    if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active&order=id');   // older database without new columns
     let changed=false;
-    if(pr.ok){const rows=await pr.json();
+    if(pr.ok){let rows=await pr.json();if(Array.isArray(rows))rows=rows.filter(r=>r.stock==null||Number(r.stock)>0);   // sold out = hidden
       if(Array.isArray(rows)&&rows.length){
         const ids=new Set(rows.map(r=>Number(r.id)));
         for(let i=products.length-1;i>=0;i--)if(!ids.has(products[i].id)){products.splice(i,1);changed=true}   // deleted or switched off in admin
         rows.forEach(r=>{const id=Number(r.id);let p=products.find(x=>x.id===id);
           if(!p){p=sbBlank({...r,id});products.push(p);changed=true}
-          else{if(r.name)p.name=r.name;if(r.cat&&r.cat!=='Lòt')p.cat=r.cat;if(r.img)p.img=r.img;p.price=Number(r.price)||p.price;p.bonus=r.bonus||'';changed=true}});
+          else{if(r.name)p.name=r.name;if(r.cat&&r.cat!=='Lòt')p.cat=r.cat;if(r.img)p.img=r.img;p.price=Number(r.price)||p.price;p.bonus=r.bonus||'';if(r.descr)p.desc=r.descr;changed=true}});
       }}
     if(st.ok){const rows=await st.json();if(Array.isArray(rows)){rows.forEach(r=>{SET[r.key]=r.value});
       const a=document.getElementById('announce');if(a){a.textContent=SET.announce||'';a.hidden=!SET.announce}
-      changed=true}}
+      applyTheme();changed=true}}
     if(changed&&!/^#\/checkout/.test(location.hash))route();
   }catch(e){console.warn('Supabase sync skipped:',e&&e.message||e)}
 }
+
+/* ================= THEME FROM ADMIN (colors, fonts, animations) ================= */
+function applyTheme(){
+  const g=k=>String(SET[k]||'').trim(),hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'',font=v=>/^[A-Za-z0-9 ]{2,40}$/.test(v)?v:'';
+  let css=':root{';
+  [['c_orange','--orange'],['c_ink','--ink'],['c_bg','--bg'],['c_cream','--cream']].forEach(([k,v])=>{if(hex(g(k)))css+=v+':'+g(k)+';'});
+  css+='}';
+  if(hex(g('c_announce')))css+='#announce{background:'+g('c_announce')+'}';
+  if(hex(g('c_announce_tx')))css+='#announce{color:'+g('c_announce_tx')+'}';
+  const fb=font(g('f_body')),fh=font(g('f_head'));
+  [fb,fh].filter(Boolean).forEach(f=>{const id='gf_'+f.replace(/ /g,'');if(!document.getElementById(id)){const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f.replace(/ /g,'+')+':wght@400;600;700;800&display=swap';document.head.appendChild(l)}});
+  if(fb)css+="body{font-family:'"+fb+"',sans-serif}";
+  if(fh)css+="h1,h2,h3{font-family:'"+fh+"',sans-serif}";
+  const dur=Math.min(3000,Math.max(100,+g('anim_dur')||800))/1000,type=g('anim_type')||'up';
+  if(g('anim_on')==='0')css+='.rv{opacity:1!important;translate:none!important;scale:none!important;transition:none!important}#app.pgin>*,.hero-in>div:first-child>*{animation:none!important}';
+  else{const m={up:'0 26px',down:'0 -26px',left:'-44px 0',right:'44px 0',fade:'0 0',zoom:'0 0'};
+    css+='.rv{translate:'+(m[type]||m.up)+';'+(type==='zoom'?'scale:.9;':'')+'transition-property:opacity,translate,scale;transition-duration:'+dur+'s}.rv.in{scale:1}#app.pgin>*{animation-duration:'+(dur*.75).toFixed(2)+'s}'}
+  if(g('hover')==='0')css+='.pc:hover,.catcard:hover{transform:none!important}.pc:hover .im img,.catcard:hover .imgs img{transform:none!important}';
+  if(g('float')==='0')css+='.hero-art img{animation:none!important}';
+  let st=document.getElementById('siteTheme');if(!st){st=document.createElement('style');st.id='siteTheme';document.head.appendChild(st)}st.textContent=css}
 function sbVisit(){if(!SB_OK)return;try{if(sessionStorage.getItem('touliVisit'))return;sessionStorage.setItem('touliVisit','1')}catch(e){}
   sbFetch('page_views',{method:'POST',headers:{Prefer:'return=minimal'},keepalive:true,body:JSON.stringify({path:location.pathname||'/'})}).catch(()=>{})}
 function sbOrder(o){if(!SB_OK)return;
@@ -473,7 +494,7 @@ document.addEventListener('click',e=>{let a=e.target.closest('a[href^="#/"]');if
 /* ================= HOME ================= */
 function pgHome(){setTitle('');
  let tile=(c,idx)=>{let ps=products.filter(p=>p.cat===c).concat(products).slice(0,4);return `<a class="catcard" href="#/shop?cat=${c}"><h3>${c}</h3><div class="imgs">${ps.map(p=>`<img src="${p.img}" alt="" onerror="this.style.opacity=.15">`).join('')}</div><span>Shop ${c} ›</span></a>`};
- $('app').innerHTML=`<section class="hero"><div class="hero-in"><div><div class="eyebrow">YOUR IDEAS. YOUR STYLE. YOUR STORE.</div><h1>${SET.banner_title?esc(SET.banner_title):'Make every gift <span>personal.</span>'}</h1><p>${SET.banner_sub?esc(SET.banner_sub):'Custom creations for the moments, people and brands that matter. Pick a product, choose your style, add your photo and name — and see it before you order.'}</p><a class="btn" href="#/shop">Explore the collection →</a></div><div class="hero-art"><img src="assets/mug.jpg" alt=""><img src="assets/canvas.jpg" alt=""><img src="assets/tumbler.jpg" alt=""></div></div></section>
+ $('app').innerHTML=`<section class="hero"><div class="hero-in"><div><div class="eyebrow">${SET.hero_eyebrow?esc(SET.hero_eyebrow):'YOUR IDEAS. YOUR STYLE. YOUR STORE.'}</div><h1>${SET.banner_title?esc(SET.banner_title):'Make every gift <span>personal.</span>'}</h1><p>${SET.banner_sub?esc(SET.banner_sub):'Custom creations for the moments, people and brands that matter. Pick a product, choose your style, add your photo and name — and see it before you order.'}</p><a class="btn" href="#/shop">${SET.hero_btn?esc(SET.hero_btn):'Explore the collection →'}</a></div><div class="hero-art">${/^https?:\/\//.test(SET.hero_img||'')?`<img src="${esc(SET.hero_img)}" alt="" style="grid-column:1/-1;max-width:100%">`:'<img src="assets/mug.jpg" alt=""><img src="assets/canvas.jpg" alt=""><img src="assets/tumbler.jpg" alt="">'}</div></div></section>
  <div class="wrap"><div class="cats">${['Drinkware','Apparel','Prints','Accessories'].map(tile).join('')}</div>
  <div class="trust"><div>${ic('spark')}Made personal</div><div>${ic('truck')}${t('freeUS')}</div><div>${ic('lock')}Secure checkout</div><div>${ic('heart')}Thoughtful gifts</div></div>
  <div class="ringband"><div class="sechead"><div><h2>Custom rings · Bagy</h2><p>Engraved with a name, date or photo — in gold, silver or rose gold.</p></div><a href="#/shop?cat=Rings">${t('viewAll')} ›</a></div><div class="grid">${products.filter(p=>p.id===16).map(card).join('')}</div></div>
@@ -746,20 +767,46 @@ function initPay(){const P=$('pay');if(!P)return;
 function pgDone(id){setTitle('Order confirmed');let o=orders.find(x=>x.id===id);if(!o)return pgOrders();
  $('app').innerHTML=`<div class="wrap"><div class="doc card" style="text-align:center"><div class="ok">${ic('check')}</div><h1>${t('thanks')}</h1><p>Order <b>${o.id}</b> · A confirmation will be sent to <b>${esc(o.email)}</b>. We will contact you to approve your design before printing.</p><p class="price">${money(o.total)}</p><p class="small">${ic('truck')} Delivered by <b>${esc(o.carrier||'USPS')} ${esc(o.service||'')}</b> to ${esc((o.addr&&o.addr.a)||'')}, ${esc((o.addr&&o.addr.c)||'')}</p><a class="btn" href="#/orders">${t('orders')}</a> <a class="btn ghost" href="#/shop">${t('keep')}</a></div></div>`}
 function timeline(o){let st=Math.max(o.stage||0,o.tracking?3:0),d=new Date(o.date),ex=o.service&&/Express/.test(o.service);
- const S=[['Order received',fd(d)],['Design approved','Preview emailed within 24 h'],['Made & engraved','3–5 business days'],['Shipped with USPS',o.tracking?'Tracking added':'Tracking number coming'],['Delivered','Est. '+fd(addBD(d,3+(ex?2:5)))+' – '+fd(addBD(d,5+(ex?4:10)))]];
+ const S=[['Order received',fd(d)],['Design approved','Preview emailed within 24 h'],['Made & engraved','3–5 business days'],['Shipped (UPS / USPS)',o.tracking?'Tracking added':'Tracking number coming'],['Delivered','Est. '+fd(addBD(d,3+(ex?2:5)))+' – '+fd(addBD(d,5+(ex?4:10)))]];
  return `<ol class="tl">${S.map((x,i)=>`<li class="${i<st?'done':i===st?'cur':''}"><i>${i<st?'✓':i+1}</i><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol>`}
 function setTrack(id){let o=orders.find(x=>x.id===id);let v=prompt('USPS tracking number:');if(!v)return;o.tracking=v.replace(/\s/g,'');save('touliOrders',orders);pgOrders()}
 function exportOrders(){let q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',rows=[['order','date','name','phone','email','street','city','state','zip','country','carrier','service','items','total','tracking']];
  orders.forEach(o=>{let a=o.addr||{};rows.push([o.id,o.date,a.n,a.p,a.e||o.email,a.a,a.c,a.s,a.z,a.k,'USPS',o.service,o.items.map(x=>x.name+' x'+x.qty+' ('+lineOpts(x).replace(/&[a-z#0-9]+;/g,' ')+')').join(' | '),o.total,o.tracking||''])});
  let b=new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='touli-orders-usps.csv';a.click()}
+
+const TRK={UPS:n=>'https://www.ups.com/track?tracknum='+encodeURIComponent(n),USPS:n=>'https://tools.usps.com/go/TrackConfirmAction?tLabels='+encodeURIComponent(n)};
+const TSTAT={nouvo:'Order received',peye:'Paid','nan fabrikasyon':'Being made',voye:'Shipped',livre:'Delivered',anile:'Cancelled'};
+async function loadTrack(list){if(!SB_OK)return;
+ for(const o of list){loadClaim(o);try{const r=await sbFetch('rpc/track_order',{method:'POST',body:JSON.stringify({p_id:o.id,p_email:o.email})});if(!r.ok)continue;const d=await r.json(),el=document.getElementById('trk_'+o.id);if(!d||!el)continue;
+  const ev=(d.events||[]).slice().reverse().slice(0,6).map(x=>`<li>${esc(new Date(x.t).toLocaleString())} — <b>${esc(x.loc||'')}</b> ${esc(x.note||'')}</li>`).join('');
+  el.innerHTML=`<div style="background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:12px"><b>${esc(TSTAT[d.status]||d.status)}</b>${d.location?` · 📍 ${esc(d.location)}`:''}${d.tracking?`<br>${esc(d.carrier||'UPS')} tracking: <a target="_blank" rel="noopener" href="${(TRK[d.carrier]||TRK.UPS)(d.tracking)}">${esc(d.tracking)}</a>`:''}${ev?`<ul style="margin:8px 0 0;padding-left:18px">${ev}</ul>`:''}</div>`}catch(x){}}}
+/* ===== Refund / problem requests with photo proof ===== */
+const CLAIM_R={damaged:'Arrived damaged',lost:'Not delivered / lost in shipping',wrong:'Wrong item or our mistake',quality:'Quality problem',other:'Other'};
+const CLAIM_S={nouvo:'Received',verifye:'Under review',apwouve:'Approved',rejte:'Declined'};
+let claimPhotos=[];
+function shrinkPhoto(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/webp',.7))};im.onerror=()=>no();im.src=u})}
+function claimOpen(id){const el=$('clm_'+id);if(el.innerHTML){el.innerHTML='';return}claimPhotos=[];
+ el.innerHTML=`<div class="card" style="margin-top:10px;background:var(--cream)"><h3 style="font-size:16px">Report a problem / request a refund</h3><p class="small">Tell us what happened and add clear photos as proof (up to 3). We review every request and answer by email. A refund is approved only when the proof shows the problem.</p><select class="field" id="cr_${id}">${Object.entries(CLAIM_R).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><textarea class="field" id="cd_${id}" rows="4" maxlength="2000" placeholder="Describe the problem (at least 10 characters)…" style="margin:8px 0"></textarea><input type="file" id="cp_${id}" accept="image/*" multiple onchange="claimPick('${id}',this)"><div id="cv_${id}" style="display:flex;gap:8px;margin:8px 0"></div><button class="btn" onclick="claimSend('${id}',this)">Send request</button></div>`}
+async function claimPick(id,inp){claimPhotos=[];for(const f of [...inp.files].slice(0,3)){try{claimPhotos.push(await shrinkPhoto(f))}catch(e){}}$('cv_'+id).innerHTML=claimPhotos.map(p=>`<img src="${p}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px">`).join('')}
+async function claimSend(id,btn){const o=orders.find(x=>x.id===id),d=$('cd_'+id).value.trim(),why=$('cr_'+id).value;
+ if(d.length<10){toast('Please describe the problem.');return}
+ if(!claimPhotos.length&&why!=='lost'){toast('Please add at least one clear photo as proof.');return}
+ btn.disabled=true;
+ try{const r=await sbFetch('rpc/submit_claim',{method:'POST',body:JSON.stringify({p_order:id,p_email:o.email,p_reason:why,p_details:d,p_photos:claimPhotos})});const j=await r.json().catch(()=>null);
+  if(r.ok&&j&&j.ok){fetch('/api/notify-message',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({name:(o.addr&&o.addr.n)||'',email:o.email,topic:'Refund request · '+CLAIM_R[why],order_id:id,body:d,kind:'claim'})}).catch(()=>{});
+   toast('Request sent ✓ We will reply by email.');$('clm_'+id).innerHTML='';loadClaim(o);return}
+  toast(j&&j.error==='open'?'You already have an open request for this order.':j&&j.error==='nomatch'?'We could not match this order.':'Could not send. Please try again.')}catch(e){toast('Could not send. Please try again.')}
+ btn.disabled=false}
+async function loadClaim(o){if(!SB_OK)return;try{const r=await sbFetch('rpc/claim_status',{method:'POST',body:JSON.stringify({p_order:o.id,p_email:o.email})});if(!r.ok)return;const d=await r.json(),el=document.getElementById('cls_'+o.id);if(!d||!el)return;
+ el.innerHTML=`<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px"><b>Refund request:</b> ${esc(CLAIM_S[d.status]||d.status)}${d.status==='apwouve'&&d.refund?` · $${Number(d.refund).toFixed(2)}`:''}${d.reply?`<br>${esc(d.reply)}`:''}</div>`}catch(e){}}
 function pgOrders(){setTitle(t('orders'));if(!user){location.hash='#/account?next=orders';return}
  let mine=orders.filter(o=>o.email===user.email);
- $('app').innerHTML=`<div class="wrap"><div class="doc"><h1>${t('orders')}</h1>${mine.length?mine.map(o=>`<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>${o.id}</b><div class="small">${new Date(o.date).toLocaleDateString()}</div></div><div class="price">${money(o.total)}</div></div>${o.items.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:13px"><b>${esc(x.name)}</b> × ${x.qty}<div class="small">${lineOpts(x)}</div></div>`).join('')}${timeline(o)}<div class="small" style="margin-top:8px">${ic('truck')} ${esc(o.carrier||'USPS')} ${esc(o.service||'')} · ${o.tracking?`Tracking: <a target="_blank" rel="noopener" href="https://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(o.tracking)}">${esc(o.tracking)}</a>`:`Tracking number will be sent when shipped · <a href="#" onclick="setTrack('${o.id}');return false">I have a tracking number</a>`}</div></div>`).join(''):`<div class="card empty">${ic('box')}<h3>No orders yet</h3><a class="btn" href="#/shop">${t('keep')}</a></div>`}</div></div>`}
+ $('app').innerHTML=`<div class="wrap"><div class="doc"><h1>${t('orders')}</h1>${mine.length?mine.map(o=>`<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>${o.id}</b><div class="small">${new Date(o.date).toLocaleDateString()}</div></div><div class="price">${money(o.total)}</div></div>${o.items.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:13px"><b>${esc(x.name)}</b> × ${x.qty}<div class="small">${lineOpts(x)}</div></div>`).join('')}${timeline(o)}<div id="trk_${o.id}" class="small" style="margin-top:10px"></div><div id="cls_${o.id}" class="small"></div><div id="clm_${o.id}"></div><div class="small" style="margin-top:8px"><a href="#" onclick="claimOpen('${o.id}');return false">⚠ Problem with this order? Request a refund</a></div><div class="small" style="margin-top:8px">${ic('truck')} ${esc(o.carrier||'UPS / USPS')} ${esc(o.service||'')} · ${o.tracking?`Tracking: <a target="_blank" rel="noopener" href="https://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(o.tracking)}">${esc(o.tracking)}</a>`:`Tracking number will be sent when shipped · <a href="#" onclick="setTrack('${o.id}');return false">I have a tracking number</a>`}</div></div>`).join(''):`<div class="card empty">${ic('box')}<h3>No orders yet</h3><a class="btn" href="#/shop">${t('keep')}</a></div>`}</div></div>`;loadTrack(mine)}
 
 /* ================= INFO PAGES ================= */
 const PAGES={
 about:['About Touli Store',`<p>Touli Store is all about making everyday products feel special. From personalized cups and clothing to photo gifts, prints and custom accessories, we bring your ideas to life with a personal touch.</p><p>Founded in 2023, we keep creating new ways to celebrate people, memories and milestones.</p>`],
-shipping:['Shipping & delivery',`<p>Standard delivery is FREE for addresses in the USA. Free shipping is not available outside the USA. Express delivery is ${money(STORE.exp)}.</p><h3>Processing</h3><p>Personalized items are made to order. After you place an order we contact you to approve your design, then production begins.</p><h3>Delivery times</h3><p>Standard: 5–10 business days. Express: 2–4 business days, counted after design approval.</p>`],
+shipping:['Shipping & delivery',`<p>Standard delivery is FREE for addresses in the USA. Free shipping is not available outside the USA. Express delivery is ${money(STORE.exp)}.</p><p>Orders ship with <b>UPS</b> or <b>USPS</b>. You get a tracking number and can follow your package, with its current location, in <a href="#/orders">Your orders</a>.</p><h3>Processing</h3><p>Personalized items are made to order. After you place an order we contact you to approve your design, then production begins.</p><h3>Delivery times</h3><p>Standard: 5–10 business days. Express: 2–4 business days, counted after design approval.</p>`],
 returns:['Returns & refunds',`<p>Because each item is made just for you, personalized products cannot be returned unless they arrive damaged or with a mistake on our side. Contact us within 7 days of delivery with a photo and your order number and we will reprint or refund.</p>`],
 custom:['Custom orders',`<p>Need something not listed — bulk gifts, wedding favors, business branding? Send us your idea, photo or artwork and we will confirm details and price before production.</p><a class="crow" href="mailto:${STORE.email}">${ic('mail')}<span>${STORE.email}</span></a><a class="crow" href="tel:${STORE.tel}">${ic('tel')}<span>${STORE.phone}</span></a>`],
 contact:['Contact us',`<p>We are happy to help. Pick what you need below, or talk to our assistant for instant answers.</p>
@@ -769,7 +816,7 @@ contact:['Contact us',`<p>We are happy to help. Pick what you need below, or tal
 <a class="crow" href="tel:${STORE.tel}">${ic('tel')}<span>${STORE.phone}</span></a><a class="crow" href="mailto:${STORE.email}">${ic('mail')}<span>${STORE.email}</span></a>
 <h3 style="margin-top:26px">Send us a message</h3>
 <form class="cform" onsubmit="return cSend(event)"><input id="cfn" placeholder="Your name" required><input id="cfe" type="email" placeholder="Your email" required><select id="cft"><option>Order question</option><option>Product question</option><option>Custom / bulk order</option><option>Problem with my order</option><option>Other</option></select><input id="cfo" placeholder="Order number (optional)"><textarea id="cfm" placeholder="How can we help?" required></textarea><button class="btn">Send message</button></form>
-<p class="small">The button opens your email app with the message ready to send.</p>`],
+<p class="small">Your message goes straight to our team. We reply by email.</p>`],
 help:['Help Center',`<div class="faq"><details><summary>How do I personalize a product?</summary><p>Open any product, choose its color and size, type your name or message, upload a photo and watch the preview update live.</p></details><details><summary>Do I need an account to shop?</summary><p>No. Browse and add to your cart freely. You only sign in (Google, Apple or email) when you check out.</p></details><details><summary>Is my payment secure?</summary><p>Yes. Card details are entered in our payment provider's secure fields and never stored on this site.</p></details><details><summary>How long does delivery take?</summary><p>See Shipping &amp; delivery for estimates.</p></details><details><summary>Can I return a personalized item?</summary><p>See Returns &amp; refunds.</p></details></div>`],
 faq:null,
 privacy:['Privacy policy',`<p>We collect only what is needed to process your order: name, email, phone, address and the photos or text you provide for personalization. Payments are handled by our payment provider; we never see or store your full card number. We do not sell your data. Contact ${STORE.email} to request access or deletion.</p>`],
@@ -814,8 +861,11 @@ function aiSend(e){e.preventDefault();let i=$('aiIn'),q=i.value.trim();if(!q)ret
  for(const k in AI_KW){let n=AI_KW[k].filter(w=>lq.includes(w)).length;if(n>sc){sc=n;best=k}}
  if(!best){aiAdd(A('noMatch')+'<div class="aiq" style="margin-top:8px"><button class="p" onclick="aiAsk(\'person\')">'+A('topics').person+'</button></div>','bot')}
  else{if(best==='person')aiPerson();else aiAdd(A('ans')[best],'bot');aiAdd(A('more')+aiQuick(),'bot')}return false}
-function cSend(e){e.preventDefault();let v=id=>$(id).value.trim(),body=`Name: ${v('cfn')}\nEmail: ${v('cfe')}\nOrder #: ${v('cfo')||'-'}\n\n${v('cfm')}`;
- location.href=`mailto:${STORE.email}?subject=${encodeURIComponent('Touli Store · '+$('cft').value)}&body=${encodeURIComponent(body)}`;toast('Opening your email app…');return false}
+async function cSend(e){e.preventDefault();const f=e.target,v=id=>$(id).value.trim();
+ const row={name:v('cfn'),email:v('cfe'),topic:$('cft').value,order_id:v('cfo'),body:v('cfm')};
+ if(SB_OK){try{const r=await sbFetch('messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)});if(r.ok){fetch('/api/notify-message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row),keepalive:true}).catch(()=>{});f.reset();toast('Message sent ✓ We will reply to your email.');return false}}catch(x){}}
+ const body=`Name: ${row.name}\nEmail: ${row.email}\nOrder #: ${row.order_id||'-'}\n\n${row.body}`;
+ location.href=`mailto:${STORE.email}?subject=${encodeURIComponent('Touli Store · '+row.topic)}&body=${encodeURIComponent(body)}`;toast('Opening your email app…');return false}
 document.body.insertAdjacentHTML('beforeend',`<button id="aiFab" onclick="aiOpen()" aria-label="Ask Touli AI">${ic('spark')}<span>${A('fab')}</span></button><div id="aiBox" role="dialog" aria-label="Assistant"></div>`);
 
 renderChrome();route();sbSync();sbVisit();setTimeout(oneTap,1500);

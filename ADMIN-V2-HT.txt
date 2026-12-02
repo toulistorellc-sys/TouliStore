@@ -1,0 +1,21 @@
+TOULI STORE — NOUVO BAGAY NAN ADMIN (V2) — KREYÒL
+
+1) SUPABASE: kouri SUPABASE-UPDATE-V2.sql (Supabase > SQL Editor > Run). Sa kreye tab "messages",
+   kolòn swivi kòmand (ship_carrier, location, events), UPS kòm konpayi pa defo, ak fonksyon track_order.
+2) Mete TOUT fichye yo nan GitHub (index.html, admin.html, api/, SUPABASE-UPDATE-V2.sql) epi redeploy sou Vercel.
+3) Vercel > Environment Variables (pou imèl yo): RESEND_API_KEY, STORE_NOTIFY_EMAIL (imèl ou),
+   SITE_URL, SUPABASE_URL, SUPABASE_ANON_KEY. (Yo menm ak sa ki deja la pou imèl kòmand yo.)
+4) Ale sou /admin. Nan "Tablo" peze "Aktive notifikasyon sou ekran" (yon sèl fwa sou chak aparèy).
+
+SA K NAN ADMIN AN KOUNYE A
+- Mesaj: lè yon kliyan ekri nan fòm Kontak la, mesaj la parèt la, ou tande yon son, w wè yon badj,
+  epi ou resevwa yon imèl ak yon bouton "Open in Admin" (/admin#msg). Ou ka reponn, make li, efase.
+- Kòmand: ou wè tout enfòmasyon kliyan an (non, imèl, telefòn, WhatsApp, adrès konplè, atik ak opsyon).
+  Chwazi UPS oswa USPS, mete nimewo swivi (lyen dirèk swivi a parèt), ekri "kote li ye kounye a"
+  epi peze "Ajoute yon mizajou swivi". Kliyan an wè sa nan "Your orders" sou sit la.
+- Editè sit: tèks, foto paj dakèy, koulè, font, animasyon/tranzisyon, ak style imèl kòmand yo.
+- Pwodwi: ajoute, chanje foto, RETIRE foto, deskripsyon, pri, efase.
+- Lang admin: Kreyòl disponib (meni anwo agoch/anba).
+
+LIMIT: notifikasyon sou ekran mache sèlman lè paj admin lan louvri (oswa nan yon tab). Lè li fèmen,
+imèl la se alèt la. Pou push reyèl lè app la fèmen, sa mande yon sèvis push apa.

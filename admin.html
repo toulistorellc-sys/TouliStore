@@ -210,6 +210,54 @@ const CATN={Rings:{en:'Rings',es:'Anillos',fr:'Bagues'},Drinkware:{en:'Drinkware
 const CATS=Object.keys(CATN);
 const API_MAP={'Admin login required.':'api_login','Admin access only.':'api_only','Photo must be smaller than 8 MB.':'api_size','Supabase/R2 configuration is incomplete in Vercel.':'api_cfg','Could not delete the photo from R2.':'api_del','Could not create the R2 upload link.':'api_link','R2 cleanup failed.':'api_clean','Only WebP photos are accepted.':'api_webp','Only photos in the products folder can be deleted.':'api_folder','Admin session is not valid.':'api_session','Photo URL is not from the configured R2 bucket.':'api_bucket'};
 
+/* ---------- V2 strings (English + Kreyòl complete; fr/es fall back to English for the new screens) ---------- */
+LANGS.ht='Kreyòl';LOC.ht='fr';I18N.ht={};
+const V2={
+en:{nav_msg:'Messages',sub_msg:'Messages from your customers',nav_page:'Site editor',sub_page:'Texts, photos, colors, fonts, animations and emails',
+ noMsg:'No messages yet.',reply:'Reply',markRead:'Mark as read',markUnread:'Mark as unread',markAll:'Mark all as read',orderNo:'Order #',delMsg:'Delete this message?',
+ newMsgAlert:'📩 New message received',newOrderAlert:'🛍️ New order received',enableNotif:'Turn on pop-up notifications',notifOn:'Notifications are on ✓',notifNo:'Your browser blocked notifications.',
+ msgTbl:'Run SUPABASE-UPDATE-V2.sql in Supabase first: ',unreadN:'Unread messages',
+ cust:'Customer',phone:'Phone',shipTo:'Ship to',items:'Items',shipCarrier:'Delivery company',trackNo:'Tracking number',whereNow:'Where is it now? (city / status)',addUpdate:'Add tracking update',updNote:'Note (optional)',trackIt:'Track',history:'Tracking history',all:'All',updAdded:'Tracking update added ✓',emailCust:'Email customer',courier:'Courier contact (for “Send to delivery”)',
+ secTexts:'Texts',heroEyebrow:'Small text above the headline',heroBtn:'Main button text',heroImg:'Home page photo',upPhoto:'Upload photo',rmPhoto:'Remove photo',photoSet:'Photo saved ✓',photoGone:'Photo removed ✓',
+ secColors:'Colors',c_orange:'Main color (buttons, accents)',c_ink:'Text / dark color',c_bg:'Page background',c_cream:'Soft background',c_announce:'Announcement bar color',c_announce_tx:'Announcement text color',resetDef:'Default',
+ secFonts:'Fonts',f_body:'Body font',f_head:'Headings font',fontDef:'Default',fontPrev:'Preview: Personalized gifts made to mean more',
+ secAnim:'Animations & transitions',anim_on:'Animations on',anim_type:'Entrance style',a_up:'Slide up',a_down:'Slide down',a_left:'From left',a_right:'From right',a_fade:'Fade',a_zoom:'Zoom in',anim_dur:'Duration (ms) — lower is faster',hover:'Lift cards on hover',float:'Floating hero photos',replay:'Replay',
+ secEmail:'Order emails',e_font:'Email font',e_head:'Email header color',e_btn:'Email button color',e_lead:'Message under the greeting',e_foot:'Email footer text',e_hint:'Applies to the confirmation email customers receive after paying.',
+ pDesc:'Description',rmPhotoP:'Remove photo',confirmRmPhoto:'Remove this product photo?',siteSaved:'Site updated ✓ Refresh the store to see it.',saveAll:'Save all changes',v2Err:'Run SUPABASE-UPDATE-V2.sql in Supabase, then try again: '},
+ht:{nav_dash:'Tablo',nav_orders:'Kòmand',nav_msg:'Mesaj',nav_prod:'Pwodwi',nav_car:'Livrezon',nav_page:'Editè sit',nav_space:'Espas',nav_status:'Estati',nav_account:'Kont',nav_more:'Plis',
+ sub_dash:'Kijan boutik ou ap mache',sub_orders:'Chanje estati, swiv kolis ak enfòmasyon kliyan',sub_msg:'Mesaj kliyan yo voye ba ou',sub_prod:'Pri, foto, deskripsyon ak kategori',sub_car:'Ki moun k ap livre kòmand ou yo',sub_page:'Tèks, foto, koulè, font, animasyon ak imèl',sub_space:'Estokaj foto Cloudflare R2',
+ brand:'Touli Admin',store:'Jesyon boutik',language:'Lang',signOut:'Dekonekte',viewStore:'Wè boutik la',loading:'Ap chaje…',save:'Sove',saving:'Ap sove…',saved:'Sove ✓',add:'Ajoute',remove:'Efase',removing:'Ap efase…',
+ vToday:'Vizit jodi a',v7:'Vizit (7 jou)',oTotal:'Total kòmand',oNew:'Nouvo kòmand',revenue:'Revni',noOrders:'Poko gen kòmand.',
+ st_nouvo:'Nouvo',st_peye:'Peye',st_nan_fabrikasyon:'Ap fabrike',st_voye:'Voye',st_livre:'Livre',st_anile:'Anile',tracking:'Nimewo swivi',sendDelivery:'Voye bay livrezon',
+ newProduct:'+ Nouvo',pName:'Non',pPrice:'Pri ($)',pBonus:'Ofri bonis',pCat:'Kategori',pActive:'Vizib sou boutik la',pPhoto:'Foto',pDesc:'Deskripsyon',rmPhotoP:'Retire foto',confirmRmPhoto:'Retire foto pwodwi sa a?',
+ noMsg:'Poko gen mesaj.',reply:'Reponn',markRead:'Make kòm li',markUnread:'Make kòm pa li',markAll:'Make tout kòm li',orderNo:'Kòmand #',delMsg:'Efase mesaj sa a?',
+ newMsgAlert:'📩 Ou resevwa yon nouvo mesaj',newOrderAlert:'🛍️ Ou resevwa yon nouvo kòmand',enableNotif:'Aktive notifikasyon sou ekran',notifOn:'Notifikasyon aktive ✓',notifNo:'Navigatè a bloke notifikasyon yo.',
+ msgTbl:'Kouri SUPABASE-UPDATE-V2.sql nan Supabase dabò: ',unreadN:'Mesaj ki pa li',
+ cust:'Kliyan',phone:'Telefòn',shipTo:'Adrès livrezon',items:'Atik yo',shipCarrier:'Konpayi livrezon',trackNo:'Nimewo swivi',whereNow:'Kote li ye kounye a? (vil / estati)',addUpdate:'Ajoute yon mizajou swivi',updNote:'Nòt (opsyonèl)',trackIt:'Swiv',history:'Istwa swivi',all:'Tout',updAdded:'Mizajou swivi ajoute ✓',emailCust:'Voye imèl bay kliyan',courier:'Kontak livrè (pou “Voye bay livrezon”)',pickCarrier:'— Livrè —',
+ secTexts:'Tèks',bannerTitle:'Gwo tit paj dakèy',bannerSub:'Sou-tit',announce:'Anons (ba anwo boutik la)',announceHint:'Kite l vid pou kache ba anons lan.',heroEyebrow:'Ti tèks anlè gwo tit la',heroBtn:'Tèks gwo bouton an',heroImg:'Foto paj dakèy',upPhoto:'Mete yon foto',rmPhoto:'Retire foto a',photoSet:'Foto sove ✓',photoGone:'Foto retire ✓',
+ secColors:'Koulè',c_orange:'Koulè prensipal (bouton, aksan)',c_ink:'Koulè tèks / fonse',c_bg:'Fon paj la',c_cream:'Fon dous',c_announce:'Koulè ba anons',c_announce_tx:'Koulè tèks anons',resetDef:'Orijinal',
+ secFonts:'Font (stil lèt)',f_body:'Font tèks',f_head:'Font tit yo',fontDef:'Orijinal',fontPrev:'Egzanp: Kado pèsonalize ki gen plis siyifikasyon',
+ secAnim:'Animasyon ak tranzisyon',anim_on:'Animasyon aktive',anim_type:'Fason eleman yo parèt',a_up:'Monte anba anlè',a_down:'Desann anlè anba',a_left:'Soti agoch',a_right:'Soti adwat',a_fade:'Parèt dousman',a_zoom:'Gwosi',anim_dur:'Dire (ms) — pi piti = pi vit',hover:'Leve kat yo lè w pase sou yo',float:'Foto paj dakèy ap flote',replay:'Rejwe',
+ secEmail:'Imèl kòmand yo',e_font:'Font imèl la',e_head:'Koulè tèt imèl la',e_btn:'Koulè bouton imèl la',e_lead:'Mesaj anba salitasyon an',e_foot:'Tèks anba imèl la',e_hint:'Sa aplike nan imèl konfimasyon kliyan resevwa apre yo fin peye.',
+ siteSaved:'Sit la mete ajou ✓ Rafrechi boutik la pou w wè l.',saveAll:'Sove tout chanjman yo',v2Err:'Kouri SUPABASE-UPDATE-V2.sql nan Supabase, apre sa eseye ankò: '},
+fr:{nav_msg:'Messages',sub_msg:'Messages de vos clients',nav_page:'Éditeur du site',sub_page:'Textes, photos, couleurs, polices, animations et e-mails'},
+es:{nav_msg:'Mensajes',sub_msg:'Mensajes de tus clientes',nav_page:'Editor del sitio',sub_page:'Textos, fotos, colores, fuentes, animaciones y correos'}};
+Object.assign(V2.en,{nav_cust:'Customers',sub_cust:'Everyone who ordered, and how much they spent',search:'Search…',exportCsv:'Export CSV',printSlip:'Print packing slip',adminNote:'Internal note (only you see it)',avgOrder:'Average order',topProd:'Best sellers',lowStock:'Low stock (5 or less)',stockL:'Stock (empty = unlimited)',nOrders:'orders',spent:'Spent',noCust:'No customers yet.',filterProd:'Filter products…',soldOut:'Sold out — hidden from store'});
+Object.assign(V2.ht,{nav_cust:'Kliyan',sub_cust:'Tout moun ki achte, ak konbe yo depanse',search:'Chèche…',exportCsv:'Ekspòte CSV',printSlip:'Enprime bòdwo kolis',adminNote:'Nòt entèn (se sèlman ou k ap wè l)',avgOrder:'Kòmand mwayèn',topProd:'Pwodwi ki vann plis',lowStock:'Stòk ki ba (5 oswa mwens)',stockL:'Stòk (vid = san limit)',nOrders:'kòmand',spent:'Depanse',noCust:'Poko gen kliyan.',filterProd:'Filtre pwodwi…',soldOut:'Fini — kache sou boutik la'});
+Object.assign(V2.fr,{nav_cust:'Clients'});Object.assign(V2.es,{nav_cust:'Clientes'});
+Object.assign(V2.en,{nav_claims:'Refund requests',sub_claims:'Problems and refund requests, with customer proof',newClaimAlert:'⚠️ New refund request',
+ cr_damaged:'Arrived damaged',cr_lost:'Not delivered / lost',cr_wrong:'Wrong item / our mistake',cr_quality:'Quality problem',cr_other:'Other',
+ carrierIssue:'Possible delivery-company problem — check the tracking below',evidence:'Proof photos',noEvid:'No photos sent',decision:'Decision',cs_nouvo:'New',cs_verifye:'Under review',cs_apwouve:'Approved',cs_rejte:'Declined',
+ fault:'Is the delivery company at fault?',f_unknown:'Not sure yet',f_yes:'Yes — file a claim with the carrier',f_no:'No',refundAmt:'Refund amount ($)',replyCust:'Reply to customer (they can see this)',
+ noRefundAuto:'Nothing is refunded automatically. If you approve, send the money yourself in PayPal. PayPal ID: {id}',noClaims:'No refund requests yet.',v4Err:'Run SUPABASE-UPDATE-V4.sql in Supabase first: ',orderStatus:'Order status',emailDecision:'Email decision'});
+Object.assign(V2.ht,{nav_claims:'Demann ranbousman',sub_claims:'Pwoblèm ak demann ranbousman, ak prèv kliyan yo',newClaimAlert:'⚠️ Nouvo demann ranbousman',
+ cr_damaged:'Rive kraze',cr_lost:'Pa livre / pèdi',cr_wrong:'Move atik / erè nou',cr_quality:'Pwoblèm kalite',cr_other:'Lòt',
+ carrierIssue:'Posib pwoblèm ak konpayi livrezon an — verifye swivi a anba a',evidence:'Foto prèv',noEvid:'Pa gen foto',decision:'Desizyon',cs_nouvo:'Nouvo',cs_verifye:'Ap verifye',cs_apwouve:'Apwouve',cs_rejte:'Refize',
+ fault:'Eske se konpayi livrezon an ki fè erè a?',f_unknown:'Mwen poko sèten',f_yes:'Wi — fè yon rklamasyon bò konpayi livrezon an',f_no:'Non',refundAmt:'Montan ranbousman ($)',replyCust:'Repons pou kliyan an (li ap wè l)',
+ noRefundAuto:'Anyen pa ranbouse otomatikman. Si ou apwouve, voye lajan an ou menm nan PayPal. ID PayPal: {id}',noClaims:'Poko gen demann ranbousman.',v4Err:'Kouri SUPABASE-UPDATE-V4.sql nan Supabase dabò: ',orderStatus:'Estati kòmand',emailDecision:'Voye desizyon pa imèl'});
+Object.assign(V2.fr,{nav_claims:'Remboursements'});Object.assign(V2.es,{nav_claims:'Reembolsos'});
+for(const k in V2)Object.assign(I18N[k],V2[k]);
+
 let lang=(()=>{try{const s=localStorage.getItem('adminLang');if(LANGS[s])return s}catch(e){}const n=String(navigator.language||'en').slice(0,2).toLowerCase();return LANGS[n]?n:'en'})();
 const t=(k,v)=>{let s=(I18N[lang]&&I18N[lang][k])??I18N.en[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 const apiErr=(m,fallback)=>{m=String(m||'');const k=API_MAP[m];return k?t(k):(m||fallback)};
@@ -253,6 +301,9 @@ const IC={
  status:'<path d="M3 12h4l2.500-6 4 12 2.500-6H21"/>',
  account:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
  more:'<circle cx="5" cy="12" r="1.400"/><circle cx="12" cy="12" r="1.400"/><circle cx="19" cy="12" r="1.400"/>',
+ msg:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.800-5.200A8 8 0 1 1 21 12z"/>',
+ cust:'<circle cx="9" cy="8" r="3.500"/><path d="M2 21a7 7 0 0 1 14 0M17 4a3.500 3.500 0 0 1 0 7M22 21a7 7 0 0 0-4-6"/>',
+ claims:'<path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18h.01"/>',
  send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'
 };
 const ico=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24">${IC[n]||''}</svg>`;
@@ -380,16 +431,17 @@ async function start(){
   if(carrierError&&carrierError.code!=='42P01')console.warn('Carriers table:',carrierError.message);
   carriers=data||[];
   quickHealth();
-  try{const{count}=await sb.from('orders').select('id',{count:'exact',head:true}).eq('status','nouvo');newOrders=count||0}catch(e){newOrders=0}
+  const h=location.hash.replace('#','');if(TABS.includes(h))tab=h;
+  startAlerts();
   render()}
 
 /* ---------- App shell: sidebar (desktop) + top bar and bottom menu (phone) ---------- */
-const TABS=['dash','orders','prod','car','page','space','status','account'];
-const MAIN=['dash','orders','prod','car','more'],MORE=['page','space','status','account'];
+const TABS=['dash','orders','msg','claims','prod','cust','page','car','space','status','account'];
+const MAIN=['dash','orders','msg','claims','more'],MORE=['prod','cust','page','car','space','status','account'];
 let problems=0;
 function render(){screen={name:'app'};
-  const badge=k=>k==='orders'&&newOrders?`<span class="badge">${newOrders}</span>`:(k==='status'&&problems?`<span class="badge red">${problems}</span>`:'');
-  const dot=k=>k==='orders'&&newOrders?`<span class="dot">${newOrders}</span>`:(k==='more'&&problems?`<span class="dot red pr">${problems}</span>`:'');
+  const badge=k=>(k==='status'&&problems?`<span class="badge red">${problems}</span>`:'');
+  const dot=k=>(k==='more'&&problems?`<span class="dot red pr">${problems}</span>`:'');
   const act=k=>k==='more'?(tab==='more'||MORE.includes(tab)):tab===k;
   app.innerHTML=`<div class="shell">
   <aside class="side"><div class="brand"><div class="mark">🛍️</div><div><b>${t('brand')}</b><small>${t('store')}</small></div></div>
@@ -400,9 +452,9 @@ function render(){screen={name:'app'};
   <nav class="bottomnav">${MAIN.map(k=>`<button data-t="${k}" class="${act(k)?'on':''}">${ico(k)}<span>${t('nav_'+k)}</span>${dot(k)}</button>`).join('')}</nav>`;
   bindLang('lg');bindLang('lg2');
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
-  const out=async()=>{await sb.auth.signOut();loginScreen()};$('so').onclick=out;$('so2').onclick=out;
+  const out=async()=>{stopAlerts();await sb.auth.signOut();loginScreen()};$('so').onclick=out;$('so2').onclick=out;
   $('m').innerHTML=`<div class="pagehead"><div><h2>${t('nav_'+tab)}</h2><p class="mu">${t('sub_'+tab)}</p></div><span id="headact"></span></div><div id="v">${skel(3)}</div>`;
-  ({dash,orders,prod,car,page,space,status:statusView,account:accountView,more:moreView})[tab]();paintBadges()}
+  ({dash,orders,msg:msgView,claims:claimsView,cust,prod,car,page,space,status:statusView,account:accountView,more:moreView})[tab]();paintBadges();paintCounts()}
 
 
 /* ---------- badges for the Status tab ---------- */
@@ -493,36 +545,147 @@ async function dash(){
   const day=d=>{const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-d);return x};
   const cnt=async(a,b)=>{let q=sb.from('page_views').select('*',{count:'exact',head:true}).gte('created_at',a.toISOString());if(b)q=q.lt('created_at',b.toISOString());return(await q).count||0};
   const days=await Promise.all([6,5,4,3,2,1,0].map(d=>cnt(day(d),d?day(d-1):null)));
-  const{data:os}=await sb.from('orders').select('total,status,created_at');const o=os||[];
-  const rev=o.reduce((s,x)=>s+Number(x.total||0),0),nw=o.filter(x=>x.status==='nouvo').length,mx=Math.max(1,...days);
+  const{data:os}=await sb.from('orders').select('total,status,created_at,items');const o=os||[];
+  const{data:low}=await sb.from('products').select('name,stock').not('stock','is',null).lte('stock',5);
+  const good=o.filter(x=>x.status!=='anile'),rev=good.reduce((s,x)=>s+Number(x.total||0),0),avg=good.length?rev/good.length:0,tp={};good.forEach(x=>(x.items||[]).forEach(i=>{tp[i.name]=(tp[i.name]||0)+(Number(i.qty||i.q)||1)}));const top=Object.entries(tp).sort((a,b)=>b[1]-a[1]).slice(0,5),nw=o.filter(x=>x.status==='nouvo').length,mx=Math.max(1,...days);
   newOrders=nw;
   const st=(ic,cls,l,n)=>`<div class="card stat"><div class="ico ${cls}">${ico(ic)}</div><div><small>${l}</small><div class="n">${n}</div></div></div>`;
-  $('v').innerHTML=`<div class="grid">${st('eye','info',t('vToday'),days[6])}${st('week','info',t('v7'),days.reduce((a,b)=>a+b,0))}${st('orders','',t('oTotal'),o.length)}${st('bell','',t('oNew'),nw)}${st('cash','ok',t('revenue'),money(rev))}</div>
-  <div class="card"><small class="mu">${t('vDaily')}</small><div class="bars">${days.map((v,i)=>`<div><b>${v}</b><i style="height:${Math.round(v/mx*100)}px"></i>${day(6-i).toLocaleDateString(LOC[lang],{weekday:'short'})}</div>`).join('')}</div></div>`}
+  $('v').innerHTML=notifBtn()+`<div class="grid">${st('eye','info',t('vToday'),days[6])}${st('week','info',t('v7'),days.reduce((a,b)=>a+b,0))}${st('orders','',t('oTotal'),o.length)}${st('bell','',t('oNew'),nw)}${st('msg','',t('unreadN'),msgUnread)}${st('cash','ok',t('revenue'),money(rev))}${st('cash','info',t('avgOrder'),money(avg))}</div>
+  ${(low&&low.length)?`<div class="card" style="margin-bottom:14px;border-color:var(--bad)"><b>⚠ ${t('lowStock')}</b><br>${low.map(x=>esc(x.name)+' — <b>'+x.stock+'</b>').join('<br>')}</div>`:''}${top.length?`<div class="card" style="margin-bottom:14px"><b>${t('topProd')}</b>${top.map(([n,q])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)"><span>${esc(n)}</span><b>${q}</b></div>`).join('')}</div>`:''}
+  <div class="card"><small class="mu">${t('vDaily')}</small><div class="bars">${days.map((v,i)=>`<div><b>${v}</b><i style="height:${Math.round(v/mx*100)}px"></i>${day(6-i).toLocaleDateString(LOC[lang],{weekday:'short'})}</div>`).join('')}</div></div>`;bindNotif()}
 
 /* ---------- Orders ---------- */
 const ST=['nouvo','peye','nan fabrikasyon','voye','livre','anile'];
 const stKey=s=>'st_'+String(s).replace(/ /g,'_');
 const stCls=s=>({nouvo:'new',peye:'paid','nan fabrikasyon':'prod',voye:'ship',livre:'done',anile:'cancel'}[s]||'');
+const SHIPCO=['UPS','USPS'];let ordFilter='all';
+const trackUrl=(c,n)=>c==='USPS'?'https://tools.usps.com/go/TrackConfirmAction?tLabels='+encodeURIComponent(n):'https://www.ups.com/track?tracknum='+encodeURIComponent(n);
+const itemOpts=i=>[i.cl,i.sl,i.tl,...Object.entries(i.x||{}).map(([k,v])=>k+': '+v)].filter(x=>x&&typeof x==='string'&&!x.startsWith('data:')).join(' · ');
 async function orders(){
-  const{data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(100);
+  const{data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(150);
   if(error){$('v').innerHTML=`<div class="item">${esc(error.message)}</div>`;return}
-  $('v').innerHTML=(data||[]).map(o=>{const c=o.customer||{};return`<div class="item order" data-id="${esc(o.id)}">
+  const all=data||[],list=ordFilter==='all'?all:all.filter(o=>o.status===ordFilter);
+  const chips=['all',...ST].map(s=>`<button class="btn sm ${ordFilter===s?'':'g'}" data-f="${s}">${s==='all'?t('all'):esc(t(stKey(s)))} ${s==='all'?all.length:all.filter(o=>o.status===s).length}</button>`).join('');
+  $('headact').innerHTML=all.length?`<button class="btn g sm" id="oex">${t('exportCsv')}</button>`:'';
+  $('v').innerHTML=`<input id="oq" placeholder="${esc(t('search'))}" style="margin-bottom:12px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${chips}</div>`+(list.map(o=>{const c=o.customer||{},em=c.e||(o.meta&&o.meta.email)||'',ph=String(c.p||'').replace(/\D/g,''),sc=o.ship_carrier||'UPS';
+   const addr=[c.a,c.c,c.s,c.z,c.k].filter(Boolean).join(', ');
+   return`<div class="item order" data-id="${esc(o.id)}" data-q="${esc((o.id+' '+(c.n||'')+' '+em+' '+(o.tracking||'')).toLowerCase())}" style="${o.status==='nouvo'?'border-color:var(--ac)':''}">
   <div class="ohead"><b>#${esc(o.id)} <span class="pill ${stCls(o.status)}">${esc(t(stKey(o.status)))}</span></b><span class="mu">${money(o.total)} · ${esc(o.method||'')} · ${esc(when(o.created_at))}</span></div>
-  <div class="mu" style="margin-top:6px">${esc(c.n)} · ${esc(c.e)} · ${esc([c.a,c.c,c.s,c.z].filter(Boolean).join(', '))}</div>
-  <div style="margin:4px 0 12px;font-size:14px">${(o.items||[]).map(i=>esc(i.name)+' ×'+(i.qty||i.q||1)).join(' · ')}</div>
-  <div class="row"><select class="st">${ST.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${esc(t(stKey(s)))}</option>`).join('')}</select>
-  <select class="ca"><option value="">${esc(t('pickCarrier'))}</option>${carriers.map(c=>`<option value="${c.id}" ${c.id===o.carrier_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-  <input class="tr" placeholder="${esc(t('tracking'))}" value="${esc(o.tracking||'')}">
-  <button class="btn sv">${t('save')}</button><button class="btn g sd">${ico('send')}${t('sendDelivery')}</button></div></div>`}).join('')||`<div class="card empty">${t('noOrders')}</div>`;
-  document.querySelectorAll('.order').forEach(el=>{const id=el.dataset.id,o=data.find(x=>x.id===id);
-    const get=()=>({status:el.querySelector('.st').value,carrier_id:el.querySelector('.ca').value||null,tracking:el.querySelector('.tr').value});
-    el.querySelector('.sv').onclick=async()=>{const{error}=await sb.from('orders').update(get()).eq('id',id);toast(error?error.message:t('saved'));if(!error)orders()};
+  <div class="card" style="margin:10px 0;padding:12px;background:var(--card2)"><b>${t('cust')}:</b> ${esc(c.n||'—')}<br>
+   ${em?`✉ <a style="color:var(--ac2)" href="mailto:${esc(em)}?subject=${encodeURIComponent('Touli Store · '+t('msgOrder')+' '+o.id)}">${esc(em)}</a>`:''}${ph?` · ☎ <a style="color:var(--ac2)" href="tel:+${ph}">${esc(c.p)}</a> · <a style="color:var(--ac2)" target="_blank" rel="noopener" href="https://wa.me/${ph}">WhatsApp</a>`:''}<br>
+   <span class="mu">${t('shipTo')}:</span> ${esc(addr)||'—'} <button class="linkbtn cp" data-a="${esc(addr)}">⧉</button></div>
+  <div style="margin:4px 0 12px;font-size:14px">${(o.items||[]).map(i=>`<div>• <b>${esc(i.name)}</b> ×${i.qty||i.q||1}${itemOpts(i)?`<div class="mu" style="margin-left:12px">${esc(itemOpts(i))}</div>`:''}</div>`).join('')}</div>
+  <div class="row"><label class="lbl">${t('nav_orders')}<select class="st">${ST.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${esc(t(stKey(s)))}</option>`).join('')}</select></label>
+   <label class="lbl">${t('shipCarrier')}<select class="sc">${SHIPCO.map(x=>`<option ${x===sc?'selected':''}>${x}</option>`).join('')}</select></label>
+   <label class="lbl">${t('trackNo')}<input class="tr" value="${esc(o.tracking||'')}"></label>
+   ${o.tracking?`<a class="btn g sm" style="text-decoration:none" target="_blank" rel="noopener" href="${trackUrl(sc,o.tracking)}">${t('trackIt')} ${esc(sc)} ↗</a>`:''}</div>
+  <div class="row" style="margin-top:10px"><label class="lbl">${t('whereNow')}<input class="lc" value="${esc(o.location||'')}"></label><label class="lbl">${t('updNote')}<input class="nt"></label><button class="btn g sm ev">${ico('send')}${t('addUpdate')}</button></div>
+  ${(o.events||[]).length?`<div class="mu" style="margin:10px 0 0"><b>${t('history')}</b><br>${(o.events||[]).slice().reverse().map(x=>`${esc(when(x.t))} — <b>${esc(x.loc||'')}</b> ${esc(x.note||'')}`).join('<br>')}</div>`:''}
+  <div class="row" style="margin-top:12px"><label class="lbl">${t('courier')}<select class="ca"><option value="">${esc(t('pickCarrier'))}</option>${carriers.map(c=>`<option value="${c.id}" ${c.id===o.carrier_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+  <button class="btn sv">${t('save')}</button><button class="btn g sd">${ico('send')}${t('sendDelivery')}</button><button class="btn g pr">${t('printSlip')}</button></div>
+  <label class="lbl" style="margin-top:10px">${t('adminNote')}<input class="an" value="${esc(o.admin_note||'')}"></label></div>`}).join('')||`<div class="card empty">${t('noOrders')}</div>`);
+  $('oq').oninput=()=>{const q=$('oq').value.toLowerCase();document.querySelectorAll('.order').forEach(e=>e.style.display=e.dataset.q.includes(q)?'':'none')};
+  if($('oex'))$('oex').onclick=()=>dlCSV('touli-orders.csv',[['order','date','status','name','email','phone','address','items','total','carrier','tracking','location'],...all.map(o=>{const c=o.customer||{};return[o.id,o.created_at,o.status,c.n,c.e||(o.meta&&o.meta.email)||'',c.p,[c.a,c.c,c.s,c.z,c.k].filter(Boolean).join(', '),(o.items||[]).map(i=>i.name+' x'+(i.qty||i.q||1)+(itemOpts(i)?' ('+itemOpts(i)+')':'')).join(' | '),o.total,o.ship_carrier||'',o.tracking,o.location||'']})]);
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ordFilter=b.dataset.f;orders()});
+  document.querySelectorAll('.cp').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.a);toast('✓')}catch(e){}});
+  document.querySelectorAll('.order').forEach(el=>{const id=el.dataset.id,o=all.find(x=>x.id===id);
+    const get=()=>({status:el.querySelector('.st').value,carrier_id:el.querySelector('.ca').value||null,tracking:el.querySelector('.tr').value.trim(),ship_carrier:el.querySelector('.sc').value,location:el.querySelector('.lc').value.trim(),admin_note:el.querySelector('.an').value.trim()});
+    const done=async(r,msg)=>{const{error}=await r;toast(error?(/column|schema/i.test(error.message)?t('v2Err'):'')+error.message:msg);if(!error){orders();checkAlerts()}};
+    el.querySelector('.pr').onclick=()=>{const c=o.customer||{},w=window.open('','_blank');if(!w)return;
+      w.document.write(`<title>${esc(o.id)}</title><body style="font:14px Arial;max-width:680px;margin:30px auto"><h2>Touli Store — ${esc(t('msgOrder'))} #${esc(o.id)}</h2><p><b>${esc(c.n||'')}</b><br>${esc([c.a,c.c,c.s,c.z,c.k].filter(Boolean).join(', '))}<br>${esc(c.p||'')} ${esc(c.e||'')}</p><p>${esc(o.ship_carrier||'UPS')} ${esc(o.tracking||'')}</p><table width="100%" cellpadding="6" style="border-collapse:collapse">${(o.items||[]).map(i=>`<tr style="border-top:1px solid #ccc"><td><b>${esc(i.name)}</b><br><small>${esc(itemOpts(i))}</small></td><td align="right">×${i.qty||i.q||1}</td></tr>`).join('')}</table><p><b>${money(o.total)}</b></p>`);w.document.close();w.print()};
+    el.querySelector('.sv').onclick=()=>done(sb.from('orders').update(get()).eq('id',id),t('saved'));
+    el.querySelector('.ev').onclick=()=>{const g=get(),note=el.querySelector('.nt').value.trim();if(!g.location&&!note)return;
+      done(sb.from('orders').update({...g,events:[...(o.events||[]),{t:new Date().toISOString(),loc:g.location,note}]}).eq('id',id),t('updAdded'))};
     el.querySelector('.sd').onclick=async()=>{const g=get(),c=carriers.find(x=>x.id==g.carrier_id);if(!c)return toast(t('chooseCarrierFirst'));
       await sb.from('orders').update({...g,status:g.status==='nouvo'||g.status==='peye'?'nan fabrikasyon':g.status}).eq('id',id);
       const cu=o.customer||{},msg=`${t('msgOrder')} ${id}\n${t('msgCustomer')}: ${cu.n} (${cu.e||''} ${cu.p||''})\n${t('msgAddress')}: ${[cu.a,cu.c,cu.s,cu.z,cu.k].filter(Boolean).join(', ')}\n${t('msgItems')}: ${(o.items||[]).map(i=>i.name+' x'+(i.qty||i.q||1)).join(', ')}`;
       const ph=(c.phone||'').replace(/\D/g,'');
       if(ph)window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg));else if(c.email)location.href='mailto:'+c.email+'?subject='+encodeURIComponent(t('msgOrder')+' '+id)+'&body='+encodeURIComponent(msg);else toast(t('noContact'))}})}
+
+/* ---------- Alerts: new message / new order (sound + pop-up + title flash + live badges) ---------- */
+let claimsNew=0,msgUnread=0,alertBase=null,pollT=null,rtCh=null,flashT=null;const titleBase=document.title;
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.6)}catch(e){}}
+function notify(kind,text){beep();toast(text);
+  if(!document.hasFocus()){clearInterval(flashT);let on=0;flashT=setInterval(()=>{document.title=(on^=1)?text:titleBase},1000);window.addEventListener('focus',()=>{clearInterval(flashT);document.title=titleBase},{once:true})}
+  try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification('Touli Admin',{body:text,tag:kind});n.onclick=()=>{window.focus();tab=kind==='msg'?'msg':kind==='claim'?'claims':'orders';render()}}}catch(e){}}
+function paintCounts(){[['msg',msgUnread],['orders',newOrders],['claims',claimsNew]].forEach(([k,n])=>{
+  document.querySelectorAll(`.nav [data-t=${k}] .badge,.bottomnav [data-t=${k}] .dot`).forEach(e=>e.remove());if(!n)return;
+  const a=document.querySelector(`.nav [data-t=${k}]`);if(a)a.insertAdjacentHTML('beforeend',`<span class="badge">${n}</span>`);
+  const b=document.querySelector(`.bottomnav [data-t=${k}]`);if(b)b.insertAdjacentHTML('beforeend',`<span class="dot">${n}</span>`)})}
+async function checkAlerts(){if(screen.name!=='app'||!sb)return;
+  try{const a=await sb.from('messages').select('id',{count:'exact',head:true}).eq('is_read',false),b=await sb.from('orders').select('id',{count:'exact',head:true}).eq('status','nouvo');
+    const cl=await sb.from('claims').select('id',{count:'exact',head:true}).eq('status','nouvo');const c={m:a.error?0:(a.count||0),o:b.error?0:(b.count||0),c:cl.error?0:(cl.count||0)};
+    if(alertBase){if(c.m>alertBase.m)notify('msg',t('newMsgAlert'));if(c.o>alertBase.o)notify('order',t('newOrderAlert'));if(c.c>alertBase.c)notify('claim',t('newClaimAlert'))}
+    alertBase=c;msgUnread=c.m;newOrders=c.o;claimsNew=c.c;paintCounts()}catch(e){}}
+function startAlerts(){stopAlerts();alertBase=null;checkAlerts();pollT=setInterval(checkAlerts,25000);
+  try{rtCh=sb.channel('touli-alerts').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},checkAlerts).on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},checkAlerts).on('postgres_changes',{event:'INSERT',schema:'public',table:'claims'},checkAlerts).subscribe()}catch(e){}}
+function stopAlerts(){clearInterval(pollT);if(rtCh){try{sb.removeChannel(rtCh)}catch(e){}rtCh=null}}
+const notifBtn=()=>('Notification' in window&&Notification.permission!=='granted')?`<div class="card" style="margin-bottom:14px"><button class="btn g sm" id="en">${ico('bell')}${t('enableNotif')}</button></div>`:'';
+function bindNotif(){const b=$('en');if(b)b.onclick=async()=>{const p=await Notification.requestPermission();toast(p==='granted'?t('notifOn'):t('notifNo'));if(p==='granted')b.parentElement.remove()}}
+
+/* ---------- Messages (from the store contact form) ---------- */
+async function msgView(){
+  const{data,error}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200);
+  if(error){$('v').innerHTML=`<div class="item">${esc(t('msgTbl')+error.message)}</div>`;return}
+  const list=data||[];
+  $('headact').innerHTML=list.some(m=>!m.is_read)?`<button class="btn g sm" id="mall">${t('markAll')}</button>`:'';
+  $('v').innerHTML=notifBtn()+(list.map(m=>`<div class="item msg" data-id="${m.id}" style="${m.is_read?'':'border-color:var(--ac)'}">
+   <div class="ohead"><b>${m.is_read?'':'<span style="color:var(--ac)">●</span> '}${esc(m.name||'—')} <span class="mu">· ${esc(m.topic)}</span></b><span class="mu">${esc(when(m.created_at))}</span></div>
+   <div class="mu" style="margin-top:4px">${esc(m.email)}${m.order_id?' · '+esc(t('orderNo'))+' '+esc(m.order_id):''}</div>
+   <div style="margin:10px 0 12px;white-space:pre-wrap;word-break:break-word">${esc(m.body)}</div>
+   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm rp" style="text-decoration:none" href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Re: Touli Store · '+m.topic)}&body=${encodeURIComponent('\n\n---\n'+m.body)}">${ico('send')}${t('reply')}</a>
+   <button class="btn g sm rd">${m.is_read?t('markUnread'):t('markRead')}</button><button class="btn r sm dl">${t('remove')}</button></div></div>`).join('')||`<div class="card empty">${t('noMsg')}</div>`);
+  bindNotif();
+  const upd=async(id,v)=>{const{error}=await sb.from('messages').update(v).eq('id',id);if(error)toast(error.message);await msgView();checkAlerts()};
+  if($('mall'))$('mall').onclick=async()=>{await sb.from('messages').update({is_read:true}).eq('is_read',false);await msgView();checkAlerts()};
+  document.querySelectorAll('.msg').forEach(el=>{const id=el.dataset.id,m=list.find(x=>String(x.id)===id);
+    el.querySelector('.rp').onclick=()=>{sb.from('messages').update({is_read:true,replied:true}).eq('id',id).then(()=>setTimeout(()=>{msgView();checkAlerts()},400))};
+    el.querySelector('.rd').onclick=()=>upd(id,{is_read:!m.is_read});
+    el.querySelector('.dl').onclick=async()=>{if(!confirm(t('delMsg')))return;await sb.from('messages').delete().eq('id',id);await msgView();checkAlerts()}})}
+
+/* ---------- Refund requests (claims) with customer proof ---------- */
+function lightbox(src){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000d;z-index:200;display:grid;place-items:center;padding:16px;cursor:zoom-out';d.innerHTML=`<img src="${src}" style="max-width:100%;max-height:100%;border-radius:10px">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
+async function claimsView(){
+  const{data,error}=await sb.from('claims').select('*').order('created_at',{ascending:false}).limit(200);
+  if(error){$('v').innerHTML=`<div class="item">${esc(t('v4Err')+error.message)}</div>`;return}
+  const list=data||[],ids=[...new Set(list.map(c=>c.order_id))];
+  const{data:os}=ids.length?await sb.from('orders').select('*').in('id',ids):{data:[]};const OM=Object.fromEntries((os||[]).map(o=>[o.id,o]));
+  const CS=['nouvo','verifye','apwouve','rejte'],pc={nouvo:'new',verifye:'prod',apwouve:'done',rejte:'cancel'};
+  $('v').innerHTML=notifBtn()+(list.map(c=>{const o=OM[c.order_id]||{},cu=o.customer||{},sc=o.ship_carrier||'UPS',ph=(c.photos||[]);
+   const carrierRisk=c.reason==='lost'||c.reason==='damaged';
+   return`<div class="item clm" data-id="${c.id}" style="${c.status==='nouvo'?'border-color:var(--ac)':''}">
+   <div class="ohead"><b>#${esc(c.order_id)} <span class="pill ${pc[c.status]||''}">${esc(t('cs_'+c.status))}</span> <span class="pill">${esc(t('cr_'+c.reason))}</span></b><span class="mu">${esc(when(c.created_at))}</span></div>
+   <div class="mu" style="margin-top:4px">${esc(c.name||cu.n||'')} · <a style="color:var(--ac2)" href="mailto:${esc(c.email)}">${esc(c.email)}</a>${cu.p?' · '+esc(cu.p):''} · ${money(o.total)}</div>
+   ${carrierRisk?`<div class="errbox" style="margin:10px 0"><b>⚠ ${t('carrierIssue')}</b>${esc(sc)} · ${esc(t('orderStatus'))}: ${esc(o.status?t(stKey(o.status)):'—')}${o.location?' · 📍 '+esc(o.location):''}${o.tracking?` · <a style="color:var(--ac2)" target="_blank" rel="noopener" href="${trackUrl(sc,o.tracking)}">${t('trackIt')} ${esc(o.tracking)} ↗</a>`:' · —'}${(o.events||[]).length?'<br>'+(o.events||[]).slice(-3).reverse().map(x=>esc(when(x.t))+' — '+esc(x.loc||'')+' '+esc(x.note||'')).join('<br>'):''}</div>`:''}
+   <div style="margin:10px 0;white-space:pre-wrap;word-break:break-word">${esc(c.details)}</div>
+   <div class="mu" style="margin-bottom:6px">${t('evidence')}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${ph.length?ph.map(src=>`<img class="ev" src="${esc(src)}" alt="" style="width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in">`).join(''):`<span class="mu">${t('noEvid')}</span>`}</div>
+   <div class="row"><label class="lbl">${t('decision')}<select class="cs">${CS.map(s=>`<option value="${s}" ${s===c.status?'selected':''}>${esc(t('cs_'+s))}</option>`).join('')}</select></label>
+    <label class="lbl">${t('fault')}<select class="cf">${['unknown','yes','no'].map(s=>`<option value="${s}" ${s===c.carrier_fault?'selected':''}>${esc(t('f_'+s))}</option>`).join('')}</select></label>
+    <label class="lbl">${t('refundAmt')}<input class="ra" type="number" step="0.01" min="0" value="${c.refund_amount??''}"></label></div>
+   <label class="lbl" style="margin-top:10px">${t('replyCust')}<textarea class="rp2" rows="2">${esc(c.reply||'')}</textarea></label>
+   <label class="lbl" style="margin-top:10px">${t('adminNote')}<input class="an2" value="${esc(c.admin_note||'')}"></label>
+   <p class="mu" style="margin:10px 0">${esc(t('noRefundAuto',{id:(o.meta&&o.meta.paypal)||'—'}))}</p>
+   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sv">${t('save')}</button><a class="btn g sm em" style="text-decoration:none" href="#">${t('emailDecision')}</a></div></div>`}).join('')||`<div class="card empty">${t('noClaims')}</div>`);
+  bindNotif();
+  document.querySelectorAll('.ev').forEach(i=>i.onclick=()=>lightbox(i.src));
+  document.querySelectorAll('.clm').forEach(el=>{const id=el.dataset.id,c=list.find(x=>String(x.id)===id);
+    const get=()=>({status:el.querySelector('.cs').value,carrier_fault:el.querySelector('.cf').value,refund_amount:el.querySelector('.ra').value===''?null:+el.querySelector('.ra').value,reply:el.querySelector('.rp2').value.trim(),admin_note:el.querySelector('.an2').value.trim(),updated_at:new Date().toISOString()});
+    el.querySelector('.sv').onclick=async()=>{const{error}=await sb.from('claims').update(get()).eq('id',id);toast(error?error.message:t('saved'));if(!error){claimsView();checkAlerts()}};
+    el.querySelector('.em').onclick=e=>{const g=get();e.currentTarget.href='mailto:'+c.email+'?subject='+encodeURIComponent('Touli Store · '+t('msgOrder')+' '+c.order_id)+'&body='+encodeURIComponent((g.reply||'')+(g.status==='apwouve'&&g.refund_amount?'\n\nRefund: $'+Number(g.refund_amount).toFixed(2):''))}})}
+
+/* ---------- CSV + Customers ---------- */
+function dlCSV(name,rows){const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
+async function cust(){
+  const{data,error}=await sb.from('orders').select('customer,meta,total,status,created_at').order('created_at',{ascending:false}).limit(2000);
+  if(error){$('v').innerHTML=`<div class="item">${esc(error.message)}</div>`;return}
+  const map={};(data||[]).forEach(o=>{if(o.status==='anile')return;const c=o.customer||{},e=String(c.e||(o.meta&&o.meta.email)||'').toLowerCase();if(!e)return;
+    const x=map[e]||(map[e]={e,n:c.n||'',p:c.p||'',city:[c.c,c.s].filter(Boolean).join(', '),k:0,spent:0,last:o.created_at});x.k++;x.spent+=Number(o.total||0)});
+  const L=Object.values(map).sort((a,b)=>b.spent-a.spent);
+  $('headact').innerHTML=L.length?`<button class="btn g sm" id="cx">${t('exportCsv')}</button>`:'';
+  $('v').innerHTML=`<input id="cq" placeholder="${esc(t('search'))}" style="margin-bottom:14px">`+(L.map(x=>{const ph=x.p.replace(/\D/g,'');return`<div class="item cu" data-q="${esc((x.n+' '+x.e+' '+x.p+' '+x.city).toLowerCase())}"><div class="ohead"><b>${esc(x.n||'—')}</b><span class="mu">${x.k} ${t('nOrders')} · ${t('spent')} ${money(x.spent)}</span></div>
+   <div class="mu" style="margin-top:4px">✉ <a style="color:var(--ac2)" href="mailto:${esc(x.e)}">${esc(x.e)}</a>${ph?` · ☎ <a style="color:var(--ac2)" href="tel:+${ph}">${esc(x.p)}</a> · <a style="color:var(--ac2)" target="_blank" rel="noopener" href="https://wa.me/${ph}">WhatsApp</a>`:''}${x.city?' · '+esc(x.city):''} · ${esc(when(x.last))}</div></div>`}).join('')||`<div class="card empty">${t('noCust')}</div>`);
+  $('cq').oninput=()=>{const q=$('cq').value.toLowerCase();document.querySelectorAll('.cu').forEach(e=>e.style.display=e.dataset.q.includes(q)?'':'none')};
+  if($('cx'))$('cx').onclick=()=>dlCSV('touli-customers.csv',[['name','email','phone','city','orders','spent'],...L.map(x=>[x.n,x.e,x.p,x.city,x.k,x.spent.toFixed(2)])])}
 
 /* ---------- Products + photos (photos go to Cloudflare R2, not Supabase Storage) ---------- */
 function shrink(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?resolve(b):reject(new Error(t('imgCompress'))),'image/webp',.82)};im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error(t('imgRead')))};im.src=url})}
@@ -552,15 +715,16 @@ async function prod(){
   if(error){$('v').innerHTML=`<div class="item">${esc(t('loadErr')+error.message)}</div>`;return}
   $('headact').innerHTML=`<button class="btn" id="new">${t('newProduct')}</button>`;
   const catOpts=p=>CATS.concat(CATS.includes(p.cat)?[]:[p.cat||'Lòt']).map(c=>`<option value="${esc(c)}" ${c===p.cat?'selected':''}>${esc(catName(c))}</option>`).join('');
-  $('v').innerHTML=`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p>`+(data||[]).map(p=>`<div class="item product" data-id="${esc(p.id)}" data-img="${esc(p.img||'')}"><div class="prod"><img src="${esc(p.img||'')}" alt="" onerror="this.style.opacity=.2">
+  $('v').innerHTML=`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p><input id="pq" placeholder="${esc(t('filterProd'))}" style="margin-bottom:14px">`+(data||[]).map(p=>`<div class="item product" data-id="${esc(p.id)}" data-img="${esc(p.img||'')}"><div class="prod"><img src="${esc(p.img||'')}" alt="" onerror="this.style.opacity=.2">
   <div class="row"><label class="lbl">${t('pName')}<input class="nm" value="${esc(p.name)}"></label><label class="lbl">${t('pPrice')}<input class="pc" type="number" step="0.01" value="${p.price}"></label>
-  <label class="lbl">${t('pCat')}<select class="ct">${catOpts(p)}</select></label><label class="lbl">${t('pBonus')}<input class="bn" value="${esc(p.bonus||'')}"></label></div>
-  <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="ph" aria-label="${esc(t('pPhoto'))}" style="flex:1;min-width:180px;width:auto"><button class="btn sv">${t('save')}</button><button class="btn r del">${t('remove')}</button></div></div></div>`).join('')||`<div class="card empty">—</div>`;
+  <label class="lbl">${t('pCat')}<select class="ct">${catOpts(p)}</select></label><label class="lbl">${t('pBonus')}<input class="bn" value="${esc(p.bonus||'')}"></label><label class="lbl">${t('stockL')}<input class="sk" type="number" min="0" value="${p.stock==null?'':p.stock}" style="${p.stock!=null&&p.stock<=0?'border-color:var(--bad)':''}"></label>${p.stock!=null&&p.stock<=0?`<span class="mu" style="color:var(--bad)">${t('soldOut')}</span>`:''}<label class="lbl" style="grid-column:1/-1">${t('pDesc')}<textarea class="ds" rows="2">${esc(p.descr||'')}</textarea></label></div>
+  <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="ph" aria-label="${esc(t('pPhoto'))}" style="flex:1;min-width:180px;width:auto"><button class="btn sv">${t('save')}</button>${p.img?`<button class="btn g rmph">${t('rmPhotoP')}</button>`:''}<button class="btn r del">${t('remove')}</button></div></div></div>`).join('')||`<div class="card empty">—</div>`;
+  $('pq').oninput=()=>{const q=$('pq').value.toLowerCase();document.querySelectorAll('.product').forEach(e=>e.style.display=e.querySelector('.nm').value.toLowerCase().includes(q)?'':'none')};
   const save=async(id,el)=>{
     const btn=el.querySelector('.sv');btn.disabled=true;btn.textContent=t('saving');
     let newImageUrl=null;
     try{
-      const row={name:el.querySelector('.nm').value,price:+el.querySelector('.pc').value,bonus:el.querySelector('.bn').value,cat:el.querySelector('.ct').value,active:el.querySelector('.ac').checked};
+      const row={name:el.querySelector('.nm').value,price:+el.querySelector('.pc').value,bonus:el.querySelector('.bn').value,descr:el.querySelector('.ds').value,stock:el.querySelector('.sk').value===''?null:Math.max(0,parseInt(el.querySelector('.sk').value,10)||0),cat:el.querySelector('.ct').value,active:el.querySelector('.ac').checked};
       const oldImageUrl=el.dataset.img||'';
       const f=el.querySelector('.ph').files[0];
       if(f){newImageUrl=await uploadProductImage(f);row.img=newImageUrl}
@@ -571,10 +735,13 @@ async function prod(){
         catch(cleanErr){toast(t('savedOldKept')+cleanErr.message)}
       }else toast(f?t('savedPhoto'):t('saved'));
       if(f)await prod();
-    }catch(e){toast(e.message||t('saveErr'))}
+    }catch(e){toast((/descr|column|schema/i.test(e.message||'')?t('v2Err'):'')+(e.message||t('saveErr')))}
     finally{btn.disabled=false;btn.textContent=t('save')}};
   document.querySelectorAll('.product').forEach(el=>{
     el.querySelector('.sv').onclick=()=>save(el.dataset.id,el);
+    const rm=el.querySelector('.rmph');if(rm)rm.onclick=async()=>{if(!confirm(t('confirmRmPhoto')))return;const old=el.dataset.img||'';
+      const{error}=await sb.from('products').update({img:''}).eq('id',el.dataset.id);if(error)return toast(error.message);
+      try{await deleteR2ProductImage(old)}catch(e){console.warn(e)}toast(t('photoGone'));prod()};
     el.querySelector('.del').onclick=async()=>{
       const id=el.dataset.id,name=el.querySelector('.nm').value,imageUrl=el.dataset.img||'';
       if(!confirm(t('confirmDel',{name})))return;
@@ -594,12 +761,39 @@ async function car(){
   $('ca').onclick=async()=>{if(!$('cn').value)return;const{error}=await sb.from('carriers').insert({name:$('cn').value,email:$('ce').value,phone:$('cp').value});error?toast(error.message):car()};
   document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(confirm(t('confirmShort'))){await sb.from('carriers').delete().eq('id',b.dataset.d);car()}})}
 
-/* ---------- Page texts ---------- */
-const KEYS=[['banner_title','bannerTitle'],['banner_sub','bannerSub'],['announce','announce']];
+/* ---------- Site editor: texts, hero photo, colors, fonts, animations, order e-mails ---------- */
+const KEYS=[['banner_title','bannerTitle'],['banner_sub','bannerSub'],['announce','announce'],['hero_eyebrow','heroEyebrow'],['hero_btn','heroBtn']];
+const SITE_FONTS=['DM Sans','Manrope','Poppins','Inter','Montserrat','Playfair Display','Lora','Nunito','Raleway','Roboto','Oswald','Dancing Script'];
+const MAIL_FONTS=['Arial','Helvetica','Georgia','Verdana','Trebuchet MS','Tahoma','Times New Roman','Courier New'];
+const COLORS=[['c_orange','#ff7900'],['c_ink','#111a2e'],['c_bg','#f4f2ef'],['c_cream','#fff8f0'],['c_announce','#1f2937'],['c_announce_tx','#ffffff']];
+const ANIMS=['up','down','left','right','fade','zoom'];
+function loadFont(f){if(!f||document.getElementById('gf_'+f))return;const l=document.createElement('link');l.id='gf_'+f;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f.replace(/ /g,'+')+':wght@400;700&display=swap';document.head.appendChild(l)}
 async function page(){
-  const{data}=await sb.from('settings').select('*');const m=Object.fromEntries((data||[]).map(r=>[r.key,r.value]));
-  $('v').innerHTML=`<div class="item" style="display:grid;gap:14px">${KEYS.map(([k,l])=>`<label class="lbl">${esc(t(l))}<input data-k="${k}" value="${esc(m[k]||'')}"></label>`).join('')}<p class="mu" style="margin:0">${esc(t('announceHint'))}</p><div><button class="btn" id="sp">${t('save')}</button></div></div>`;
-  $('sp').onclick=async()=>{const rows=[...document.querySelectorAll('[data-k]')].map(i=>({key:i.dataset.k,value:i.value}));const{error}=await sb.from('settings').upsert(rows);toast(error?error.message:t('saved'))}}
+  const{data}=await sb.from('settings').select('*');const m=Object.fromEntries((data||[]).map(r=>[r.key,r.value]));const v=(k,d='')=>m[k]??d;
+  const sec=(ti,body)=>`<details class="item" open><summary style="cursor:pointer;font-weight:800;font-size:16px">${ti}</summary><div style="display:grid;gap:12px;margin-top:14px">${body}</div></details>`;
+  const fontSel=(k,list,def)=>`<label class="lbl">${t(k)}<select data-k="${k}" data-font="1"><option value="">${t('fontDef')}</option>${list.map(f=>`<option ${v(k)===f?'selected':''}>${f}</option>`).join('')}</select></label>`;
+  $('v').innerHTML=
+  sec(t('secTexts'),KEYS.map(([k,l])=>`<label class="lbl">${esc(t(l))}<input data-k="${k}" value="${esc(v(k))}"></label>`).join('')+`<p class="mu" style="margin:0">${esc(t('announceHint'))}</p>`)+
+  sec(t('heroImg'),`<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${v('hero_img')?`<img src="${esc(v('hero_img'))}" style="width:120px;height:90px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">`:''}<input type="file" id="hup" accept="image/jpeg,image/png,image/webp" style="flex:1;min-width:180px;width:auto">${v('hero_img')?`<button class="btn r sm" id="hrm">${t('rmPhoto')}</button>`:''}</div>`)+
+  sec(t('secColors'),`<div class="form3">${COLORS.map(([k,d])=>`<label class="lbl">${t(k)}<span style="display:flex;gap:8px"><input type="color" data-k="${k}" value="${esc(v(k,d))}" style="width:56px;height:42px;padding:2px"><button class="btn g sm" data-rc="${k}" data-d="${d}">${t('resetDef')}</button></span></label>`).join('')}</div>`)+
+  sec(t('secFonts'),`<div class="form3">${fontSel('f_body',SITE_FONTS)}${fontSel('f_head',SITE_FONTS)}</div><div id="fp" class="card" style="font-size:20px">${t('fontPrev')}</div>`)+
+  sec(t('secAnim'),`<div class="form3"><label class="chk"><input type="checkbox" data-k="anim_on" ${v('anim_on')!=='0'?'checked':''}> ${t('anim_on')}</label><label class="chk"><input type="checkbox" data-k="hover" ${v('hover')!=='0'?'checked':''}> ${t('hover')}</label><label class="chk"><input type="checkbox" data-k="float" ${v('float')!=='0'?'checked':''}> ${t('float')}</label></div>
+   <div class="form3"><label class="lbl">${t('anim_type')}<select id="s_type" data-k="anim_type">${ANIMS.map(a=>`<option value="${a}" ${(v('anim_type')||'up')===a?'selected':''}>${t('a_'+a)}</option>`).join('')}</select></label>
+   <label class="lbl">${t('anim_dur')}: <b id="s_dv">${v('anim_dur','800')}</b><input type="range" id="s_dur" data-k="anim_dur" min="100" max="2500" step="50" value="${esc(v('anim_dur','800'))}"></label></div>
+   <div style="display:flex;gap:14px;align-items:center"><div id="ap" style="width:90px;height:60px;border-radius:12px;background:linear-gradient(135deg,var(--ac2),var(--ac))"></div><button class="btn g sm" id="rp">${t('replay')}</button></div>`)+
+  sec(t('secEmail'),`<div class="form3">${fontSel('e_font',MAIL_FONTS)}<label class="lbl">${t('e_head')}<input type="color" data-k="e_head" value="${esc(v('e_head','#ff7900'))}" style="width:56px;height:42px;padding:2px"></label><label class="lbl">${t('e_btn')}<input type="color" data-k="e_btn" value="${esc(v('e_btn','#ff7900'))}" style="width:56px;height:42px;padding:2px"></label></div>
+   <label class="lbl">${t('e_lead')}<input data-k="e_lead" value="${esc(v('e_lead'))}"></label><label class="lbl">${t('e_foot')}<input data-k="e_foot" value="${esc(v('e_foot'))}"></label><p class="mu" style="margin:0">${esc(t('e_hint'))}</p>`)+
+  `<div style="position:sticky;bottom:${innerWidth<=860?'86px':'14px'};text-align:right"><button class="btn" id="sp">${t('saveAll')}</button></div>`;
+  // live previews
+  const prevFont=()=>{const f=document.querySelector('[data-k=f_body]').value,h=document.querySelector('[data-k=f_head]').value;[f,h].forEach(loadFont);$('fp').style.fontFamily=`'${h||f||'DM Sans'}',sans-serif`};
+  document.querySelectorAll('[data-k=f_body],[data-k=f_head]').forEach(s=>s.onchange=prevFont);prevFont();
+  const play=()=>{const fr={up:'translateY(26px)',down:'translateY(-26px)',left:'translateX(-44px)',right:'translateX(44px)',fade:'none',zoom:'scale(.9)'}[$('s_type').value];$('ap').animate([{opacity:0,transform:fr},{opacity:1,transform:'none'}],{duration:+$('s_dur').value,easing:'cubic-bezier(.22,1,.36,1)'})};
+  $('rp').onclick=play;$('s_type').onchange=play;$('s_dur').oninput=()=>{$('s_dv').textContent=$('s_dur').value};$('s_dur').onchange=play;
+  document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{document.querySelector(`[data-k=${b.dataset.rc}]`).value=b.dataset.d});
+  $('sp').onclick=async()=>{const rows=[...document.querySelectorAll('[data-k]')].map(i=>({key:i.dataset.k,value:i.type==='checkbox'?(i.checked?'1':'0'):i.value}));const{error}=await sb.from('settings').upsert(rows);toast(error?error.message:t('siteSaved'))};
+  const setHero=async(url)=>{const old=v('hero_img');const{error}=await sb.from('settings').upsert({key:'hero_img',value:url});if(error)throw error;if(old&&old!==url)try{await deleteR2ProductImage(old)}catch(e){console.warn(e)}};
+  $('hup').onchange=async()=>{const f=$('hup').files[0];if(!f)return;try{toast(t('saving'));await setHero(await uploadProductImage(f));toast(t('photoSet'));page()}catch(e){toast(e.message)}};
+  if($('hrm'))$('hrm').onclick=async()=>{try{await setHero('');toast(t('photoGone'));page()}catch(e){toast(e.message)}}}
 
 /* ---------- R2 storage (clean files that are no longer used) ---------- */
 const fmtMB=b=>(b/1048576).toFixed(2)+' MB';
