@@ -374,8 +374,8 @@ try{JSON.parse(localStorage.getItem('touliProducts')||'[]').forEach(s=>{let p=pr
    (managed from /admin) is merged on top. If Supabase is down or not set up, nothing breaks. */
 const SB=(window.TOULI_CONFIG||{}),SB_OK=/^https:\/\/[^\s]+\.supabase\.co$/i.test(String(SB.supabaseUrl||''))&&String(SB.supabaseAnonKey||'').length>20;
 let SET={};
-const sbFetch=(path,opt={})=>fetch(SB.supabaseUrl+'/rest/v1/'+path,{...opt,headers:{apikey:SB.supabaseAnonKey,'Content-Type':'application/json',...(opt.headers||{})}});
-function sbBlank(r){return{gallery:Array.isArray(r.images)?r.images:[],noPhoto:r.allow_photo===false,noText:r.allow_text===false,photoLabel:r.photo_label||'',textLabel:r.text_label||'',id:r.id,name:r.name,cat:r.cat||'Accessories',price:Number(r.price)||0,bonus:r.bonus||'',img:r.img||'',desc:r.descr||'',colors:[],shape:'round',det:['Made to order','Personalized for you']}}
+const sbFetch=(path,opt={})=>fetch(SB.supabaseUrl+'/rest/v1/'+path,{cache:'no-store',...opt,headers:{apikey:SB.supabaseAnonKey,'Content-Type':'application/json',...(opt.headers||{})}});
+function sbBlank(r){const isR=(r.cat==='Rings');return{...(isR?{ring:'name',kw:RK}:{}),gallery:Array.isArray(r.images)?r.images:[],noPhoto:r.allow_photo===false,noText:r.allow_text===false,photoLabel:r.photo_label||'',textLabel:r.text_label||'',id:r.id,name:r.name,cat:r.cat||'Accessories',price:Number(r.price)||0,bonus:r.bonus||'',img:r.img||'',desc:r.descr||'',colors:[],shape:'round',det:['Made to order','Personalized for you']}}
 async function sbSync(){
   if(!SB_OK)return;
   try{
@@ -384,6 +384,12 @@ async function sbSync(){
     if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock&order=id');   // before V5
     if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active&order=id');   // older database without new columns
     let changed=false;
+    let __rowsTxt=null,__stTxt=null;
+    if(pr.ok){try{__rowsTxt=JSON.stringify(await pr.clone().json())}catch(e){}}
+    if(st.ok){try{__stTxt=JSON.stringify(await st.clone().json())}catch(e){}}
+    const __sig=__rowsTxt+'|'+__stTxt;
+    if(window.__sbSig&&window.__sbSig===__sig)return;   // nothing changed in admin: do not re-render
+    window.__sbSig=__sig;
     if(pr.ok){let rows=await pr.json();if(Array.isArray(rows))rows=rows.filter(r=>r.stock==null||Number(r.stock)>0);   // sold out = hidden
       if(Array.isArray(rows)&&rows.length){
         const ids=new Set(rows.map(r=>Number(r.id)));
@@ -402,6 +408,19 @@ async function sbSync(){
       applyExtras();applyTheme();applyApps();try{renderChrome()}catch(e){}changed=true}}
     if(changed&&!/^#\/checkout/.test(location.hash))route();
   }catch(e){console.warn('Supabase sync skipped:',e&&e.message||e)}
+}
+
+
+/* ---- Auto refresh: products/settings edited in /admin appear on the store without reloading ---- */
+function sbAutoRefresh(){
+  if(!SB_OK||window.__sbAuto)return;window.__sbAuto=1;
+  let busy=0;
+  const run=async()=>{if(busy||document.hidden)return;busy=1;try{await sbSync()}finally{busy=0}};
+  setInterval(run,15000);                                   // every 15 seconds while the tab is visible
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()});
+  window.addEventListener('focus',run);
+  window.addEventListener('online',run);
+  try{const bc=new BroadcastChannel('touli-admin');bc.onmessage=()=>run()}catch(e){}   // instant when admin is open in the same browser
 }
 
 /* ---- product options managed in Admin > Products (V8): colors, sizes, styles, extra fields, details ---- */
@@ -567,7 +586,7 @@ function pgHome(){setTitle('');
  $('app').innerHTML=`<section class="hero"><div class="hero-in"><div><div class="eyebrow" data-edit="hero_eyebrow">${SET.hero_eyebrow?esc(SET.hero_eyebrow):'YOUR IDEAS. YOUR STYLE. YOUR STORE.'}</div><h1 data-edit="banner_title">${SET.banner_title?esc(SET.banner_title):'Make every gift <span>personal.</span>'}</h1><p data-edit="banner_sub">${SET.banner_sub?esc(SET.banner_sub):'Custom creations for the moments, people and brands that matter. Pick a product, choose your style, add your photo and name — and see it before you order.'}</p><a class="btn" data-edit="hero_btn" href="#/shop">${SET.hero_btn?esc(SET.hero_btn):'Explore the collection →'}</a></div><div class="hero-art" data-edit-img="hero_img">${/^https?:\/\//.test(SET.hero_img||'')?`<img src="${esc(SET.hero_img)}" alt="" style="grid-column:1/-1;max-width:100%">`:'<img src="assets/mug.jpg" alt=""><img src="assets/canvas.jpg" alt=""><img src="assets/tumbler.jpg" alt="">'}</div></div></section>
  <div class="wrap"><div class="cats">${['Drinkware','Apparel','Prints','Accessories'].map(tile).join('')}</div>
  <div class="trust">${(getBadges()||[{i:'spark',t:'Made personal'},{i:'truck',t:t('freeUS')},{i:'lock',t:'Secure checkout'},{i:'heart',t:'Thoughtful gifts'}]).map(b=>`<div>${ic(b.i)}${esc(b.t)}</div>`).join('')}</div>
- <div class="ringband"><div class="sechead"><div><h2>Custom rings · Bagy</h2><p>Engraved with a name, date or photo — in gold, silver or rose gold.</p></div><a href="#/shop?cat=Rings">${t('viewAll')} ›</a></div><div class="grid">${products.filter(p=>p.id===16).map(card).join('')}</div></div>
+ <div class="ringband"><div class="sechead"><div><h2>Custom rings · Bagy</h2><p>Engraved with a name, date or photo — in gold, silver or rose gold.</p></div><a href="#/shop?cat=Rings">${t('viewAll')} ›</a></div><div class="grid">${products.filter(p=>p.cat==='Rings').sort((a,b)=>a.id-b.id).slice(0,8).map(card).join('')}</div></div>
  <div class="shipbar">${ic('truck')}<b>${t('promoShort')}</b><span>${t('freeUS')}</span></div>
  <div class="sechead"><h2>Best gifts to personalize</h2><a href="#/shop">${t('viewAll')} ›</a></div><div class="grid">${products.slice(0,8).map(card).join('')}</div>
  <div class="sechead"><h2>Birthday & party favorites</h2><a href="#/shop">${t('viewAll')} ›</a></div><div class="grid">${products.filter(p=>[5,6,7,8].includes(p.id)).map(card).join('')}</div>
@@ -973,7 +992,7 @@ if(new URLSearchParams(location.search).get('edit')==='1'){(function(){
  },true);
 })()}
 
-renderChrome();route();sbSync();sbVisit();setTimeout(oneTap,1500);
+renderChrome();route();sbSync();sbAutoRefresh();sbVisit();setTimeout(oneTap,1500);
 </script>
 <div id="rtbar"></div>
 <script>

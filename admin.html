@@ -4,6 +4,10 @@
 <meta name="theme-color" content="#0d0f13">
 <title>Fortune Studio · Admin</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%9B%8D%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<script>/* tell open storefront tabs to refresh right after an admin save */
+(function(){try{const bc=new BroadcastChannel('touli-admin');const ping=()=>setTimeout(()=>bc.postMessage('changed'),400);
+const of=window.fetch;window.fetch=function(u,o){const r=of.apply(this,arguments);try{const m=String((o&&o.method)||'GET').toUpperCase();if(m!=='GET'&&/\/rest\/v1\/(products|settings)/.test(String(u&&u.url||u)))r.then(ping,()=>{})}catch(e){}return r}}catch(e){}})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="./config.js"></script>
 <style>
@@ -149,6 +153,19 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 40px}
 .pvmain{aspect-ratio:1;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden}.pvmain img{width:100%;height:100%;object-fit:cover}
 .pvthumbs{display:flex;gap:6px;flex-wrap:wrap}.pvthumbs img{width:40px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}
 .pvname{font-weight:800;font-size:15px}.pvprice{color:var(--ac2);font-weight:800}.pvbonus,.pvdesc,.pvcust{color:var(--mu)}
+.ptabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;padding:4px;background:var(--card2);border:1px solid var(--line);border-radius:12px}
+.ptabs .pt{flex:1;min-width:110px;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;padding:10px 12px;border-radius:9px;cursor:pointer}
+.ptabs .pt.on{background:var(--ac);color:#fff}
+.ptp[hidden]{display:none}
+.pvcol{align-self:start;display:grid;gap:10px}
+.product[data-tab="card"] .pvcard{display:none}
+.product:not([data-tab="card"]) .lcard{display:none}
+.lcard{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;font-size:13px}
+.lcim{position:relative;border-radius:12px;overflow:hidden;background:#f1ede8;aspect-ratio:1/1}.lcim img{width:100%;height:100%;object-fit:cover;display:block}
+.lctag{position:absolute;top:8px;left:8px;background:#fff;color:#c2570a;font-weight:700;font-size:11px;padding:3px 9px;border-radius:99px;z-index:1}
+.lcname{margin:0;font-size:14px}.lcprice{font-size:18px;font-weight:800}.lcprice small{font-size:12px;font-weight:500;opacity:.7}
+.lcbonus{display:inline-block;background:#fff1e3;color:#c2570a;font-weight:600;border-radius:8px;padding:3px 8px;font-size:12px;width:max-content}.lcbonus:empty{display:none}
+.lcship{color:#1f7a45;font-weight:600;font-size:12px}
 .gm{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
 .acard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px}.acard.on{border-color:#3ecf8e66}
@@ -347,6 +364,9 @@ Object.assign(V2.fr,{nav_rings:'Bagues',sub_rings:'Prix, photos et options de ch
 Object.assign(V2.es,{nav_rings:'Anillos',sub_rings:'Precios, fotos y opciones de cada anillo',fullEdit:'Pantalla completa',closeL:'Cerrar',shapeL:'Forma de la vista previa',shapeAuto:'Por defecto',shapeRound:'Redonda / cuadrada',shapeTall:'Alta (botella)',shapeWide:'Ancha (lienzo)',shapePill:'Píldora (taza)',ringBulk:'% en todos',ringVisible:'Visible',ringOpts:'Precios de tallas y opciones',ringSizes:'Talla',ringNone:'No hay anillos.',ringNoCfg:'Sin tallas guardadas.',ringHint:'Cambia aquí el precio de cada anillo.',ringBulkAsk:'¿Cambiar el precio base de TODOS los anillos {n}%?',fullPv:'Ver página'});
 
 Object.assign(V2.en,{newRing:'+ New ring',newRingName:'New ring',hiddenL:'Hidden'});
+Object.assign(V2.en,{tabCard:'List card',tabPage:'Product page',tabShip:'Delivery',cardHint:'What customers see in the shop list: photo, name, price and bonus.',pageHint:'What customers see when they open the product: description, photos, colors, sizes and options.',goPhotos:'Change / add photos',listPrev:'Shop list card',fromL:'from'});
+Object.assign(V2.ht,{tabCard:'Kat nan lis la',tabPage:'Paj pwodwi a',tabShip:'Livrezon',cardHint:'Sa kliyan an wè nan lis boutik la: foto, non, pri ak bonus.',pageHint:'Sa kliyan an wè lè li louvri pwodwi a: deskripsyon, foto, koulè, gwosè ak opsyon.',goPhotos:'Chanje / ajoute foto',listPrev:'Kat nan lis boutik la',fromL:'apati'});
+Object.assign(V2.fr,{tabCard:'Carte liste',tabPage:'Page produit',tabShip:'Livraison',cardHint:'Ce que le client voit dans la liste : photo, nom, prix et bonus.',pageHint:'Ce que le client voit sur la fiche : description, photos, couleurs, tailles et options.',goPhotos:'Changer / ajouter des photos',listPrev:'Carte de la liste',fromL:'dès'});
 Object.assign(V2.ht,{newRing:'+ Nouvo bagy',newRingName:'Nouvo bagy',hiddenL:'Kache'});
 Object.assign(V2.fr,{newRing:'+ Nouvelle bague',newRingName:'Nouvelle bague',hiddenL:'Masqué'});
 Object.assign(V2.es,{newRing:'+ Nuevo anillo',newRingName:'Nuevo anillo',hiddenL:'Oculto'});
@@ -871,16 +891,26 @@ async function prod(ringMode){
   const imgsOf=p=>[p.img,...(Array.isArray(p.images)?p.images:[])].filter(u=>u&&typeof u==='string');
   const{data:srcRows,error:srcErr}=await sb.from('product_sources').select('*'),hasV9=!srcErr,hasV10=!(await sb.from('product_sources').select('auto_forward').limit(1)).error,SRC=Object.fromEntries((srcRows||[]).map(r=>[String(r.product_id),r]));
   const hasV5=(data||[]).length?('images' in data[0]):true,hasV8=(data||[]).length?('config' in data[0]):true;
-  $('v').innerHTML=(hasV5?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v5Err'))}</div>`)+(hasV8?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v8Err'))}</div>`)+(hasV9?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v9Err'))}</div>`)+`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><input id="pq" placeholder="${esc(t('filterProd'))}" style="flex:1;min-width:180px"><select id="pfilt" style="width:auto;min-width:145px"><option value="all">${esc(t('prodFilterAll'))}</option><option value="live">${esc(t('prodFilterLive'))}</option><option value="hidden">${esc(t('prodFilterHidden'))}</option><option value="low">${esc(t('prodFilterLow'))}</option></select><span class="mu" id="pcount" style="align-self:center"></span></div>`+(data||[]).map(p=>{const L=imgsOf(p);return`<details class="item product" data-id="${esc(p.id)}" data-imgs="${esc(JSON.stringify(L))}">
+  $('v').innerHTML=(hasV5?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v5Err'))}</div>`)+(hasV8?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v8Err'))}</div>`)+(hasV9?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v9Err'))}</div>`)+`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><input id="pq" placeholder="${esc(t('filterProd'))}" style="flex:1;min-width:180px"><select id="pfilt" style="width:auto;min-width:145px"><option value="all">${esc(t('prodFilterAll'))}</option><option value="live">${esc(t('prodFilterLive'))}</option><option value="hidden">${esc(t('prodFilterHidden'))}</option><option value="low">${esc(t('prodFilterLow'))}</option></select><span class="mu" id="pcount" style="align-self:center"></span></div>`+(data||[]).map(p=>{const L=imgsOf(p);return`<details class="item product" data-tab="card" data-id="${esc(p.id)}" data-imgs="${esc(JSON.stringify(L))}">
   <summary class="phead"><span class="pht" style="${L[0]?`background-image:url('${esc(L[0])}')`:''}">${L[0]?'':(ringMode?'💍':'🛍')}</span><span class="phm"><b class="phn">${esc(p.name)}</b><small class="mu phs">$${Number(p.price).toFixed(2)} · ${esc(catName(p.cat))}${p.stock!=null&&p.stock<=0?' · '+esc(t('soldOut')):''}</small></span><span class="phv ${p.active?'on':''}">${p.active?'● '+esc(t('ringVisible')):'○ '+esc(t('hiddenL'))}</span><span class="phc">▾</span></summary>
   <div class="pgrid" style="margin-top:14px">
-   <div class="pvcard" aria-label="${esc(t('livePrev'))}"><div class="pvtag">${esc(t('livePrev'))}</div><div class="pvmain"></div><div class="pvthumbs"></div><div class="pvname"></div><div class="pvprice"></div><div class="pvbonus"></div><div class="pvdesc"></div><div class="pvcust"></div><div class="pvopts"></div></div>
+   <div class="pvcol"><div class="lcard" aria-label="${esc(t('listPrev'))}"><div class="pvtag">${esc(t('listPrev'))}</div><div class="lcim"><span class="lctag"></span><img class="lcimg" alt=""></div><div class="lcin"><h4 class="lcname"></h4><div class="lcprice"></div><span class="lcbonus"></span><span class="lcship">🚚 Free shipping · USA only</span></div></div><div class="pvcard" aria-label="${esc(t('livePrev'))}"><div class="pvtag">${esc(t('livePrev'))}</div><div class="pvmain"></div><div class="pvthumbs"></div><div class="pvname"></div><div class="pvprice"></div><div class="pvbonus"></div><div class="pvdesc"></div><div class="pvcust"></div><div class="pvopts"></div></div></div>
    <div>
+    <div class="ptabs"><button type="button" class="pt on" data-t="card">🏷 ${t('tabCard')}</button><button type="button" class="pt" data-t="page">📄 ${t('tabPage')}</button><button type="button" class="pt" data-t="ship">🚚 ${t('tabShip')}</button></div>
+    <div class="ptp" data-p="card"><p class="mu" style="margin:0 0 8px">${esc(t('cardHint'))}</p>
     <div class="row"><label class="lbl">${t('pName')}<input class="nm" value="${esc(p.name)}"></label><label class="lbl">${t('pPrice')}<input class="pc" type="number" step="0.01" value="${p.price}"></label>
-    <label class="lbl">${t('pCat')}<select class="ct">${catOpts(p)}</select></label><label class="lbl">${t('pBonus')}<input class="bn" value="${esc(p.bonus||'')}"></label><label class="lbl">${t('stockL')}<input class="sk" type="number" min="0" value="${p.stock==null?'':p.stock}" style="${p.stock!=null&&p.stock<=0?'border-color:var(--bad)':''}"></label>${p.stock!=null&&p.stock<=0?`<span class="mu" style="color:var(--bad)">${t('soldOut')}</span>`:''}<label class="lbl" style="grid-column:1/-1">${t('pDesc')}<textarea class="ds" rows="2">${esc(p.descr||'')}</textarea></label></div>
+    <label class="lbl">${t('pCat')}<select class="ct">${catOpts(p)}</select></label><label class="lbl">${t('pBonus')}<input class="bn" value="${esc(p.bonus||'')}"></label><label class="lbl">${t('stockL')}<input class="sk" type="number" min="0" value="${p.stock==null?'':p.stock}" style="${p.stock!=null&&p.stock<=0?'border-color:var(--bad)':''}"></label>${p.stock!=null&&p.stock<=0?`<span class="mu" style="color:var(--bad)">${t('soldOut')}</span>`:''}</div>
+     <div style="margin-top:10px"><button type="button" class="btn g sm gophotos">📷 ${t('goPhotos')}</button></div></div>
+    <div class="ptp" data-p="page" hidden><p class="mu" style="margin:0 0 8px">${esc(t('pageHint'))}</p>
+    <div class="row"><label class="lbl" style="grid-column:1/-1">${t('pDesc')}<textarea class="ds" rows="2">${esc(p.descr||'')}</textarea></label></div>
     <div class="gm"><b>${t('galTitle')}</b> <span class="mu">${esc(t('galHint',{n:MAXI}))}</span><div class="gmgrid"></div>
      <label class="btn g sm" style="display:inline-flex;gap:6px;cursor:pointer;margin-top:8px">+ ${t('addPhotos')}<input type="file" class="addph" multiple accept="image/jpeg,image/png,image/webp,image/avif" style="display:none"></label></div>
-    <div class="gm dsbox"><b>🚚 ${t('dsTitle')}</b> <span class="mu">${t('dsHint')}</span>
+    <div class="gm optbox"></div>
+    <div class="gm"><b>${t('custTitle')}</b><div class="form3" style="margin-top:8px"><label class="chk"><input type="checkbox" class="ap" ${p.allow_photo===false?'':'checked'}> ${t('allowPhoto')}</label><label class="chk"><input type="checkbox" class="at" ${p.allow_text===false?'':'checked'}> ${t('allowText')}</label>
+     <label class="lbl">${t('photoLbl')}<input class="pl" value="${esc(p.photo_label||'')}" placeholder="${esc(t('photoLblPh'))}"></label><label class="lbl">${t('textLbl')}<input class="tl" value="${esc(p.text_label||'')}" placeholder="${esc(t('textLblPh'))}"></label></div></div>
+    </div>
+    <div class="ptp" data-p="ship" hidden>
+    <div class="gm dsbox" style="border-top:0;margin-top:0;padding-top:0"><b>🚚 ${t('dsTitle')}</b> <span class="mu">${t('dsHint')}</span>
      <div class="row" style="margin-top:8px"><label class="lbl">${t('dsMode')}<select class="dsm"><option value="own">${t('dsOwn')}</option><option value="dropship">${t('dsDrop')}</option></select></label>
       <label class="lbl dsx">${t('dsSupplier')}<input class="dss"></label><label class="lbl dsx">${t('dsCostL')}<input class="dsc" type="number" step="0.01" min="0"></label></div>
      <label class="lbl dsx" style="margin-top:8px">${t('dsUrl')}<input class="dsu" placeholder="https://…"></label>
@@ -891,9 +921,7 @@ async function prod(ringMode){
      <label class="lbl" style="margin-top:8px">${t('shapeL')}<select class="shp"><option value="">${t('shapeAuto')}</option><option value="round">${t('shapeRound')}</option><option value="tall">${t('shapeTall')}</option><option value="wide">${t('shapeWide')}</option><option value="pill">${t('shapePill')}</option></select></label>
      <label class="lbl" style="margin-top:8px">${t('dsShipTxt')}<input class="dst" placeholder="${esc(t('dsShipPh'))}"></label>
      <div class="dsp mu dsx" style="margin-top:6px"></div></div>
-    <div class="gm optbox"></div>
-    <div class="gm"><b>${t('custTitle')}</b><div class="form3" style="margin-top:8px"><label class="chk"><input type="checkbox" class="ap" ${p.allow_photo===false?'':'checked'}> ${t('allowPhoto')}</label><label class="chk"><input type="checkbox" class="at" ${p.allow_text===false?'':'checked'}> ${t('allowText')}</label>
-     <label class="lbl">${t('photoLbl')}<input class="pl" value="${esc(p.photo_label||'')}" placeholder="${esc(t('photoLblPh'))}"></label><label class="lbl">${t('textLbl')}<input class="tl" value="${esc(p.text_label||'')}" placeholder="${esc(t('textLblPh'))}"></label></div></div>
+    </div>
     <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><button class="btn g sm fullpv" type="button">👁 ${lang==='fr'?'Aperçu complet':lang==='es'?'Vista completa':'Full product preview'}</button><button class="btn g sm dup" type="button">⎘ ${t('dupProd')}</button><button class="btn sv">${t('save')}</button><button class="btn r del">${t('remove')}</button></div>
    </div></div></details>`}).join('')||`<div class="card empty">—</div>`;
   const filterProducts=()=>{const q=$('pq').value.toLowerCase(),f=$('pfilt').value;let shown=0;document.querySelectorAll('.product').forEach(e=>{const p=(data||[]).find(x=>String(x.id)===e.dataset.id)||{},hay=[p.name,p.cat,p.bonus,p.descr].join(' ').toLowerCase(),matchQ=hay.includes(q),matchF=f==='all'||(f==='live'&&p.active)||(f==='hidden'&&!p.active)||(f==='low'&&p.stock!=null&&p.stock<=5),yes=matchQ&&matchF;e.style.display=yes?'':'none';if(yes)shown++});$('pcount').textContent=shown+' '+t('prodCount')};
@@ -966,6 +994,7 @@ async function prod(ringMode){
     q('.pvmain').innerHTML=L[0]?`<img src="${esc(L[0])}" alt="">`:`<span class="mu">${esc(t('noPhotoYet'))}</span>`;
     q('.pvthumbs').innerHTML=L.slice(1).map(u=>`<img src="${esc(u)}" alt="" data-u="${esc(u)}">`).join('');
     q('.pvthumbs').querySelectorAll('img').forEach(im=>im.onclick=()=>{q('.pvmain').innerHTML=`<img src="${esc(im.dataset.u)}" alt="">`});
+    {const im=q('.lcimg');if(L[0]){im.src=L[0];im.style.display=''}else{im.removeAttribute('src');im.style.display='none'}q('.lctag').textContent=catName(q('.ct').value);q('.lcname').textContent=q('.nm').value||'—';q('.lcprice').innerHTML='<small>'+esc(t('fromL'))+'</small> $'+(+q('.pc').value||0).toFixed(2);q('.lcbonus').textContent=q('.bn').value?'🎁 '+q('.bn').value:''}
     q('.pvname').textContent=q('.nm').value||'—';q('.pvprice').textContent='$'+(+q('.pc').value||0).toFixed(2);
     q('.pvbonus').textContent=q('.bn').value?'🎁 '+q('.bn').value:'';q('.pvdesc').textContent=q('.ds').value;
     q('.pvcust').innerHTML=[q('.ap').checked?`📷 ${esc(q('.pl').value||t('photoLblPh'))}`:'',q('.at').checked?`✍️ ${esc(q('.tl').value||t('textLblPh'))}`:''].filter(Boolean).map(x=>`<div>${x}</div>`).join('');
@@ -992,6 +1021,10 @@ async function prod(ringMode){
   document.querySelectorAll('.product').forEach(el=>{
     CFG[el.dataset.id]=cfgOf((data||[]).find(x=>String(x.id)===el.dataset.id)||{});renderOpts(el);bindOpts(el);initDs(el);
     draw(el);
+    const showTab=n=>{el.dataset.tab=n;el.querySelectorAll('.ptabs .pt').forEach(b=>b.classList.toggle('on',b.dataset.t===n));el.querySelectorAll('.ptp').forEach(x=>x.hidden=x.dataset.p!==n)};
+    el.querySelectorAll('.ptabs .pt').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+    el.querySelector('.gophotos').onclick=()=>{showTab('page');const g=el.querySelector('.gmgrid');g&&g.scrollIntoView({behavior:'smooth',block:'center'})};
+    el.querySelector('.ct').addEventListener('change',()=>draw(el));
     el.querySelectorAll('.nm,.pc,.bn,.ds,.pl,.tl').forEach(i=>i.oninput=()=>draw(el));el.querySelectorAll('.ap,.at').forEach(i=>i.onchange=()=>draw(el));
     el.querySelector('.sv').onclick=()=>save(el.dataset.id,el);
     el.querySelector('.fullpv').onclick=()=>{toast(lang==='fr'?'Enregistrez les modifications avant de voir la page complète.':lang==='es'?'Guarda los cambios antes de abrir la vista completa.':'Save your changes first to preview the complete product page.');openFullProductPreview(el.dataset.id)};
