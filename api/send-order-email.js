@@ -12,9 +12,9 @@ function addBD(d, n) {            // add business days
 }
 
 const TXT = {
-  en: { subj: 'Order {id} confirmed — Touli Store', hi: 'Thank you, {n}!', lead: 'Your payment was received and your order is confirmed.', order: 'Order', items: 'Your items', qty: 'Qty', sub: 'Subtotal', ship: 'Shipping', free: 'FREE', tax: 'Sales tax', total: 'Total paid', to: 'Shipping to', carrier: 'Delivery company', est: 'Estimated delivery', track: 'Your delivery steps', view: 'View my order', foot: 'Questions? Just reply to this email.', st: ['Order received', 'Design approved', 'Made & engraved', 'Shipped with USPS', 'Delivered'], sd: ['Done ✓', 'Preview emailed within 24 h', '3–5 business days', 'Tracking number sent to you', 'At your door'], note: 'We will email you a preview of your design to approve before we make it.' },
-  fr: { subj: 'Commande {id} confirmée — Touli Store', hi: 'Merci, {n} !', lead: 'Votre paiement a bien été reçu et votre commande est confirmée.', order: 'Commande', items: 'Vos articles', qty: 'Qté', sub: 'Sous-total', ship: 'Livraison', free: 'GRATUITE', tax: 'Taxe de vente', total: 'Total payé', to: 'Livraison à', carrier: 'Transporteur', est: 'Livraison estimée', track: 'Les étapes de votre livraison', view: 'Voir ma commande', foot: 'Des questions ? Répondez simplement à cet e-mail.', st: ['Commande reçue', 'Création approuvée', 'Fabriquée & gravée', 'Expédiée avec USPS', 'Livrée'], sd: ['Terminé ✓', 'Aperçu envoyé sous 24 h', '3–5 jours ouvrables', 'Numéro de suivi envoyé', 'Chez vous'], note: 'Nous vous enverrons un aperçu de votre création à approuver avant la fabrication.' },
-  es: { subj: 'Pedido {id} confirmado — Touli Store', hi: '¡Gracias, {n}!', lead: 'Recibimos tu pago y tu pedido está confirmado.', order: 'Pedido', items: 'Tus artículos', qty: 'Cant.', sub: 'Subtotal', ship: 'Envío', free: 'GRATIS', tax: 'Impuesto de venta', total: 'Total pagado', to: 'Enviar a', carrier: 'Empresa de entrega', est: 'Entrega estimada', track: 'Los pasos de tu entrega', view: 'Ver mi pedido', foot: '¿Preguntas? Solo responde a este correo.', st: ['Pedido recibido', 'Diseño aprobado', 'Hecho y grabado', 'Enviado con USPS', 'Entregado'], sd: ['Listo ✓', 'Vista previa en 24 h', '3–5 días hábiles', 'Número de rastreo enviado', 'En tu puerta'], note: 'Te enviaremos una vista previa de tu diseño para aprobarla antes de fabricarlo.' }
+  en: { subj: 'Order {id} confirmed — Touli Store', hi: 'Thank you, {n}!', lead: 'Your payment was received and your order is confirmed.', order: 'Order', items: 'Your items', qty: 'Qty', sub: 'Subtotal', ship: 'Shipping', free: 'FREE', tax: 'Sales tax', total: 'Total paid', to: 'Shipping to', carrier: 'Delivery company', est: 'Estimated delivery', track: 'Your delivery steps', view: 'View my order', foot: 'Questions? Just reply to this email.', st: ['Order received', 'Design approved', 'Made & engraved', 'Shipped with UPS / USPS', 'Delivered'], sd: ['Done ✓', 'Preview emailed within 24 h', '3–5 business days', 'Tracking number sent to you', 'At your door'], note: 'We will email you a preview of your design to approve before we make it.' },
+  fr: { subj: 'Commande {id} confirmée — Touli Store', hi: 'Merci, {n} !', lead: 'Votre paiement a bien été reçu et votre commande est confirmée.', order: 'Commande', items: 'Vos articles', qty: 'Qté', sub: 'Sous-total', ship: 'Livraison', free: 'GRATUITE', tax: 'Taxe de vente', total: 'Total payé', to: 'Livraison à', carrier: 'Transporteur', est: 'Livraison estimée', track: 'Les étapes de votre livraison', view: 'Voir ma commande', foot: 'Des questions ? Répondez simplement à cet e-mail.', st: ['Commande reçue', 'Création approuvée', 'Fabriquée & gravée', 'Expédiée avec UPS / USPS', 'Livrée'], sd: ['Terminé ✓', 'Aperçu envoyé sous 24 h', '3–5 jours ouvrables', 'Numéro de suivi envoyé', 'Chez vous'], note: 'Nous vous enverrons un aperçu de votre création à approuver avant la fabrication.' },
+  es: { subj: 'Pedido {id} confirmado — Touli Store', hi: '¡Gracias, {n}!', lead: 'Recibimos tu pago y tu pedido está confirmado.', order: 'Pedido', items: 'Tus artículos', qty: 'Cant.', sub: 'Subtotal', ship: 'Envío', free: 'GRATIS', tax: 'Impuesto de venta', total: 'Total pagado', to: 'Enviar a', carrier: 'Empresa de entrega', est: 'Entrega estimada', track: 'Los pasos de tu entrega', view: 'Ver mi pedido', foot: '¿Preguntas? Solo responde a este correo.', st: ['Pedido recibido', 'Diseño aprobado', 'Hecho y grabado', 'Enviado con UPS / USPS', 'Entregado'], sd: ['Listo ✓', 'Vista previa en 24 h', '3–5 días hábiles', 'Número de rastreo enviado', 'En tu puerta'], note: 'Te enviaremos una vista previa de tu diseño para aprobarla antes de fabricarlo.' }
 };
 
 async function imageOrLogo(site, rel) {      // use the product photo if it exists, otherwise the logo
@@ -42,8 +42,27 @@ async function verifyPayPal(orderID, expectedTotal) {
   return { ok: true, paid };
 }
 
+async function emailStyle() {          // font / colors / texts chosen in Admin → Site editor
+  const url = String(process.env.SUPABASE_URL || '').replace(/\/+$/, ''), key = process.env.SUPABASE_ANON_KEY;
+  const out = {};
+  if (!url || !key) return out;
+  try {
+    const r = await fetch(url + '/rest/v1/settings?select=key,value&key=like.e_*', { headers: { apikey: key } });
+    if (r.ok) for (const x of await r.json()) out[x.key] = String(x.value || '');
+  } catch {}
+  return out;
+}
+const okHex = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v : '';
+const okFont = v => /^[A-Za-z ]{2,30}$/.test(v || '') ? v : '';
+
 async function buildEmail(b, site) {
   const T = TXT[b.lang] || TXT.en;
+  const E = await emailStyle();
+  const fam = okFont(E.e_font) ? `'${okFont(E.e_font)}',` : '';
+  const hc = okHex(E.e_head) || '#ff7900', bc = okHex(E.e_btn) || '#ff7900';
+  const lead = (E.e_lead || '').trim() ? esc(E.e_lead.trim().slice(0, 300)) : T.lead;
+  const foot = (E.e_foot || '').trim() ? esc(E.e_foot.trim().slice(0, 300)) : T.foot;
+  const carrierName = /^(UPS|USPS)$/i.test(b.carrier || '') ? String(b.carrier).toUpperCase() : 'UPS / USPS';
   const first = esc(String(b.name || '').trim().split(/\s+/)[0] || '');
   const d = new Date(b.date || Date.now()), ex = /Express/i.test(b.service || '');
   const fd = x => x.toLocaleDateString(b.lang === 'fr' ? 'fr-FR' : b.lang === 'es' ? 'es-US' : 'en-US', { month: 'short', day: 'numeric' });
@@ -66,12 +85,12 @@ async function buildEmail(b, site) {
   const a = b.addr || {};
   const line = (l, v, bold) => `<tr><td style="padding:4px 0;font-size:14px;color:${bold ? '#1a2233' : '#556'};${bold ? 'font-weight:800;font-size:17px;border-top:1px solid #f0e8dc;padding-top:10px' : ''}">${l}</td><td align="right" style="padding:4px 0;font-size:14px;color:${bold ? '#1a2233' : '#556'};${bold ? 'font-weight:800;font-size:17px;border-top:1px solid #f0e8dc;padding-top:10px' : ''}">${v}</td></tr>`;
 
-  const html = `<!doctype html><html><body style="margin:0;background:#f6f1ea;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+  const html = `<!doctype html><html><body style="margin:0;background:#f6f1ea;font-family:${fam}-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f1ea;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fff;border-radius:20px;overflow:hidden">
-<tr><td style="background:linear-gradient(90deg,#ff7900,#ff9a2e);padding:22px 28px"><img src="${site}/assets/logo.png" height="40" alt="Touli Store" style="display:block;background:#fff;border-radius:10px;padding:4px 10px"></td></tr>
+<tr><td style="background:${hc};padding:22px 28px"><img src="${site}/assets/logo.png" height="40" alt="Touli Store" style="display:block;background:#fff;border-radius:10px;padding:4px 10px"></td></tr>
 <tr><td style="padding:30px 28px 6px"><div style="font-size:26px;font-weight:800;color:#1a2233">${T.hi.replace('{n}', first)}</div>
-<p style="font-size:15px;color:#556;line-height:1.6;margin:10px 0 4px">${T.lead}</p>
+<p style="font-size:15px;color:#556;line-height:1.6;margin:10px 0 4px">${lead}</p>
 <p style="font-size:13px;color:#7a8394;margin:0">${T.order} <b style="color:#1a2233">${esc(b.orderId)}</b> · ${fd(d)}</p></td></tr>
 <tr><td style="padding:20px 28px 0"><div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#d86a00;margin-bottom:6px">${T.items}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows.join('')}</table>
@@ -81,10 +100,10 @@ async function buildEmail(b, site) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${steps}</tr></table>
 <p style="font-size:12px;color:#7a8394;margin:16px 10px 0;line-height:1.5">${T.note}</p></div></td></tr>
 <tr><td style="padding:22px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td valign="top" style="width:50%;font-size:13px;color:#556;line-height:1.6;padding-right:10px"><b style="color:#1a2233">${T.carrier}</b><br>🚚 USPS ${esc(String(b.service || '').replace(/^USPS\s*/i, ''))}<br><span style="color:#7a8394">${T.est}: <b style="color:#1a2233">${est}</b></span></td>
+<td valign="top" style="width:50%;font-size:13px;color:#556;line-height:1.6;padding-right:10px"><b style="color:#1a2233">${T.carrier}</b><br>🚚 ${carrierName} ${esc(String(b.service || '').replace(/^USPS\s*/i, ''))}<br><span style="color:#7a8394">${T.est}: <b style="color:#1a2233">${est}</b></span></td>
 <td valign="top" style="width:50%;font-size:13px;color:#556;line-height:1.6"><b style="color:#1a2233">${T.to}</b><br>${esc(a.n)}<br>${esc(a.a)}<br>${esc(a.c)}${a.s ? ', ' + esc(a.s) : ''} ${esc(a.z)}</td></tr></table></td></tr>
-<tr><td align="center" style="padding:28px"><a href="${site}/#/orders" style="display:inline-block;background:#ff7900;color:#fff;font-weight:800;text-decoration:none;border-radius:30px;padding:14px 30px;font-size:15px">${T.view}</a></td></tr>
-<tr><td style="background:#111a2e;padding:18px 28px;text-align:center;font-size:12px;color:#aeb7c7;line-height:1.6">${T.foot}<br>Touli Store · toulistorellc@gmail.com</td></tr>
+<tr><td align="center" style="padding:28px"><a href="${site}/#/orders" style="display:inline-block;background:${bc};color:#fff;font-weight:800;text-decoration:none;border-radius:30px;padding:14px 30px;font-size:15px">${T.view}</a></td></tr>
+<tr><td style="background:#111a2e;padding:18px 28px;text-align:center;font-size:12px;color:#aeb7c7;line-height:1.6">${foot}<br>Touli Store · toulistorellc@gmail.com</td></tr>
 </table></td></tr></table></body></html>`;
   return { subject: T.subj.replace('{id}', b.orderId), html };
 }

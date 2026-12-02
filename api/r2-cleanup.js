@@ -35,8 +35,11 @@ module.exports = async (req, res) => {
     if (dbErr) return json(res, 500, { error: 'Could not read products: ' + dbErr.message });
     const base = R2_PUBLIC_URL.replace(/\/+$/, '');
     const used = new Set();
-    for (const r of rows || []) {
-      const u = String(r.img || '');
+    // Foto ki nan paramèt sit la (ex: hero_img) pa dwe janm efase kòm 'orphan'.
+    const { data: sets } = await sb.from('settings').select('value').like('value', base + '/%');
+    const urls = [...(rows || []).map(r => r.img), ...(sets || []).map(r => r.value)];
+    for (const u0 of urls) {
+      const u = String(u0 || '');
       if (u.startsWith(base + '/')) { try { used.add(decodeURIComponent(u.slice(base.length + 1))); } catch {} }
     }
 
