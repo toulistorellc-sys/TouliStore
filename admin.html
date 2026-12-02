@@ -147,6 +147,21 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 40px}
 .pvthumbs{display:flex;gap:6px;flex-wrap:wrap}.pvthumbs img{width:40px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}
 .pvname{font-weight:800;font-size:15px}.pvprice{color:var(--ac2);font-weight:800}.pvbonus,.pvdesc,.pvcust{color:var(--mu)}
 .gm{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.acard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px}.acard.on{border-color:#3ecf8e66}
+.ahead{display:flex;gap:12px;align-items:center}.aico{width:46px;height:46px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.ahead b{display:block;font-size:15px}.acat{font-size:11.5px;color:var(--mu)}.adesc{font-size:13px;color:var(--mu);line-height:1.5;flex:1}
+.abtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.apanel{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:10px}
+.abadge{margin-left:auto;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:#262b36;color:var(--mu)}.abadge.ok{background:#3ecf8e22;color:var(--ok)}.abadge.soon{background:#e8b24a22;color:var(--ac2)}
+.asec{margin:18px 0 8px;font-size:13px;color:var(--mu);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.ogrp{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
+.ohd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.ohd>b{font-size:14px}.ohd input.olab{flex:1;min-width:160px;max-width:340px}
+.orow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-bottom:6px}.orow.s{grid-template-columns:1fr 104px auto}.orow input[type=color]{width:42px;height:38px;padding:2px;border-radius:8px;cursor:pointer}
+.oadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}.oadd select{width:auto;min-width:130px}
+.xgrp{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--card)}.xgrp .ohd{margin-bottom:8px}
+.xmeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.ostat{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mu)}.ostat i{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid #6b7384}
+.pvopts{display:grid;gap:5px;margin-top:8px;font-size:12px;color:var(--mu)}.pvopts div{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.pvopts span.c{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #6b7384}.pvopts span.z{border:1px solid var(--line);border-radius:6px;padding:1px 7px}
 .gmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
 .gmi{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1;background:#fff}.gmi.main{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
 .gmi img{width:100%;height:100%;object-fit:cover}.gmb{position:absolute;left:4px;top:4px;background:var(--ac);color:#111;font-size:10px;font-weight:800;border-radius:6px;padding:0 5px}.gmb:empty{display:none}
@@ -292,6 +307,9 @@ Object.assign(V2.ht,{nav_claims:'Demann ranbousman',sub_claims:'Pwoblèm ak dema
 Object.assign(V2.fr,{nav_claims:'Remboursements'});Object.assign(V2.es,{nav_claims:'Reembolsos'});
 Object.assign(V2.en,{livePrev:"Live preview",showPrev:"Show preview",hidePrev:"Hide preview",secBadges:"Trust badges",badgesHint:"Small badges under the home page banner and in the footer (secure checkout, warranty, free shipping…). Tick to show, untick to hide.",addBadge:"Add a badge",badgePreset:"Professional set",badgeReset:"Use default badges",badgeText:"Badge text",noBadges:"No custom badges — the store shows its default badges.",secAgent:"Online agent (live chat)",agentOnL:"I am ONLINE",agentOffL:"I am OFFLINE",agentOnHint:"Customers see a green “Online” in the assistant and can message you.",agentOffHint:"Customers see “Offline” and your away message.",agentName:"Agent name (optional)",agentMsg:"Automatic message when you are online",agentMsgPh:"Hi! I am online. Tell me what happened and I will help you right away.",agentOffMsg:"Automatic message when you are offline",agentOffMsgPh:"We are away right now. Leave your message and we reply by email soon.",agentHint:"When a customer has a problem (order, returns, custom) or the assistant cannot answer, your automatic message appears with a “Message a person” button. Their message arrives in Messages.",agentNowOn:"You are now ONLINE ✓",agentNowOff:"You are now offline ✓",galTitle:"Photos",galHint:"Up to {n}. The ★ photo is the main one; customers can click the others to see the product better.",addPhotos:"Add photos",mainPh:"Main",makeMain:"Make main photo",removePh:"Delete photo",noPhotoYet:"No photo yet",maxImgs:"Maximum {n} photos per product.",uploadingN:"Uploading photo {a} of {b}…",custTitle:"What the customer can personalize",allowPhoto:"Customer can upload a photo",allowText:"Customer can write a name / message",photoLbl:"Photo field label",photoLblPh:"Upload your photo",textLbl:"Text field label",textLblPh:"Your name or message",v5Err:"Run SUPABASE-UPDATE-V5.sql in Supabase first (new photo columns).",custText:"Customer text",custDl:"Download photo"});
 Object.assign(V2.ht,{livePrev:"Previzyalizasyon an dirèk",showPrev:"Montre previzyalizasyon",hidePrev:"Kache previzyalizasyon",secBadges:"Badj konfyans",badgesHint:"Ti badj anba bànyè paj dakèy la ak nan ba paj la (peman sekirize, garanti, livrezon gratis…). Make pou montre, demake pou kache.",addBadge:"Ajoute yon badj",badgePreset:"Seri pwofesyonèl",badgeReset:"Itilize badj pa defo yo",badgeText:"Tèks badj la",noBadges:"Pa gen badj pèsonalize — boutik la montre badj pa defo yo.",secAgent:"Ajan an liy (chat dirèk)",agentOnL:"MAP AN LIY",agentOffL:"MAP OFF LIY",agentOnHint:"Kliyan yo wè yon “En ligne” vèt nan asistan an epi yo ka voye w mesaj.",agentOffHint:"Kliyan yo wè “Offline” ak mesaj absans ou a.",agentName:"Non ajan an (opsyonèl)",agentMsg:"Mesaj otomatik lè w an liy",agentMsgPh:"Bonjou! Map an liy. Di m sa ki rive epi m ap ede w touswit.",agentOffMsg:"Mesaj otomatik lè w off liy",agentOffMsgPh:"Nou pa la kounye a. Kite mesaj ou epi n ap reponn ou pa imèl talè.",agentHint:"Lè yon kliyan gen yon pwoblèm (kòmand, retou, kòmand espesyal) oswa asistan an pa konn repons lan, mesaj otomatik ou a parèt ak yon bouton “Voye yon mesaj”. Mesaj li a rive nan Mesaj.",agentNowOn:"Ou an liy kounye a ✓",agentNowOff:"Ou off liy kounye a ✓",galTitle:"Foto",galHint:"Jiska {n}. Foto ★ a se prensipal la; kliyan yo ka klike sou lòt yo pou wè pwodwi a pi byen.",addPhotos:"Ajoute foto",mainPh:"Prensipal",makeMain:"Fè l foto prensipal",removePh:"Efase foto a",noPhotoYet:"Poko gen foto",maxImgs:"Maksimòm {n} foto pou chak pwodwi.",uploadingN:"N ap voye foto {a} sou {b}…",custTitle:"Sa kliyan an ka pèsonalize",allowPhoto:"Kliyan an ka voye yon foto",allowText:"Kliyan an ka ekri yon non / mesaj",photoLbl:"Non chan foto a",photoLblPh:"Voye foto ou",textLbl:"Non chan tèks la",textLblPh:"Non ou oswa mesaj ou",v5Err:"Kouri SUPABASE-UPDATE-V5.sql nan Supabase dabò (nouvo kolòn foto yo).",custText:"Tèks kliyan an",custDl:"Telechaje foto a"});
+Object.assign(V2.en,{optTitle:'Product options',optHint:'Everything the customer can choose on the product page. Save the product when you are done.',detLbl:'Product details (one line = one bullet point)',detPh:'Soft 100% cotton\nDurable print\nUnisex fit',colTitle:'Colors',colLabelPh:'Title shown to customer (e.g. Shirt color)',colName:'Color name',addColor:'+ Add color',quickColor:'Quick add…',sizeTitle:'Sizes',sizeLabelPh:'Title shown to customer (e.g. Size)',sizeName:'Size (e.g. M)',sizeExtra:'Extra price $',addSize:'+ Add size',presetClothes:'Clothes S–2XL',presetClothes2:'Clothes S–5XL',presetShoes:'Shoes 6–13',presetKids:'Kids 2T–14',grpTitle:'Other choices & fields',grpHint:'Styles, models, materials, or a field where the customer types something (a name, a number…).',addStyle:'+ Add style / choice list',addField:'+ Add text field',grpLabel:'Title (e.g. Style)',optName:'Choice name',addOpt:'+ Add choice',typeSel:'Choice list',typeTxt:'Text field',reqL:'Required',maxLen:'Max characters',phL:'Example text shown inside the field',noOpts:'Nothing added yet.',dupProd:'Duplicate',dupDone:'Product duplicated (hidden, no photos). Edit it and tick Visible.',newName:'New product',newDone:'New product created (hidden). Fill it in, add photos, then tick Visible and Save.',v8Err:'Run SUPABASE-UPDATE-V8.sql in Supabase > SQL Editor first, then refresh this page.',optSaved:'Saved ✓ Refresh the store to see the new options.',rmConfirm:'Remove?',moveUp:'Move up',moveDown:'Move down'});
+Object.assign(V2.ht,{optTitle:'Opsyon pwodwi a',optHint:'Tout sa kliyan an ka chwazi sou paj pwodwi a. Sove pwodwi a lè w fini.',detLbl:'Detay pwodwi a (yon liy = yon pwen)',detPh:'Koton 100% dou\nEmpresyon ki dire\nPou gason ak fanm',colTitle:'Koulè',colLabelPh:'Tit kliyan an wè (pa egzanp Koulè chemiz)',colName:'Non koulè a',addColor:'+ Ajoute koulè',quickColor:'Ajoute rapid…',sizeTitle:'Gwosè',sizeLabelPh:'Tit kliyan an wè (pa egzanp Gwosè)',sizeName:'Gwosè (pa egzanp M)',sizeExtra:'Pri an plis $',addSize:'+ Ajoute gwosè',presetClothes:'Rad S–2XL',presetClothes2:'Rad S–5XL',presetShoes:'Soulye 6–13',presetKids:'Timoun 2T–14',grpTitle:'Lòt chwa ak chan',grpHint:'Style, modèl, materyèl, oswa yon chan kote kliyan an ekri yon bagay (yon non, yon nimewo…).',addStyle:'+ Ajoute style / lis chwa',addField:'+ Ajoute chan tèks',grpLabel:'Tit (pa egzanp Style)',optName:'Non chwa a',addOpt:'+ Ajoute chwa',typeSel:'Lis chwa',typeTxt:'Chan tèks',reqL:'Obligatwa',maxLen:'Maksimòm karaktè',phL:'Egzanp ki parèt andedan chan an',noOpts:'Poko gen anyen.',dupProd:'Kopye',dupDone:'Pwodwi a kopye (kache, san foto). Modifye l epi make Vizib.',newName:'Nouvo pwodwi',newDone:'Nouvo pwodwi kreye (kache). Ranpli l, ajoute foto, apre sa make Vizib epi Sove.',v8Err:'Kouri SUPABASE-UPDATE-V8.sql nan Supabase > SQL Editor dabò, apre sa rafrechi paj sa a.',optSaved:'Sove ✓ Rafrechi boutik la pou w wè nouvo opsyon yo.',rmConfirm:'Retire?',moveUp:'Monte',moveDown:'Desann'});
+Object.assign(V2.en,{nav_apps:'Apps',sub_apps:'Add features to your store with one click'});Object.assign(V2.ht,{nav_apps:'Apps',sub_apps:'Ajoute fonksyon nan boutik ou a ak yon sèl klik'});
 for(const k in V2)Object.assign(I18N[k],V2[k]);
 
 let lang=(()=>{try{const s=localStorage.getItem('adminLang');if(LANGS[s])return s}catch(e){}const n=String(navigator.language||'en').slice(0,2).toLowerCase();return LANGS[n]?n:'en'})();
@@ -339,6 +357,7 @@ const IC={
  more:'<circle cx="5" cy="12" r="1.400"/><circle cx="12" cy="12" r="1.400"/><circle cx="19" cy="12" r="1.400"/>',
  msg:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.800-5.200A8 8 0 1 1 21 12z"/>',
  cust:'<circle cx="9" cy="8" r="3.500"/><path d="M2 21a7 7 0 0 1 14 0M17 4a3.500 3.500 0 0 1 0 7M22 21a7 7 0 0 0-4-6"/>',
+ apps:'<rect x="3" y="3" width="7" height="7" rx="1.500"/><rect x="14" y="3" width="7" height="7" rx="1.500"/><rect x="3" y="14" width="7" height="7" rx="1.500"/><path d="M17.500 14v7M14 17.500h7"/>',
  claims:'<path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18h.01"/>',
  send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'
 };
@@ -472,8 +491,8 @@ async function start(){
   render()}
 
 /* ---------- App shell: sidebar (desktop) + top bar and bottom menu (phone) ---------- */
-const TABS=['dash','orders','msg','claims','prod','cust','page','car','space','status','account'];
-const MAIN=['dash','orders','msg','claims','more'],MORE=['prod','cust','page','car','space','status','account'];
+const TABS=['dash','orders','msg','claims','prod','cust','apps','page','car','space','status','account'];
+const MAIN=['dash','orders','msg','claims','more'],MORE=['prod','cust','apps','page','car','space','status','account'];
 let problems=0;
 function render(){screen={name:'app'};
   const badge=k=>(k==='status'&&problems?`<span class="badge red">${problems}</span>`:'');
@@ -490,7 +509,7 @@ function render(){screen={name:'app'};
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
   const out=async()=>{stopAlerts();await sb.auth.signOut();loginScreen()};$('so').onclick=out;$('so2').onclick=out;
   $('m').innerHTML=`<div class="pagehead"><div><h2>${t('nav_'+tab)}</h2><p class="mu">${t('sub_'+tab)}</p></div><span id="headact"></span></div><div id="v">${skel(3)}</div>`;
-  ({dash,orders,msg:msgView,claims:claimsView,cust,prod,car,page,space,status:statusView,account:accountView,more:moreView})[tab]();paintBadges();paintCounts()}
+  ({dash,orders,msg:msgView,claims:claimsView,cust,prod,apps:appsView,car,page,space,status:statusView,account:accountView,more:moreView})[tab]();paintBadges();paintCounts()}
 
 
 /* ---------- badges for the Status tab ---------- */
@@ -598,7 +617,7 @@ const SHIPCO=['UPS','USPS'];let ordFilter='all';
 const trackUrl=(c,n)=>c==='USPS'?'https://tools.usps.com/go/TrackConfirmAction?tLabels='+encodeURIComponent(n):'https://www.ups.com/track?tracknum='+encodeURIComponent(n);
 const itemText=i=>String(i.tx||i.text||i.t||'').trim().slice(0,200);
 const itemPhoto=i=>{const p=(i.photo&&i.photo!=='yes'?i.photo:'')||i.thumb||'';return typeof p==='string'&&/^data:image\//.test(p)?p:''};
-const itemOpts=i=>[i.color&&((i.cl||'Color')+': '+i.color),i.size&&((i.sl||'Size')+': '+i.size),i.model&&('Model: '+i.model),i.cl,i.sl,i.tl,...Object.entries(i.x||{}).map(([k,v])=>k+': '+v)].filter(x=>x&&typeof x==='string'&&!x.startsWith('data:')).join(' · ');
+const itemOpts=i=>[i.color&&((i.cl||'Color')+': '+(i.cn||i.color)),i.size&&((i.sl||'Size')+': '+i.size),i.model&&('Model: '+i.model),i.cl,i.sl,i.tl,...Object.entries(i.x||{}).map(([k,v])=>k+': '+v)].filter(x=>x&&typeof x==='string'&&!x.startsWith('data:')).join(' · ');
 async function orders(){
   const{data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(150);
   if(error){$('v').innerHTML=`<div class="item">${esc(error.message)}</div>`;return}
@@ -755,22 +774,77 @@ async function prod(){
   const MAXI=8;
   const catOpts=p=>CATS.concat(CATS.includes(p.cat)?[]:[p.cat||'Lòt']).map(c=>`<option value="${esc(c)}" ${c===p.cat?'selected':''}>${esc(catName(c))}</option>`).join('');
   const imgsOf=p=>[p.img,...(Array.isArray(p.images)?p.images:[])].filter(u=>u&&typeof u==='string');
-  const hasV5=(data||[]).length?('images' in data[0]):true;
-  $('v').innerHTML=(hasV5?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v5Err'))}</div>`)+`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><input id="pq" placeholder="${esc(t('filterProd'))}" style="flex:1;min-width:180px"><select id="pfilt" style="width:auto;min-width:145px"><option value="all">${esc(t('prodFilterAll'))}</option><option value="live">${esc(t('prodFilterLive'))}</option><option value="hidden">${esc(t('prodFilterHidden'))}</option><option value="low">${esc(t('prodFilterLow'))}</option></select><span class="mu" id="pcount" style="align-self:center"></span></div>`+(data||[]).map(p=>{const L=imgsOf(p);return`<div class="item product" data-id="${esc(p.id)}" data-imgs="${esc(JSON.stringify(L))}">
+  const hasV5=(data||[]).length?('images' in data[0]):true,hasV8=(data||[]).length?('config' in data[0]):true;
+  $('v').innerHTML=(hasV5?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v5Err'))}</div>`)+(hasV8?'':`<div class="item" style="border-color:var(--bad)">${esc(t('v8Err'))}</div>`)+`<p class="mu" style="margin:0 0 14px">${esc(t('prodHint'))}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><input id="pq" placeholder="${esc(t('filterProd'))}" style="flex:1;min-width:180px"><select id="pfilt" style="width:auto;min-width:145px"><option value="all">${esc(t('prodFilterAll'))}</option><option value="live">${esc(t('prodFilterLive'))}</option><option value="hidden">${esc(t('prodFilterHidden'))}</option><option value="low">${esc(t('prodFilterLow'))}</option></select><span class="mu" id="pcount" style="align-self:center"></span></div>`+(data||[]).map(p=>{const L=imgsOf(p);return`<div class="item product" data-id="${esc(p.id)}" data-imgs="${esc(JSON.stringify(L))}">
   <div class="pgrid">
-   <div class="pvcard" aria-label="${esc(t('livePrev'))}"><div class="pvtag">${esc(t('livePrev'))}</div><div class="pvmain"></div><div class="pvthumbs"></div><div class="pvname"></div><div class="pvprice"></div><div class="pvbonus"></div><div class="pvdesc"></div><div class="pvcust"></div></div>
+   <div class="pvcard" aria-label="${esc(t('livePrev'))}"><div class="pvtag">${esc(t('livePrev'))}</div><div class="pvmain"></div><div class="pvthumbs"></div><div class="pvname"></div><div class="pvprice"></div><div class="pvbonus"></div><div class="pvdesc"></div><div class="pvcust"></div><div class="pvopts"></div></div>
    <div>
     <div class="row"><label class="lbl">${t('pName')}<input class="nm" value="${esc(p.name)}"></label><label class="lbl">${t('pPrice')}<input class="pc" type="number" step="0.01" value="${p.price}"></label>
     <label class="lbl">${t('pCat')}<select class="ct">${catOpts(p)}</select></label><label class="lbl">${t('pBonus')}<input class="bn" value="${esc(p.bonus||'')}"></label><label class="lbl">${t('stockL')}<input class="sk" type="number" min="0" value="${p.stock==null?'':p.stock}" style="${p.stock!=null&&p.stock<=0?'border-color:var(--bad)':''}"></label>${p.stock!=null&&p.stock<=0?`<span class="mu" style="color:var(--bad)">${t('soldOut')}</span>`:''}<label class="lbl" style="grid-column:1/-1">${t('pDesc')}<textarea class="ds" rows="2">${esc(p.descr||'')}</textarea></label></div>
     <div class="gm"><b>${t('galTitle')}</b> <span class="mu">${esc(t('galHint',{n:MAXI}))}</span><div class="gmgrid"></div>
      <label class="btn g sm" style="display:inline-flex;gap:6px;cursor:pointer;margin-top:8px">+ ${t('addPhotos')}<input type="file" class="addph" multiple accept="image/jpeg,image/png,image/webp,image/avif" style="display:none"></label></div>
+    <div class="gm optbox"></div>
     <div class="gm"><b>${t('custTitle')}</b><div class="form3" style="margin-top:8px"><label class="chk"><input type="checkbox" class="ap" ${p.allow_photo===false?'':'checked'}> ${t('allowPhoto')}</label><label class="chk"><input type="checkbox" class="at" ${p.allow_text===false?'':'checked'}> ${t('allowText')}</label>
      <label class="lbl">${t('photoLbl')}<input class="pl" value="${esc(p.photo_label||'')}" placeholder="${esc(t('photoLblPh'))}"></label><label class="lbl">${t('textLbl')}<input class="tl" value="${esc(p.text_label||'')}" placeholder="${esc(t('textLblPh'))}"></label></div></div>
-    <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><button class="btn g sm fullpv" type="button">👁 ${lang==='fr'?'Aperçu complet':lang==='es'?'Vista completa':'Full product preview'}</button><button class="btn sv">${t('save')}</button><button class="btn r del">${t('remove')}</button></div>
+    <div class="actions"><label class="chk"><input type="checkbox" class="ac" ${p.active?'checked':''}> ${t('pActive')}</label><button class="btn g sm fullpv" type="button">👁 ${lang==='fr'?'Aperçu complet':lang==='es'?'Vista completa':'Full product preview'}</button><button class="btn g sm dup" type="button">⎘ ${t('dupProd')}</button><button class="btn sv">${t('save')}</button><button class="btn r del">${t('remove')}</button></div>
    </div></div></div>`}).join('')||`<div class="card empty">—</div>`;
   const filterProducts=()=>{const q=$('pq').value.toLowerCase(),f=$('pfilt').value;let shown=0;document.querySelectorAll('.product').forEach(e=>{const p=(data||[]).find(x=>String(x.id)===e.dataset.id)||{},hay=[p.name,p.cat,p.bonus,p.descr].join(' ').toLowerCase(),matchQ=hay.includes(q),matchF=f==='all'||(f==='live'&&p.active)||(f==='hidden'&&!p.active)||(f==='low'&&p.stock!=null&&p.stock<=5),yes=matchQ&&matchF;e.style.display=yes?'':'none';if(yes)shown++});$('pcount').textContent=shown+' '+t('prodCount')};
   $('pq').oninput=filterProducts;$('pfilt').onchange=filterProducts;filterProducts();
   $('pex').onclick=()=>dlCSV('touli-products.csv',[['id','name','category','price','bonus','description','stock','visible','allow_customer_photo','allow_customer_text','main_image','additional_images'],...(data||[]).map(p=>[p.id,p.name,p.cat,p.price,p.bonus||'',p.descr||'',p.stock==null?'unlimited':p.stock,p.active?'yes':'no',p.allow_photo===false?'no':'yes',p.allow_text===false?'no':'yes',p.img||'',(Array.isArray(p.images)?p.images:[]).join(' | ')])]);
+  /* ===== Product options editor (colors, sizes, styles, extra fields, details) -> products.config ===== */
+  const PAL=[['Black','#16181d'],['White','#ffffff'],['Gray','#9aa1ab'],['Silver','#c8ced8'],['Gold','#d8a82f'],['Red','#d93a3a'],['Pink','#f4a6c0'],['Orange','#f28a1f'],['Yellow','#f2c230'],['Green','#2e9b57'],['Teal','#2f9aa8'],['Blue','#4a90d9'],['Navy','#1c2b4a'],['Purple','#8a2fb5'],['Brown','#7a4b2a'],['Beige','#e6d5b8']];
+  const PRESETS={clothes:['S','M','L','XL','2XL'],clothes2:['S','M','L','XL','2XL','3XL','4XL','5XL'],shoes:['6','7','8','9','10','11','12','13'],kids:['2T','3T','4T','5','6','7','8','10','12','14']};
+  const CFG={};
+  const cfgOf=p=>{const c=(p.config&&typeof p.config==='object'&&!Array.isArray(p.config))?JSON.parse(JSON.stringify(p.config)):{};
+    c.det=Array.isArray(c.det)?c.det:[];c.colors=Array.isArray(c.colors)?c.colors:[];c.sizes=Array.isArray(c.sizes)?c.sizes:[];c.extra=Array.isArray(c.extra)?c.extra:[];c.colorLabel=c.colorLabel||'';c.sizeLabel=c.sizeLabel||'';return c};
+  const newKey=()=>'x'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
+  const setP=(o,path,v)=>{const a=path.split('.');let x=o;for(let i=0;i<a.length-1;i++)x=x[a[i]];x[a[a.length-1]]=v};
+  const readCfg=id=>{const c=CFG[id],S=v=>String(v==null?'':v).trim(),P=v=>Math.max(0,Math.round((+v||0)*100)/100);
+    const out={det:c.det.map(S).filter(Boolean),colorLabel:S(c.colorLabel),colors:c.colors.filter(x=>S(x.name)).map(x=>({name:S(x.name),hex:/^#[0-9a-f]{6}$/i.test(x.hex)?x.hex:'#cccccc'})),
+      sizeLabel:S(c.sizeLabel),sizes:c.sizes.filter(x=>S(x.label)).map(x=>({label:S(x.label),price:P(x.price)})),
+      extra:c.extra.filter(e=>S(e.label)).map(e=>e.type==='text'?{k:e.k,label:S(e.label),type:'text',max:Math.min(200,Math.max(1,parseInt(e.max,10)||30)),ph:S(e.ph),req:!!e.req}:{k:e.k,label:S(e.label),type:'select',opts:(e.opts||[]).filter(o=>S(o.label)).map(o=>{const r={label:S(o.label),price:P(o.price)};if(o.hex)r.hex=o.hex;return r})}).filter(e=>e.type==='text'||e.opts.length)};
+    if(c.textMax)out.textMax=c.textMax;if(c.textPh)out.textPh=c.textPh;return out};
+  const optHTML=c=>{
+    const rm=(a,i,j)=>`<button type="button" class="btn r sm" data-act="${a}" data-i="${i}"${j==null?'':` data-j="${j}"`} title="${esc(t('remove'))}">✕</button>`;
+    const colors=c.colors.map((x,i)=>`<div class="orow"><input type="color" data-p="colors.${i}.hex" value="${esc(/^#[0-9a-f]{6}$/i.test(x.hex)?x.hex:'#cccccc')}"><input data-p="colors.${i}.name" value="${esc(x.name)}" placeholder="${esc(t('colName'))}">${rm('rmcol',i)}</div>`).join('');
+    const sizes=c.sizes.map((x,i)=>`<div class="orow s"><input data-p="sizes.${i}.label" value="${esc(x.label)}" placeholder="${esc(t('sizeName'))}"><input type="number" min="0" step="0.01" data-n="1" data-p="sizes.${i}.price" value="${x.price||0}" title="${esc(t('sizeExtra'))}" placeholder="${esc(t('sizeExtra'))}">${rm('rmsize',i)}</div>`).join('');
+    const extra=c.extra.map((e,g)=>{const isT=e.type==='text';return `<div class="xgrp"><div class="ohd"><input class="olab" data-p="extra.${g}.label" value="${esc(e.label||'')}" placeholder="${esc(t('grpLabel'))}"><span class="mu">${esc(t(isT?'typeTxt':'typeSel'))}</span><span style="display:flex;gap:6px"><button type="button" class="btn g sm" data-act="xup" data-i="${g}" title="${esc(t('moveUp'))}">↑</button><button type="button" class="btn g sm" data-act="xdn" data-i="${g}" title="${esc(t('moveDown'))}">↓</button>${rm('rmgrp',g)}</span></div>`+
+      (isT?`<div class="xmeta"><label class="lbl">${esc(t('maxLen'))}<input type="number" min="1" max="200" data-n="1" data-p="extra.${g}.max" value="${e.max||30}"></label><label class="lbl">${esc(t('phL'))}<input data-p="extra.${g}.ph" value="${esc(e.ph||'')}"></label><label class="chk"><input type="checkbox" data-b="1" data-p="extra.${g}.req" ${e.req?'checked':''}> ${esc(t('reqL'))}</label></div>`
+      :(e.opts||[]).map((o,j)=>`<div class="orow s"><input data-p="extra.${g}.opts.${j}.label" value="${esc(o.label||'')}" placeholder="${esc(t('optName'))}"><input type="number" min="0" step="0.01" data-n="1" data-p="extra.${g}.opts.${j}.price" value="${o.price||0}" placeholder="${esc(t('sizeExtra'))}" title="${esc(t('sizeExtra'))}">${rm('rmopt',g,j)}</div>`).join('')+`<div class="oadd"><button type="button" class="btn g sm" data-act="addopt" data-i="${g}">${esc(t('addOpt'))}</button></div>`)+`</div>`}).join('');
+    return `<b>${esc(t('optTitle'))}</b> <span class="mu">${esc(t('optHint'))}</span>
+     <label class="lbl" style="margin-top:8px">${esc(t('detLbl'))}<textarea class="cdet" rows="4" data-det="1" placeholder="${esc(t('detPh'))}">${esc(c.det.join('\n'))}</textarea></label>
+     <div class="ogrp"><div class="ohd"><b>🎨 ${esc(t('colTitle'))}</b><input class="olab" data-p="colorLabel" value="${esc(c.colorLabel)}" placeholder="${esc(t('colLabelPh'))}"></div>${colors||`<span class="mu">${esc(t('noOpts'))}</span>`}
+      <div class="oadd"><button type="button" class="btn g sm" data-act="addcol">${esc(t('addColor'))}</button><select data-act="qcol"><option value="">${esc(t('quickColor'))}</option>${PAL.map((x,i)=>`<option value="${i}">${esc(x[0])}</option>`).join('')}</select></div></div>
+     <div class="ogrp"><div class="ohd"><b>📏 ${esc(t('sizeTitle'))}</b><input class="olab" data-p="sizeLabel" value="${esc(c.sizeLabel)}" placeholder="${esc(t('sizeLabelPh'))}"></div>${sizes||`<span class="mu">${esc(t('noOpts'))}</span>`}
+      <div class="oadd"><button type="button" class="btn g sm" data-act="addsize">${esc(t('addSize'))}</button>${Object.keys(PRESETS).map(k=>`<button type="button" class="btn g sm" data-act="preset" data-i="${k}">${esc(t(k==='clothes'?'presetClothes':k==='clothes2'?'presetClothes2':k==='shoes'?'presetShoes':'presetKids'))}</button>`).join('')}</div></div>
+     <div class="ogrp"><div class="ohd"><b>✨ ${esc(t('grpTitle'))}</b></div><p class="mu" style="margin:0 0 4px">${esc(t('grpHint'))}</p>${extra||`<span class="mu">${esc(t('noOpts'))}</span>`}
+      <div class="oadd"><button type="button" class="btn g sm" data-act="addgrp">${esc(t('addStyle'))}</button><button type="button" class="btn g sm" data-act="addtxt">${esc(t('addField'))}</button></div></div>`};
+  const drawOpts=el=>{const c=CFG[el.dataset.id];if(!c)return;const q=el.querySelector('.pvopts'),S=v=>esc(String(v||'').trim());
+    q.innerHTML=[c.colors.filter(x=>String(x.name||'').trim()).length?`<div>${c.colors.filter(x=>String(x.name||'').trim()).map(x=>`<span class="c" title="${S(x.name)}" style="background:${esc(x.hex)}"></span>`).join('')}</div>`:'',
+      c.sizes.filter(x=>String(x.label||'').trim()).length?`<div>${c.sizes.filter(x=>String(x.label||'').trim()).map(x=>`<span class="z">${S(x.label)}${+x.price?' +$'+(+x.price).toFixed(2):''}</span>`).join('')}</div>`:'',
+      ...c.extra.filter(e=>String(e.label||'').trim()).map(e=>`<div><b>${S(e.label)}:</b> ${e.type==='text'?'✍️':(e.opts||[]).map(o=>S(o.label)).filter(Boolean).join(' · ')}</div>`)].join('')};
+  const renderOpts=el=>{const box=el.querySelector('.optbox'),c=CFG[el.dataset.id];box.innerHTML=optHTML(c);drawOpts(el)};
+  const optAction=(el,a,i,j,val)=>{const c=CFG[el.dataset.id];i=+i;j=j==null?null:+j;
+    if(a==='addcol')c.colors.push({name:'',hex:'#cccccc'});
+    else if(a==='qcol'){const x=PAL[+val];if(!x)return;if(!c.colors.some(y=>String(y.name).toLowerCase()===x[0].toLowerCase()))c.colors.push({name:x[0],hex:x[1]})}
+    else if(a==='rmcol')c.colors.splice(i,1);
+    else if(a==='addsize')c.sizes.push({label:'',price:0});
+    else if(a==='rmsize')c.sizes.splice(i,1);
+    else if(a==='preset'){(PRESETS[val||el.dataset.pre]||[]).forEach(l=>{if(!c.sizes.some(y=>String(y.label).trim().toLowerCase()===l.toLowerCase()))c.sizes.push({label:l,price:0})})}
+    else if(a==='addgrp')c.extra.push({k:newKey(),label:'Style',type:'select',opts:[{label:'',price:0}]});
+    else if(a==='addtxt')c.extra.push({k:newKey(),label:'',type:'text',max:30,ph:'',req:false});
+    else if(a==='rmgrp')c.extra.splice(i,1);
+    else if(a==='addopt')c.extra[i].opts.push({label:'',price:0});
+    else if(a==='rmopt')c.extra[i].opts.splice(j,1);
+    else if(a==='xup'&&i>0)[c.extra[i-1],c.extra[i]]=[c.extra[i],c.extra[i-1]];
+    else if(a==='xdn'&&i<c.extra.length-1)[c.extra[i+1],c.extra[i]]=[c.extra[i],c.extra[i+1]];
+    renderOpts(el)};
+  const bindOpts=el=>{const box=el.querySelector('.optbox');
+    box.addEventListener('input',e=>{const x=e.target,c=CFG[el.dataset.id];
+      if(x.dataset.det){c.det=x.value.split('\n');return}
+      if(x.dataset.p){setP(c,x.dataset.p,x.dataset.b?x.checked:x.dataset.n?x.value:x.value);drawOpts(el)}});
+    box.addEventListener('change',e=>{const x=e.target;if(x.dataset.act==='qcol'){optAction(el,'qcol',0,null,x.value)}});
+    box.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;optAction(el,b.dataset.act,b.dataset.i,b.dataset.j,b.dataset.i)})};
   const getL=el=>{try{return JSON.parse(el.dataset.imgs||'[]')}catch(e){return[]}};
   const setL=(el,L)=>{el.dataset.imgs=JSON.stringify(L);draw(el)};
   const draw=el=>{
@@ -790,10 +864,10 @@ async function prod(){
     const btn=el.querySelector('.sv');btn.disabled=true;btn.textContent=t('saving');
     try{
       const row={name:el.querySelector('.nm').value,price:+el.querySelector('.pc').value,bonus:el.querySelector('.bn').value,descr:el.querySelector('.ds').value,stock:el.querySelector('.sk').value===''?null:Math.max(0,parseInt(el.querySelector('.sk').value,10)||0),cat:el.querySelector('.ct').value,active:el.querySelector('.ac').checked,
-        allow_photo:el.querySelector('.ap').checked,allow_text:el.querySelector('.at').checked,photo_label:el.querySelector('.pl').value.trim(),text_label:el.querySelector('.tl').value.trim()};
+        allow_photo:el.querySelector('.ap').checked,allow_text:el.querySelector('.at').checked,photo_label:el.querySelector('.pl').value.trim(),text_label:el.querySelector('.tl').value.trim(),config:readCfg(id)};
       const{error:e}=await sb.from('products').update(row).eq('id',id);
-      if(e)throw e;toast(t('saved'));
-    }catch(e){toast((/descr|column|schema|allow_|label/i.test(e.message||'')?t('v5Err')+' ':'')+(e.message||t('saveErr')))}
+      if(e)throw e;toast(t('optSaved'));
+    }catch(e){toast((/config/i.test(e.message||'')?t('v8Err')+' ':/descr|column|schema|allow_|label/i.test(e.message||'')?t('v5Err')+' ':'')+(e.message||t('saveErr')))}
     finally{btn.disabled=false;btn.textContent=t('save')}};
   const openFullProductPreview=id=>{
     const modal=document.createElement('div');modal.className='product-preview-modal';
@@ -801,6 +875,7 @@ async function prod(){
     modal.querySelector('.ppclose').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.appendChild(modal);
   };
   document.querySelectorAll('.product').forEach(el=>{
+    CFG[el.dataset.id]=cfgOf((data||[]).find(x=>String(x.id)===el.dataset.id)||{});renderOpts(el);bindOpts(el);
     draw(el);
     el.querySelectorAll('.nm,.pc,.bn,.ds,.pl,.tl').forEach(i=>i.oninput=()=>draw(el));el.querySelectorAll('.ap,.at').forEach(i=>i.onchange=()=>draw(el));
     el.querySelector('.sv').onclick=()=>save(el.dataset.id,el);
@@ -818,7 +893,58 @@ async function prod(){
       let left=0;for(const u of L){try{await deleteR2ProductImage(u)}catch(cleanErr){left++}}
       toast(left?t('delPhotoLeft'):(L.length?t('delFull'):t('delDone')));
       await prod()}});
-  $('new').onclick=async()=>{const id=Date.now()%1e9,{error}=await sb.from('products').insert({id,name:'—',cat:'Accessories',price:0,active:true});error?toast(error.message):prod()}}
+  document.querySelectorAll('.product .dup').forEach(b=>b.onclick=async()=>{const el=b.closest('.product'),id=el.dataset.id,nid=Date.now()%1e9;
+    const row={id:nid,name:(el.querySelector('.nm').value||'')+' (2)',price:+el.querySelector('.pc').value||0,bonus:el.querySelector('.bn').value,descr:el.querySelector('.ds').value,cat:el.querySelector('.ct').value,active:false,
+      allow_photo:el.querySelector('.ap').checked,allow_text:el.querySelector('.at').checked,photo_label:el.querySelector('.pl').value.trim(),text_label:el.querySelector('.tl').value.trim(),config:readCfg(id)};
+    const{error}=await sb.from('products').insert(row);if(error)return toast((/config/i.test(error.message||'')?t('v8Err')+' ':'')+error.message);toast(t('dupDone'));await prod();const all=document.querySelectorAll('.product'),last=[...all].find(x=>x.dataset.id===String(nid));last&&last.scrollIntoView({behavior:'smooth',block:'start'})});
+  $('new').onclick=async()=>{const id=Date.now()%1e9,{error}=await sb.from('products').insert({id,name:t('newName'),cat:'Accessories',price:0,active:false});if(error)return toast(error.message);toast(t('newDone'));await prod();const last=[...document.querySelectorAll('.product')].find(x=>x.dataset.id===String(id));last&&last.scrollIntoView({behavior:'smooth',block:'start'})}}
+
+/* ---------- Apps (one-click add-ons for the storefront; values live in the settings table) ---------- */
+const A2=(en,ht)=>lang==='ht'?ht:en;
+const APPS=[
+ {id:'ig',ic:'📸',cat:['Store customization','Pèsonalizasyon boutik'],n:['Instagram Feed','Fil Instagram'],d:['Show your Instagram posts on the home page so shoppers see real photos of your work.','Montre piblikasyon Instagram ou yo sou paj dakèy la pou kliyan yo wè vrè foto travay ou.'],
+  f:[{k:'title',l:['Section title','Tit seksyon an'],ph:'Follow us on Instagram'},{k:'handle',l:['Instagram username (no @)','Non itilizatè Instagram (san @)'],ph:'toulistore'},{k:'posts',t:'area',l:['Post links (one per line, up to 6)','Lyen piblikasyon (youn pa liy, jiska 6)'],ph:'https://www.instagram.com/p/XXXXXXXX/'}]},
+ {id:'yt',ic:'▶️',cat:['Store customization','Pèsonalizasyon boutik'],n:['YouTube Video','Videyo YouTube'],d:['Add a YouTube video (how it is made, customer stories) to the home page.','Ajoute yon videyo YouTube (kijan nou fè l, istwa kliyan) sou paj dakèy la.'],
+  f:[{k:'title',l:['Section title','Tit seksyon an'],ph:'See how we make it'},{k:'urls',t:'area',l:['YouTube links (one per line, up to 3)','Lyen YouTube (youn pa liy, jiska 3)'],ph:'https://www.youtube.com/watch?v=XXXXXXXXXXX'}]},
+ {id:'ga',ic:'📊',cat:['Marketing','Maketing'],n:['Google Analytics & Search Console','Google Analytics ak Search Console'],d:['See visitors in Google Analytics and verify your site in Google Search Console.','Wè vizitè yo nan Google Analytics epi verifye sit ou a nan Google Search Console.'],
+  f:[{k:'id',l:['Google Analytics ID (starts with G-)','ID Google Analytics (kòmanse ak G-)'],ph:'G-XXXXXXXXXX'},{k:'gsc',l:['Search Console verification code','Kòd verifikasyon Search Console'],ph:'the "content" value only'}]},
+ {id:'pin',ic:'📌',cat:['Marketing','Maketing'],n:['Pinterest','Pinterest'],d:['Add the Pinterest tag and a "Save to Pinterest" button on every product page.','Ajoute tag Pinterest la ak yon bouton "Sove sou Pinterest" sou chak paj pwodwi.'],
+  f:[{k:'tag',l:['Pinterest Tag ID (numbers)','ID Tag Pinterest (nimewo)'],ph:'2612345678901'},{k:'verify',l:['Domain verification code','Kòd verifikasyon domèn'],ph:'the "content" value only'},{k:'pinit',t:'check',l:['Show "Save to Pinterest" button on products','Montre bouton "Sove sou Pinterest" sou pwodwi yo']}]},
+ {id:'fb',ic:'👍',cat:['Marketing','Maketing'],n:['Meta Pixel (Facebook & Instagram ads)','Meta Pixel (piblisite Facebook ak Instagram)'],d:['Track visitors from your Facebook and Instagram ads.','Swiv vizitè ki soti nan piblisite Facebook ak Instagram ou yo.'],
+  f:[{k:'id',l:['Pixel ID (numbers)','ID Pixel (nimewo)'],ph:'123456789012345'}]},
+ {id:'kl',ic:'✉️',cat:['Marketing','Maketing'],n:['Klaviyo: Email Marketing & SMS','Klaviyo: Imèl ak SMS maketing'],d:['Connect your Klaviyo account: sign-up forms and email/SMS campaigns on your site.','Konekte kont Klaviyo ou: fòm abònman ak kanpay imèl/SMS sou sit ou a.'],
+  f:[{k:'key',l:['Klaviyo public API key (Company ID)','Kle piblik Klaviyo (Company ID)'],ph:'AbC123'}]},
+ {id:'tr',ic:'🌐',builtin:1,cat:['Translation','Tradiksyon'],n:['Translate & Adapt','Tradiksyon'],d:['Already included: your store works in English, Spanish and French.','Deja enkli: boutik ou a mache an Anglè, Panyòl ak Fransè.']},
+ {id:'rv',ic:'⭐',soon:1,cat:['Social proof','Prèv sosyal'],n:['Product Reviews','Avi sou pwodwi'],d:['Real customer reviews shared with everyone, moderated from here.','Vrè avi kliyan yo, tout moun wè yo, ou jere yo isit la.']},
+ {id:'nl',ic:'📬',soon:1,cat:['Marketing','Maketing'],n:['Newsletter','Newsletter'],d:['Collect emails and send campaigns with your Resend account.','Ranmase imèl epi voye kanpay ak kont Resend ou.']},
+ {id:'bd',ic:'🎁',soon:1,cat:['Sales','Vant'],n:['Bundles','Pakè'],d:['Sell sets at a special price (for example shirt + mug).','Vann ansanm pwodwi ak yon pri espesyal (pa egzanp chemiz + tas).']},
+ {id:'pf',ic:'🖨️',soon:1,cat:['Product sourcing','Jwenn pwodwi'],n:['Print on Demand','Enprime sou demann'],d:['Send orders to a print-on-demand partner automatically.','Voye kòmand yo bay yon patnè enprimri otomatikman.']}
+];
+async function appsView(){
+  const{data,error}=await sb.from('settings').select('*');
+  if(error){$('v').innerHTML=`<div class="item">${esc(error.message)}</div>`;return}
+  const m=Object.fromEntries((data||[]).map(r=>[r.key,r.value])),on=id=>m['app_'+id]==='1';
+  window.__openApp=window.__openApp||'';
+  const save=async rows=>{const{error:e}=await sb.from('settings').upsert(rows);if(e){toast(e.message);return false}return true};
+  const field=(a,f)=>{const key='app_'+a.id+'_'+f.k,val=m[key]||'';
+    if(f.t==='check')return`<label class="chk"><input type="checkbox" data-ak="${f.k}" ${m[key]===undefined||val==='1'?'checked':''}> ${esc(A2(f.l[0],f.l[1]))}</label>`;
+    return`<label class="lbl">${esc(A2(f.l[0],f.l[1]))}${f.t==='area'?`<textarea rows="4" data-ak="${f.k}" placeholder="${esc(f.ph||'')}">${esc(val)}</textarea>`:`<input data-ak="${f.k}" value="${esc(val)}" placeholder="${esc(f.ph||'')}">`}</label>`};
+  const card=a=>{const inst=on(a.id),open=window.__openApp===a.id&&inst&&a.f;
+    return`<div class="acard ${inst||a.builtin?'on':''}" data-app="${a.id}"><div class="ahead"><div class="aico">${a.ic}</div><div><b>${esc(A2(a.n[0],a.n[1]))}</b><span class="acat">${esc(A2(a.cat[0],a.cat[1]))}</span></div>
+      <span class="abadge ${a.soon?'soon':inst||a.builtin?'ok':''}">${a.soon?esc(A2('Coming soon','Pwochen')):a.builtin?esc(A2('Built in','Enkli')):inst?esc(A2('Installed','Enstale')):''}</span></div>
+      <div class="adesc">${esc(A2(a.d[0],a.d[1]))}</div>
+      ${open?`<div class="apanel">${a.f.map(f=>field(a,f)).join('')}<div class="abtns"><button class="btn sv" data-do="save">${esc(t('save'))}</button><button class="btn g sm" data-do="close">${esc(A2('Close','Fèmen'))}</button></div></div>`:''}
+      <div class="abtns">${a.soon||a.builtin?'':!inst?`<button class="btn" data-do="install">⬇ ${esc(A2('Install','Enstale'))}</button>`:`${open?'':`<button class="btn g sm" data-do="open">⚙ ${esc(A2('Settings','Paramèt'))}</button>`}<button class="btn r sm" data-do="uninstall">${esc(A2('Uninstall','Dezenstale'))}</button>`}</div></div>`};
+  const groups=[[A2('Add to your store','Ajoute sou boutik ou a'),a=>!a.soon],[A2('Coming soon','Pwochen'),a=>a.soon]];
+  $('v').innerHTML=`<p class="mu" style="margin:0 0 6px">${esc(A2('Install an app, fill in its settings, and it appears on your store right away. Refresh the store to see it.','Enstale yon app, ranpli paramèt li yo, epi li parèt sou boutik ou a touswit. Rafrechi boutik la pou w wè l.'))}</p>`+
+    groups.map(([h,fn])=>{const L=APPS.filter(fn);return L.length?`<div class="asec">${esc(h)}</div><div class="agrid">${L.map(card).join('')}</div>`:''}).join('');
+  document.querySelectorAll('.acard').forEach(el=>{const a=APPS.find(x=>x.id===el.dataset.app);
+    el.querySelectorAll('[data-do]').forEach(b=>b.onclick=async()=>{const d=b.dataset.do;
+      if(d==='install'){if(await save([{key:'app_'+a.id,value:'1'}])){window.__openApp=a.id;toast(A2('Installed ✓ Fill in the settings.','Enstale ✓ Ranpli paramèt yo.'));appsView()}}
+      else if(d==='open'){window.__openApp=a.id;appsView()}
+      else if(d==='close'){window.__openApp='';appsView()}
+      else if(d==='uninstall'){if(!confirm(A2('Uninstall this app? Your settings are kept.','Dezenstale app sa a? Paramèt ou yo rete sove.')))return;if(await save([{key:'app_'+a.id,value:'0'}])){window.__openApp='';toast(A2('Uninstalled','Dezenstale'));appsView()}}
+      else if(d==='save'){const rows=[...el.querySelectorAll('[data-ak]')].map(i=>({key:'app_'+a.id+'_'+i.dataset.ak,value:i.type==='checkbox'?(i.checked?'1':'0'):i.value.trim()}));if(await save(rows))toast(t('siteSaved'))}})})}
 
 /* ---------- Delivery companies ---------- */
 async function car(){

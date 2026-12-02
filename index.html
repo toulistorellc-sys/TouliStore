@@ -375,11 +375,12 @@ try{JSON.parse(localStorage.getItem('touliProducts')||'[]').forEach(s=>{let p=pr
 const SB=(window.TOULI_CONFIG||{}),SB_OK=/^https:\/\/[^\s]+\.supabase\.co$/i.test(String(SB.supabaseUrl||''))&&String(SB.supabaseAnonKey||'').length>20;
 let SET={};
 const sbFetch=(path,opt={})=>fetch(SB.supabaseUrl+'/rest/v1/'+path,{...opt,headers:{apikey:SB.supabaseAnonKey,'Content-Type':'application/json',...(opt.headers||{})}});
-function sbBlank(r){return{gallery:Array.isArray(r.images)?r.images:[],noPhoto:r.allow_photo===false,noText:r.allow_text===false,photoLabel:r.photo_label||'',textLabel:r.text_label||'',id:r.id,name:r.name,cat:r.cat||'Accessories',price:Number(r.price)||0,bonus:r.bonus||'',img:r.img||'',desc:'',colors:[],shape:'round',det:['Made to order','Personalized for you']}}
+function sbBlank(r){return{gallery:Array.isArray(r.images)?r.images:[],noPhoto:r.allow_photo===false,noText:r.allow_text===false,photoLabel:r.photo_label||'',textLabel:r.text_label||'',id:r.id,name:r.name,cat:r.cat||'Accessories',price:Number(r.price)||0,bonus:r.bonus||'',img:r.img||'',desc:r.descr||'',colors:[],shape:'round',det:['Made to order','Personalized for you']}}
 async function sbSync(){
   if(!SB_OK)return;
   try{
-    let [pr,st]=await Promise.all([sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock,images,allow_photo,allow_text,photo_label,text_label&order=id'),sbFetch('settings?select=key,value')]);
+    let [pr,st]=await Promise.all([sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock,images,allow_photo,allow_text,photo_label,text_label,config&order=id'),sbFetch('settings?select=key,value')]);
+    if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock,images,allow_photo,allow_text,photo_label,text_label&order=id');   // before V8
     if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock&order=id');   // before V5
     if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active&order=id');   // older database without new columns
     let changed=false;
@@ -393,14 +394,67 @@ async function sbSync(){
             p.gallery=Array.isArray(r.images)?r.images.filter(u=>typeof u==='string'&&/^https?:\/\//.test(u)):[];
             if(r.allow_photo===false)p.noPhoto=true;else if(r.allow_photo===true)p.noPhoto=false;
             if(r.allow_text===false)p.noText=true;else if(r.allow_text===true)p.noText=false;
-            if(r.photo_label)p.photoLabel=r.photo_label;if(r.text_label)p.textLabel=r.text_label;changed=true}});
+            if(r.photo_label)p.photoLabel=r.photo_label;if(r.text_label)p.textLabel=r.text_label;changed=true}
+          applyCfg(p,r.config)});
       }}
     if(st.ok){const rows=await st.json();if(Array.isArray(rows)){rows.forEach(r=>{if(!(window.__prev&&r.key in window.__prev))SET[r.key]=r.value});
       const a=document.getElementById('announce');if(a){a.textContent=SET.announce||'';a.hidden=!SET.announce}
-      applyTheme();try{renderChrome()}catch(e){}changed=true}}
+      applyTheme();applyApps();try{renderChrome()}catch(e){}changed=true}}
     if(changed&&!/^#\/checkout/.test(location.hash))route();
   }catch(e){console.warn('Supabase sync skipped:',e&&e.message||e)}
 }
+
+/* ---- product options managed in Admin > Products (V8): colors, sizes, styles, extra fields, details ---- */
+function cfgColorKey(name,hex){name=String(name||'').trim();hex=/^#[0-9a-f]{6}$/i.test(hex)?String(hex).toLowerCase():'#cccccc';
+  for(const k in CL)if(CL[k][0].toLowerCase()===name.toLowerCase()&&CL[k][1].toLowerCase()===hex)return k;
+  const k='k'+name.toLowerCase().replace(/[^a-z0-9]+/g,'')+'_'+hex.slice(1);
+  if(!CL[k]){CL[k]=[name,hex];const n=parseInt(hex.slice(1),16),l=.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255);if(l<140)DK.push(k)}
+  return k}
+function applyCfg(p,c){
+  if(!c||typeof c!=='object'||Array.isArray(c))return;
+  const S=(v,n)=>String(v==null?'':v).slice(0,n||200),N=v=>Math.max(0,Math.round((Number(v)||0)*100)/100);
+  if(Array.isArray(c.det)){const d=c.det.map(x=>S(x,300).trim()).filter(Boolean);if(d.length)p.det=d}
+  if(Array.isArray(c.colors))p.colors=[...new Set(c.colors.filter(x=>x&&String(x.name||'').trim()).slice(0,40).map(x=>cfgColorKey(S(x.name,40),x.hex)))];
+  if('colorLabel' in c)p.colorLabel=S(c.colorLabel,40).trim();
+  if(Array.isArray(c.sizes)){const s=c.sizes.filter(x=>x&&String(x.label||'').trim()).slice(0,60).map(x=>[S(x.label,40).trim(),N(x.price)]);if(s.length)p.sizes=s;else delete p.sizes}
+  if('sizeLabel' in c)p.sizeLabel=S(c.sizeLabel,40).trim();
+  if(Array.isArray(c.extra)){const seen=new Set();
+    p.extra=c.extra.slice(0,12).map((e,i)=>{if(!e||!String(e.label||'').trim())return null;
+      let k=/^[A-Za-z0-9_]{1,24}$/.test(String(e.k||''))?String(e.k):'x'+i;while(seen.has(k))k+='_';seen.add(k);
+      const label=S(e.label,60).trim();
+      if(e.type==='text')return{k,label,text:1,max:Math.min(200,Math.max(1,+e.max||30)),ph:S(e.ph,80),req:!!e.req};
+      const opts=(Array.isArray(e.opts)?e.opts:[]).filter(o=>o&&String(o.label||'').trim()).slice(0,60).map(o=>{const a=[S(o.label,60).trim(),N(o.price)];if(/^#[0-9a-f]{6}$/i.test(o.hex||''))a.push(o.hex);return a});
+      return opts.length?{k,label,opts}:null}).filter(Boolean)}
+  if(c.textMax)p.textMax=Math.min(200,Math.max(1,+c.textMax||20));
+  if('textPh' in c)p.textPh=S(c.textPh,80)}
+
+/* ================= APPS (installed from Admin > Apps; values come from the settings table) ================= */
+const appOn=id=>SET['app_'+id]==='1',appV=(id,k)=>String(SET['app_'+id+'_'+k]||'').trim();
+function appScript(id,src,inline){if(document.getElementById(id))return;const e=document.createElement('script');e.id=id;if(src){e.async=true;e.src=src}if(inline)e.text=inline;document.head.appendChild(e)}
+function appMeta(id,name,content){let m=document.getElementById(id);if(!m){m=document.createElement('meta');m.id=id;m.name=name;document.head.appendChild(m)}m.content=content}
+function applyApps(){
+  try{
+    if(!document.getElementById('appsCss')){const st=document.createElement('style');st.id='appsCss';st.textContent='.apgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}.apvid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}.apvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.apsec{margin:34px 0}.apsec .instagram-media{margin:0!important;min-width:0!important;max-width:100%!important;width:100%!important}';document.head.appendChild(st)}
+    if(appOn('ga')){const g=appV('ga','id');if(/^G-[A-Z0-9]{4,14}$/.test(g)){appScript('app_ga','https://www.googletagmanager.com/gtag/js?id='+g);appScript('app_ga2','',"window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','"+g+"');")}
+      const v=appV('ga','gsc');if(/^[A-Za-z0-9_-]{10,80}$/.test(v))appMeta('app_gsc','google-site-verification',v)}
+    if(appOn('fb')){const i=appV('fb','id');if(/^\d{8,20}$/.test(i))appScript('app_fb','',"!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','"+i+"');fbq('track','PageView');")}
+    if(appOn('pin')){const i=appV('pin','tag');if(/^\d{6,20}$/.test(i))appScript('app_pin','',"!function(e){if(!window.pintrk){window.pintrk=function(){window.pintrk.queue.push(Array.prototype.slice.call(arguments))};var n=window.pintrk;n.queue=[],n.version='3.0';var t=document.createElement('script');t.async=!0,t.src=e;var r=document.getElementsByTagName('script')[0];r.parentNode.insertBefore(t,r)}}('https://s.pinimg.com/ct/core.js');pintrk('load','"+i+"');pintrk('page');");
+      const v=appV('pin','verify');if(/^[A-Za-z0-9_-]{10,80}$/.test(v))appMeta('app_pinv','p:domain_verify',v)}
+    if(appOn('kl')){const k=appV('kl','key');if(/^[A-Za-z0-9]{5,10}$/.test(k))appScript('app_kl','https://static.klaviyo.com/onsite/js/klaviyo.js?company_id='+k)}
+    if(!window.__appsHash){window.__appsHash=1;addEventListener('hashchange',()=>{try{if(appOn('ga')&&window.gtag)gtag('event','page_view',{page_location:location.href});if(appOn('fb')&&window.fbq)fbq('track','PageView');if(appOn('pin')&&window.pintrk)pintrk('page')}catch(e){}})}
+  }catch(e){console.warn('Apps skipped:',e&&e.message||e)}}
+function appsAfterRender(v,id){
+  const app=$('app');if(!app)return;
+  if(v==='home'||!v){let h='';
+    if(appOn('ig')){const urls=appV('ig','posts').split(/\s+/).filter(u=>/^https:\/\/www\.instagram\.com\/(p|reel|tv)\/[\w-]+\/?(\?.*)?$/.test(u)).slice(0,6),hd=appV('ig','handle').replace(/^@/,''),ok=/^[A-Za-z0-9._]{1,30}$/.test(hd);
+      if(urls.length||ok)h+=`<section class="apsec"><div class="sechead"><h2>${esc(appV('ig','title')||'Follow us on Instagram')}</h2>${ok?`<a href="https://www.instagram.com/${hd}/" target="_blank" rel="noopener">@${esc(hd)} ›</a>`:''}</div>${urls.length?`<div class="apgrid">${urls.map(u=>`<blockquote class="instagram-media" data-instgrm-permalink="${esc(u)}" data-instgrm-version="14"></blockquote>`).join('')}</div>`:''}</section>`}
+    if(appOn('yt')){const ids=appV('yt','urls').split(/\s+/).map(u=>{const m=u.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);return m?m[1]:''}).filter(Boolean).slice(0,3);
+      if(ids.length)h+=`<section class="apsec"><div class="sechead"><h2>${esc(appV('yt','title')||'Watch')}</h2></div><div class="apgrid">${ids.map(i=>`<div class="apvid"><iframe src="https://www.youtube-nocookie.com/embed/${i}" loading="lazy" allow="accelerometer;encrypted-media;picture-in-picture" allowfullscreen title="YouTube video"></iframe></div>`).join('')}</div></section>`}
+    if(h){app.insertAdjacentHTML('beforeend','<div class="wrap">'+h+'</div>');
+      if(appOn('ig')){if(window.instgrm&&instgrm.Embeds)instgrm.Embeds.process();else appScript('app_igjs','https://www.instagram.com/embed.js')}}}
+  if(v==='product'&&appOn('pin')&&appV('pin','pinit')!=='0'){const p=products.find(x=>x.id===id),bb=document.querySelector('.buybox');
+    if(p&&bb&&!document.getElementById('pinit')){const media=new URL(p.img||'',location.href).href,u='https://www.pinterest.com/pin/create/button/?url='+encodeURIComponent(location.href)+'&media='+encodeURIComponent(media)+'&description='+encodeURIComponent(p.name);
+      bb.insertAdjacentHTML('beforeend',`<a id="pinit" class="btn ghost block" style="margin-top:8px;text-decoration:none" target="_blank" rel="noopener" href="${u}">📌 Save to Pinterest</a>`)}}}
 
 /* ================= THEME FROM ADMIN (colors, fonts, animations) ================= */
 function applyTheme(){
@@ -498,6 +552,7 @@ function route(){
  let v=parts[0]||'home';
  ({home:pgHome,shop:()=>pgShop(q),product:()=>pgProduct(+parts[1]),cart:pgCart,checkout:pgCheckout,account:pgAccount,orders:pgOrders,order:()=>pgDone(parts[1]),page:()=>pgInfo(parts[1])}[v]||pgHome)();
  document.documentElement.style.scrollBehavior='auto';scrollTo(0,0);document.documentElement.style.scrollBehavior='';
+ try{appsAfterRender(v,+parts[1])}catch(e){console.warn(e)}
 }
 addEventListener('hashchange',route);
 /* clicking any menu/footer link always goes to the top, even if you are already on that page (e.g. Bags) */
@@ -545,7 +600,7 @@ function pgProduct(id){let p=products.find(x=>x.id===id);if(!p)return pgHome();s
  ${p.models?`<div class="opt"><label>${t('model')}</label><div class="chips brand"><button type="button" data-b="iphone" onclick="setBrand('iphone')">iPhone</button><button type="button" data-b="android" onclick="setBrand('android')">Android</button></div><select class="field" id="msel" style="margin-top:10px" onchange="draft.model=this.value;drawPrev()"></select></div>`:''}
  ${p.sizes?`<div class="opt"><label>${p.sizeLabel||t('size')}</label><div class="chips">${p.sizes.map((s,i)=>`<button type="button" data-s="${i}" onclick="pick('size',${i})">${s[0]}${s[1]?` <span class="small">+${money(s[1])}</span>`:''}</button>`).join('')}</div></div>`:''}
  ${p.ring?ringGuide():''}
- ${(p.extra||[]).map(e=>e.opts?`<div class="opt"><label>${e.label}</label><select class="field" onchange="draft.x['${e.k}']=this.value;upd();drawPrev()">${e.opts.map(o=>`<option value="${esc(o[0])}">${esc(o[0])}${o[1]?' (+'+money(o[1])+')':''}</option>`).join('')}</select></div>`:`<div class="opt"><label>${e.label} <span>(optional)</span></label><input class="field" maxlength="${e.max||30}" placeholder="${esc(e.ph||'')}" oninput="draft.x['${e.k}']=this.value"></div>`).join('')}
+ ${(p.extra||[]).map(e=>e.opts?`<div class="opt"><label>${esc(e.label)}</label><select class="field" onchange="draft.x['${e.k}']=this.value;upd();drawPrev()">${e.opts.map(o=>`<option value="${esc(o[0])}">${esc(o[0])}${o[1]?' (+'+money(o[1])+')':''}</option>`).join('')}</select></div>`:`<div class="opt"><label>${esc(e.label)} ${e.req?'':'<span>(optional)</span>'}</label><input class="field" maxlength="${e.max||30}" placeholder="${esc(e.ph||'')}" oninput="draft.x['${e.k}']=this.value"></div>`).join('')}
  ${p.noText?'':''}<div class="opt" ${p.noText?'style="display:none"':''}><label>${p.textLabel||t('yourText')}${/optional/i.test(p.textLabel||'')||p.ring?'':' <span>(optional)</span>'}</label>${p.ring?`<input class="field" maxlength="${p.textMax||20}" onkeydown="if(event.key==='Enter'){event.preventDefault();addDraft()}" oninput="draft.text=this.value;drawPrev()" placeholder="${esc(p.textPh||'')}">`:`<textarea class="field" maxlength="80" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();addDraft()}" oninput="draft.text=this.value;drawPrev()" placeholder="e.g. Happy Birthday Vanessa 🎉"></textarea>`}</div>
  ${p.noPhoto?'':`<div class="opt"><label>${p.photoLabel||(t('yourPhoto')+' <span>(optional)</span>')}</label><input class="field" type="file" accept="image/*" onchange="onPhoto(this)"></div>`}
  <div class="buybox"><div class="price" id="bprice"></div><p class="green">${ic('truck')} ${t('freeUS')}</p><p class="small">Final design is confirmed with you before printing.</p>
@@ -656,9 +711,10 @@ function drawShape(){let el=$('prev');if(!el)return;let p=products.find(x=>x.id=
  el.innerHTML=`<div class="shape ${p.shape}" style="background:${bg};color:${fg}"><div class="ph ${draft.photo?'has':''}" style="${draft.photo?`background-image:url(${draft.photo})`:`color:${fg};border-color:${fg}55`}">${draft.photo?'':t('yourPhoto')}</div>${draft.text?`<div class="tx">${esc(draft.text)}</div>`:''}</div><div class="note">${esc(p.name)}${draft.color?' · '+CL[draft.color][0]:''}</div>`}
 function onPhoto(inp){let f=inp.files[0];if(!f)return;if(f.size>15e6)return toast('Photo too large (max 15 MB)');let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let s=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);draft.photo=c.toDataURL('image/jpeg',.82);gtab('preview')};im.src=r.result};r.readAsDataURL(f)}
 function addDraft(buy){let p=products.find(x=>x.id===draft.id);
- if(p.ring&&draft.size<0){toast('Please choose your ring size');let el=document.querySelector('[data-s]');el&&el.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(p.ring&&p.sizes&&draft.size<0){toast('Please choose your ring size');let el=document.querySelector('[data-s]');el&&el.scrollIntoView({behavior:'smooth',block:'center'});return}
  if(/required/i.test(p.photoLabel||'')&&!draft.photo){toast('Please upload your photo first');return}
- let o={x:Object.fromEntries((p.extra||[]).filter(e=>draft.x[e.k]).map(e=>[e.label,draft.x[e.k]])),tl:p.textLabel||'',sl:p.sizeLabel||'',cl:p.colorLabel||'',key:Date.now()+''+Math.random(),id:p.id,name:p.name,img:p.img,price:unit(),qty:draft.qty,color:draft.color,size:draft.size>=0?p.sizes[draft.size][0]:'',model:draft.model,text:draft.text,photo:draft.photo||'',thumb:p.ring?ringThumb():draft.photo?thumbOf(draft.photo):''};
+ let miss=(p.extra||[]).find(e=>!e.opts&&e.req&&!String(draft.x[e.k]||'').trim());if(miss){toast('Please fill in: '+miss.label);return}
+ let o={x:Object.fromEntries((p.extra||[]).filter(e=>draft.x[e.k]).map(e=>[e.label,draft.x[e.k]])),tl:p.textLabel||'',sl:p.sizeLabel||'',cl:p.colorLabel||'',key:Date.now()+''+Math.random(),id:p.id,name:p.name,img:p.img,price:unit(),qty:draft.qty,color:draft.color,cn:draft.color&&CL[draft.color]?CL[draft.color][0]:'',size:draft.size>=0?p.sizes[draft.size][0]:'',model:draft.model,text:draft.text,photo:draft.photo||'',thumb:p.ring?ringThumb():draft.photo?thumbOf(draft.photo):''};
  cart.push(o);save('touliCart',cart);$('cn').textContent=count();toast('Added to your cart ✓');if(buy)location.hash='#/cart'}
 function thumbOf(d){return d}
 const ringThumb=()=>{let p=products.find(x=>x.id===draft.id);return 'data:image/svg+xml;utf8,'+encodeURIComponent(ringSVG(p,'preview',draft).replace('<svg ','<svg width="360" height="360" '))}   // already downscaled to 700px
@@ -666,7 +722,7 @@ function reviewForm(id){if(!user){toast('Please sign in to write a review');retu
  let txt=prompt('Your review:');if(!txt)return;let s=+prompt('Rating 1–5:','5');if(!(s>=1&&s<=5))return;(reviews[id]=reviews[id]||[]).push({name:user.name,stars:s,text:txt.slice(0,600)});save('touliReviews',reviews);pgProduct(id)}
 
 /* ================= CART ================= */
-function lineOpts(x){return [x.color&&CL[x.color]?(x.cl||'Color')+': '+CL[x.color][0]:'',x.size?(x.sl||'Size')+': '+x.size:'',x.model?'Model: '+x.model:'',...Object.entries(x.x||{}).map(([k,v])=>esc(k)+': '+esc(v)),x.text?esc(x.tl||'Text')+': “'+esc(x.text)+'”':'',x.photo?'Photo attached':''].filter(Boolean).join(' · ')}
+function lineOpts(x){return [x.color&&(x.cn||CL[x.color])?(x.cl||'Color')+': '+esc(x.cn||CL[x.color][0]):'',x.size?(x.sl||'Size')+': '+x.size:'',x.model?'Model: '+x.model:'',...Object.entries(x.x||{}).map(([k,v])=>esc(k)+': '+esc(v)),x.text?esc(x.tl||'Text')+': “'+esc(x.text)+'”':'',x.photo?'Photo attached':''].filter(Boolean).join(' · ')}
 function pgCart(){setTitle(t('cart'));let sub=total();
  if(!cart.length){$('app').innerHTML=`<div class="wrap"><div class="card empty">${ic('cart')}<h2>${t('empty')}</h2><a class="btn" href="#/shop">${t('keep')}</a></div></div>`;return}
  

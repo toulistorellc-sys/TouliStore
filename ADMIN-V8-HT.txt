@@ -1,0 +1,45 @@
+TOULI STORE — ADMIN V8: EDITÈ OPSYON PWODWI (KREYÒL)
+
+SA KI NOUVO
+Nan Admin > Pwodwi, chak pwodwi gen kounye a yon seksyon "Opsyon pwodwi a" kote ou ka chanje TOUT
+sa kliyan an wè sou paj pwodwi a (egzanp: Home › Drinkware › Personalized Tumbler):
+  - Detay pwodwi a (yon liy = yon pwen)
+  - Koulè: ajoute, retire, chwazi koulè a ak koulè pikè a, oswa itilize "Ajoute rapid"
+  - Gwosè: ajoute, retire, mete pri an plis pou chak gwosè. Gen bouton rapid: Rad S–2XL, Rad S–5XL,
+    Soulye 6–13, Timoun 2T–14
+  - Lòt chwa: "Ajoute style / lis chwa" (egzanp Style: Hoodie, T-shirt, Manch long, chak ak pri pa li)
+    ak "Ajoute chan tèks" (kote kliyan an ekri yon non, yon nimewo...). Ou ka make yon chan tèks kòm obligatwa.
+    Flèch ↑ ↓ chanje lòd la.
+  - Foto: ajoute plizyè foto, chwazi foto prensipal la (★), retire foto (sa te la deja).
+  - Pèsonalizasyon: kliyan voye foto / tèks, ak non chan yo (sa te la deja).
+  - Previzyalizasyon an dirèk agoch la montre koulè, gwosè ak chwa yo pandan w ap modifye.
+  - Bouton "Kopye": fè yon kopi pwodwi a (ak tout opsyon li yo, san foto) pou w ajoute yon lòt style vit.
+  - "Nouvo pwodwi" kreye yon pwodwi KACHE. Ranpli l, ajoute foto, make "Vizib", epi Sove.
+
+KIJAN POU METE L AKTIF (yon sèl fwa)
+1) Supabase > SQL Editor > louvri SUPABASE-UPDATE-V8.sql > Run.
+   Sa ajoute kolòn "config" epi kopye opsyon ki te nan kòd la (koulè, gwosè, lòt chwa) nan baz done a
+   pou w ka modifye yo. Li pa efase anyen. Ou ka kouri l plizyè fwa.
+2) Mete index.html ak admin.html nouvo yo nan GitHub (ranplase ansyen yo), Vercel ap redeploy.
+3) Ale sou /admin > Pwodwi, modifye, peze Sove, epi rafrechi boutik la.
+
+RÈG ENPÒTAN
+- Si yon seksyon vid (pa gen koulè, pa gen gwosè), kliyan an pa wè seksyon sa a.
+- Pwodwi ki gen modèl telefòn (Phone case) kenbe seleksyon modèl la jan li ye a.
+- Bag (Rings) kenbe aperçu bag la; ou ka modifye metal, gwosè ak gravi yo.
+- Si ou pa kouri SQL V8 la, admin lan ap montre yon mesaj wouj epi sit la kontinye mache jan li te ye a.
+
+=====================================================================
+PAJ "APPS" NAN ADMIN (nouvo)
+Admin > Apps (nan meni an, oswa "Plis" sou telefòn). Pa gen nouvo SQL pou sa: li sèvi ak tab "settings" ki deja la.
+Peze "Enstale" sou yon kat, ranpli paramèt yo, Sove, epi rafrechi boutik la. "Dezenstale" fèmen app la
+(paramèt yo rete sove). Apps ki disponib kounye a:
+  - Instagram Feed: seksyon sou paj dakèy la ak lyen piblikasyon Instagram ou yo (jiska 6) ak lyen pwofil ou.
+  - YouTube Video: jiska 3 videyo sou paj dakèy la.
+  - Google Analytics & Search Console: mete ID G-XXXX ak kòd verifikasyon.
+  - Pinterest: Tag ID, verifikasyon domèn, ak bouton "Save to Pinterest" sou chak pwodwi.
+  - Meta Pixel: pou piblisite Facebook ak Instagram.
+  - Klaviyo: mete kle piblik la, epi fòm/kanpay Klaviyo mache sou sit la.
+  - Tradiksyon: deja enkli (Anglè, Panyòl, Fransè).
+Pwochen (poko bati): Avi kliyan reyèl, Newsletter, Pakè, Enprime sou demann.
+Apps ki bezwen kont ekstèn (Google, Pinterest, Meta, Klaviyo) mande ou kreye kont lan chak sèvis la anvan.
