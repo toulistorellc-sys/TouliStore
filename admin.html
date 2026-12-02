@@ -370,6 +370,10 @@ Object.assign(V2.fr,{tabCard:'Carte liste',tabPage:'Page produit',tabShip:'Livra
 Object.assign(V2.ht,{newRing:'+ Nouvo bagy',newRingName:'Nouvo bagy',hiddenL:'Kache'});
 Object.assign(V2.fr,{newRing:'+ Nouvelle bague',newRingName:'Nouvelle bague',hiddenL:'Masqué'});
 Object.assign(V2.es,{newRing:'+ Nuevo anillo',newRingName:'Nuevo anillo',hiddenL:'Oculto'});
+Object.assign(V2.en,{autoViewsT:'Auto-generated views',autoViewsH:'Extra pictures the site draws by itself (color tile, side/top views). Untick to remove them from the product page — only your real photos will stay.',autoPrev:'Show the color preview tile',autoAng:'Show auto-generated angles (side, top, back…)'});
+Object.assign(V2.ht,{autoViewsT:'Vi otomatik',autoViewsH:'Ti imaj sit la desine li menm (kare koulè, vi sou kote/anlè). Demake pou retire yo nan paj pwodwi a — se sèlman vrè foto ou yo ki ap rete.',autoPrev:'Montre kare previzyalizasyon koulè a',autoAng:'Montre ang otomatik yo (kote, anlè, dèyè…)'});
+Object.assign(V2.fr,{autoViewsT:'Vues générées automatiquement',autoViewsH:'Images que le site dessine lui-même (pastille couleur, vues côté/dessus). Décochez pour les retirer de la fiche produit — seules vos vraies photos restent.',autoPrev:'Afficher la vignette d’aperçu couleur',autoAng:'Afficher les angles automatiques (côté, dessus, dos…)'});
+Object.assign(V2.es,{autoViewsT:'Vistas automáticas',autoViewsH:'Imágenes que el sitio dibuja solo (muestra de color, vistas lateral/superior). Desmarca para quitarlas de la página del producto: solo quedarán tus fotos reales.',autoPrev:'Mostrar la miniatura de color',autoAng:'Mostrar ángulos automáticos (lado, arriba, atrás…)'});
 Object.assign(V2.en,{dsTitle:'Fulfilment / Dropshipping',dsHint:'Supplier, link and cost are private (only you see them). Only the delivery text is shown to customers.',dsMode:'Who makes and ships it?',dsOwn:'I make it myself',dsDrop:'Supplier ships it (dropship)',dsSupplier:'Supplier name',dsUrl:'Supplier product link',dsCostL:'My cost from supplier $ (per item)',dsNotes:'Private notes (SKU, variant, color…)',dsShipTxt:'Delivery text shown to customers',dsShipPh:'Ships from our partner · 7–14 business days',dsProfitL:'Profit per item',dsOpen:'Open supplier link',dsOrder:'Dropship',dsCost:'Cost',dsProfit:'Profit',v9Err:'Run SUPABASE-UPDATE-V9.sql in Supabase > SQL Editor first, then refresh this page.'});
 Object.assign(V2.ht,{dsTitle:'Livrezon / Dropshipping',dsHint:'Founisè a, lyen an ak kou a prive (se sèlman ou k wè yo). Se sèlman tèks livrezon an kliyan yo wè.',dsMode:'Kilès ki fè l epi voye l?',dsOwn:'Mwen menm mwen fè l',dsDrop:'Founisè a voye l (dropship)',dsSupplier:'Non founisè a',dsUrl:'Lyen pwodwi a bò founisè a',dsCostL:'Kou mwen nan men founisè a $ (pou yon pwodwi)',dsNotes:'Nòt prive (SKU, varyant, koulè…)',dsShipTxt:'Tèks livrezon kliyan an wè',dsShipPh:'Li soti bò patnè nou an · 7–14 jou ouvrab',dsProfitL:'Pwofi pou yon pwodwi',dsOpen:'Louvri lyen founisè a',dsOrder:'Dropship',dsCost:'Kou',dsProfit:'Pwofi',v9Err:'Kouri SUPABASE-UPDATE-V9.sql nan Supabase > SQL Editor dabò, apre sa rafrechi paj sa a.'});
 Object.assign(V2.en,{sitePrev:'Live preview on the site',sitePrevHide:'Hide site preview'});Object.assign(V2.fr,{sitePrev:'Aperçu en direct sur le site',sitePrevHide:'Masquer l’aperçu du site'});Object.assign(V2.es,{sitePrev:'Vista previa en vivo en el sitio',sitePrevHide:'Ocultar vista previa'});Object.assign(V2.ht,{sitePrev:'Previzyalizasyon dirèk sou sit la',sitePrevHide:'Kache previzyalizasyon sit la'});
@@ -886,26 +890,7 @@ async function deleteR2ProductImage(publicUrl){
 async function prod(ringMode){
   let q0=sb.from('products').select('*');q0=ringMode?q0.eq('cat','Rings'):q0.neq('cat','Rings');const{data,error}=await q0.order('id');
   if(error){$('v').innerHTML=`<div class="item">${esc(t('loadErr')+error.message)}</div>`;return}
-  $('headact').innerHTML=(ringMode?`<span style="display:inline-flex;gap:6px;align-items:center;margin-right:6px"><input id="bulk" type="number" step="1" placeholder="%" style="width:72px"><button class="btn g sm" id="bulkb" type="button">${esc(t('ringBulk'))}</button></span>`:'')+`<button class="btn g sm" id="trash">${esc(t('deletedItems')||'Deleted items')}</button><button class="btn g sm" id="pex">${t('prodExport')}</button><button class="btn" id="new">${ringMode?t('newRing'):t('newProduct')}</button>`;
-  const openTrash=async()=>{
-    const {data:items,error:te}=await sb.from('product_trash').select('*').order('created_at',{ascending:false}).limit(100);
-    if(te){toast('Run SUPABASE-TRASH-RESTORE.sql first: '+te.message);return}
-    const modal=document.createElement('div');modal.className='product-preview-modal';
-    const rows=(items||[]).map(x=>`<div class="item" style="margin:10px 0"><b>${x.item_type==='product'?'Product':'Photo'} · ${esc(x.payload?.product?.name||x.payload?.url||('ID '+x.product_id))}</b><div class="mu">${esc(new Date(x.created_at).toLocaleString())}</div><button class="btn sm restore" data-id="${x.id}">↶ RESTORE</button></div>`).join('')||'<div class="item">No deleted items.</div>';
-    modal.innerHTML=`<div class="ppbar"><b>🗑️ Deleted items</b><button class="ppclose">Fèmen</button></div><div style="padding:16px;overflow:auto;max-height:80vh">${rows}</div>`;
-    modal.querySelector('.ppclose').onclick=()=>modal.remove();
-    modal.querySelectorAll('.restore').forEach(b=>b.onclick=async()=>{
-      b.disabled=true;const item=(items||[]).find(x=>String(x.id)===b.dataset.id);if(!item)return;
-      let err=null;
-      if(item.item_type==='product'){const r=await sb.from('products').insert(item.payload.product);err=r.error;if(!err&&item.payload.source){const sr=await sb.from('product_sources').upsert(item.payload.source);err=sr.error}}
-      else if(item.item_type==='photo'){const {data:p,error:pe}=await sb.from('products').select('img,images').eq('id',item.product_id).maybeSingle();err=pe;if(!err&&!p)err=new Error('Pwodwi a pa egziste ankò.');if(!err){const L=[p.img,...(Array.isArray(p.images)?p.images:[])].filter(Boolean);if(!L.includes(item.payload.url))L.splice(Math.min(item.payload.index||0,L.length),0,item.payload.url);const r=await sb.from('products').update({img:L[0]||'',images:L.slice(1)}).eq('id',item.product_id);err=r.error}}
-      if(err){toast('Restore failed: '+err.message);b.disabled=false;return}
-      const d=await sb.from('product_trash').delete().eq('id',item.id);if(d.error){toast(d.error.message);return}
-      toast('Item restored successfully ✓');modal.remove();await prod(ringMode)
-    });
-    document.body.appendChild(modal);
-  };
-  $('trash').onclick=openTrash;
+  $('headact').innerHTML=(ringMode?`<span style="display:inline-flex;gap:6px;align-items:center;margin-right:6px"><input id="bulk" type="number" step="1" placeholder="%" style="width:72px"><button class="btn g sm" id="bulkb" type="button">${esc(t('ringBulk'))}</button></span>`:'')+`<button class="btn g sm" id="pex">${t('prodExport')}</button><button class="btn" id="new">${ringMode?t('newRing'):t('newProduct')}</button>`;
   const MAXI=8;
   const catOpts=p=>CATS.concat(CATS.includes(p.cat)?[]:[p.cat||'Lòt']).map(c=>`<option value="${esc(c)}" ${c===p.cat?'selected':''}>${esc(catName(c))}</option>`).join('');
   const imgsOf=p=>[p.img,...(Array.isArray(p.images)?p.images:[])].filter(u=>u&&typeof u==='string');
@@ -925,6 +910,7 @@ async function prod(ringMode){
     <div class="row"><label class="lbl" style="grid-column:1/-1">${t('pDesc')}<textarea class="ds" rows="2">${esc(p.descr||'')}</textarea></label></div>
     <div class="gm"><b>${t('galTitle')}</b> <span class="mu">${esc(t('galHint',{n:MAXI}))}</span><div class="gmgrid"></div>
      <label class="btn g sm" style="display:inline-flex;gap:6px;cursor:pointer;margin-top:8px">+ ${t('addPhotos')}<input type="file" class="addph" multiple accept="image/jpeg,image/png,image/webp,image/avif" style="display:none"></label></div>
+    <div class="gm autov"><b>🖼 ${t('autoViewsT')}</b> <span class="mu">${esc(t('autoViewsH'))}</span><div class="form3" style="margin-top:8px"><label class="chk"><input type="checkbox" class="avp" ${(p.config&&p.config.hidePreview)?'':'checked'}> ${t('autoPrev')}</label><label class="chk"><input type="checkbox" class="ava" ${(p.config&&p.config.hideAngles)?'':'checked'}> ${t('autoAng')}</label></div></div>
     <div class="gm optbox"></div>
     <div class="gm"><b>${t('custTitle')}</b><div class="form3" style="margin-top:8px"><label class="chk"><input type="checkbox" class="ap" ${p.allow_photo===false?'':'checked'}> ${t('allowPhoto')}</label><label class="chk"><input type="checkbox" class="at" ${p.allow_text===false?'':'checked'}> ${t('allowText')}</label>
      <label class="lbl">${t('photoLbl')}<input class="pl" value="${esc(p.photo_label||'')}" placeholder="${esc(t('photoLblPh'))}"></label><label class="lbl">${t('textLbl')}<input class="tl" value="${esc(p.text_label||'')}" placeholder="${esc(t('textLblPh'))}"></label></div></div>
@@ -959,6 +945,7 @@ async function prod(ringMode){
     const out={det:c.det.map(S).filter(Boolean),colorLabel:S(c.colorLabel),colors:c.colors.filter(x=>S(x.name)).map(x=>({name:S(x.name),hex:/^#[0-9a-f]{6}$/i.test(x.hex)?x.hex:'#cccccc'})),
       sizeLabel:S(c.sizeLabel),sizes:c.sizes.filter(x=>S(x.label)).map(x=>({label:S(x.label),price:P(x.price)})),
       extra:c.extra.filter(e=>S(e.label)).map(e=>e.type==='text'?{k:e.k,label:S(e.label),type:'text',max:Math.min(200,Math.max(1,parseInt(e.max,10)||30)),ph:S(e.ph),req:!!e.req}:{k:e.k,label:S(e.label),type:'select',opts:(e.opts||[]).filter(o=>S(o.label)).map(o=>{const r={label:S(o.label),price:P(o.price)};if(o.hex)r.hex=o.hex;return r})}).filter(e=>e.type==='text'||e.opts.length)};
+    out.hidePreview=!!c.hidePreview;out.hideAngles=!!c.hideAngles;
     if(c.textMax)out.textMax=c.textMax;if(c.textPh)out.textPh=c.textPh;return out};
   const optHTML=c=>{
     const rm=(a,i,j)=>`<button type="button" class="btn r sm" data-act="${a}" data-i="${i}"${j==null?'':` data-j="${j}"`} title="${esc(t('remove'))}">✕</button>`;
@@ -998,7 +985,7 @@ async function prod(ringMode){
   const bindOpts=el=>{const box=el.querySelector('.optbox');
     box.addEventListener('input',e=>{const x=e.target,c=CFG[el.dataset.id];
       if(x.dataset.det){c.det=x.value.split('\n');return}
-      if(x.dataset.p){setP(c,x.dataset.p,x.dataset.b?x.checked:x.dataset.n?x.value:x.value);drawOpts(el)}});
+      if(x.dataset.p){setP(c,x.dataset.p,x.dataset.inv?!x.checked:x.dataset.b?x.checked:x.value);drawOpts(el)}});
     box.addEventListener('change',e=>{const x=e.target;if(x.dataset.act==='qcol'){optAction(el,'qcol',0,null,x.value)}});
     box.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;optAction(el,b.dataset.act,b.dataset.i,b.dataset.j,b.dataset.i)})};
   const cfgFull=(el,id)=>{const c=readCfg(id);c.shipText=el.querySelector('.dst').value.trim();c.shape=el.querySelector('.shp').value;return c};
@@ -1023,7 +1010,7 @@ async function prod(ringMode){
     q('.pvcust').innerHTML=[q('.ap').checked?`📷 ${esc(q('.pl').value||t('photoLblPh'))}`:'',q('.at').checked?`✍️ ${esc(q('.tl').value||t('textLblPh'))}`:''].filter(Boolean).map(x=>`<div>${x}</div>`).join('');
     q('.gmgrid').innerHTML=L.map((u,i)=>`<div class="gmi ${i===0?'main':''}"><img src="${esc(u)}" alt=""><span class="gmb">${i===0?'★ '+esc(t('mainPh')):''}</span><div class="gma">${i===0?'':`<button type="button" class="btn g sm mk" data-i="${i}" title="${esc(t('makeMain'))}">★</button>`}<button type="button" class="btn r sm rm" data-i="${i}" title="${esc(t('removePh'))}">✕</button></div></div>`).join('')||`<span class="mu">${esc(t('noPhotoYet'))}</span>`;
     q('.gmgrid').querySelectorAll('.mk').forEach(b=>b.onclick=()=>persist(el,[L[+b.dataset.i],...L.filter((_,j)=>j!==+b.dataset.i)]));
-    q('.gmgrid').querySelectorAll('.rm').forEach(b=>b.onclick=async()=>{if(!confirm(t('confirmRmPhoto')))return;const index=+b.dataset.i,gone=L[index];const ar=await sb.from('product_trash').insert({item_type:'photo',product_id:+el.dataset.id,payload:{url:gone,index}});if(ar.error){toast('Run SUPABASE-TRASH-RESTORE.sql first: '+ar.error.message);return}if(await persist(el,L.filter((_,j)=>j!==index))){toast('Photo removed. You can restore it from Deleted items ✓')}else{await sb.from('product_trash').delete().eq('product_id',+el.dataset.id).eq('item_type','photo').contains('payload',{url:gone})}})};
+    q('.gmgrid').querySelectorAll('.rm').forEach(b=>b.onclick=async()=>{if(!confirm(t('confirmRmPhoto')))return;const gone=L[+b.dataset.i];if(await persist(el,L.filter((_,j)=>j!==+b.dataset.i))){try{await deleteR2ProductImage(gone)}catch(e){console.warn(e)}toast(t('photoGone'))}})};
   const persist=async(el,L)=>{const{error}=await sb.from('products').update({img:L[0]||'',images:L.slice(1)}).eq('id',el.dataset.id);
     if(error){toast((/images|column|schema/i.test(error.message||'')?t('v5Err')+' ':'')+error.message);return false}setL(el,L);return true};
   const save=async(id,el)=>{
@@ -1042,7 +1029,7 @@ async function prod(ringMode){
     modal.querySelector('.ppclose').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.appendChild(modal);
   };
   document.querySelectorAll('.product').forEach(el=>{
-    CFG[el.dataset.id]=cfgOf((data||[]).find(x=>String(x.id)===el.dataset.id)||{});renderOpts(el);bindOpts(el);initDs(el);
+    CFG[el.dataset.id]=cfgOf((data||[]).find(x=>String(x.id)===el.dataset.id)||{});renderOpts(el);bindOpts(el);initDs(el);[['.avp','hidePreview'],['.ava','hideAngles']].forEach(([q,k])=>{const i=el.querySelector(q);if(i)i.addEventListener('change',()=>{CFG[el.dataset.id][k]=!i.checked})});
     draw(el);
     el._pushDraft=()=>pushDraft(el);
     ['input','change'].forEach(ev=>el.addEventListener(ev,()=>pushDraft(el)));el.addEventListener('click',()=>setTimeout(()=>pushDraft(el),60));
@@ -1065,13 +1052,11 @@ async function prod(ringMode){
       const id=el.dataset.id,name=el.querySelector('.nm').value,L=getL(el);
       if(!confirm(t('confirmDel',{name})))return;
       const delBtn=el.querySelector('.del');delBtn.disabled=true;delBtn.textContent=t('removing');
-      const source=SRC[String(id)]||null;
-      const archived=await sb.from('product_trash').insert({item_type:'product',product_id:+id,payload:{product:(data||[]).find(x=>String(x.id)===String(id)),source}});
-      if(archived.error){toast('Run SUPABASE-TRASH-RESTORE.sql first: '+archived.error.message);delBtn.disabled=false;delBtn.textContent=t('remove');return}
       const{error:dbError}=await sb.from('products').delete().eq('id',id);
       if(!dbError&&hasV9)await sb.from('product_sources').delete().eq('product_id',id);
-      if(dbError){await sb.from('product_trash').delete().eq('product_id',+id).eq('item_type','product');toast(t('delErr')+dbError.message);delBtn.disabled=false;delBtn.textContent=t('remove');return}
-      toast('Product deleted and saved in Deleted items. You can restore it ✓');
+      if(dbError){toast(t('delErr')+dbError.message);delBtn.disabled=false;delBtn.textContent=t('remove');return}
+      let left=0;for(const u of L){try{await deleteR2ProductImage(u)}catch(cleanErr){left++}}
+      toast(left?t('delPhotoLeft'):(L.length?t('delFull'):t('delDone')));
       await prod(ringMode)}});
   document.querySelectorAll('.product .dup').forEach(b=>b.onclick=async()=>{const el=b.closest('.product'),id=el.dataset.id,nid=Date.now()%1e9;
     const row={id:nid,name:(el.querySelector('.nm').value||'')+' (2)',price:+el.querySelector('.pc').value||0,bonus:el.querySelector('.bn').value,descr:el.querySelector('.ds').value,cat:el.querySelector('.ct').value,active:false,
