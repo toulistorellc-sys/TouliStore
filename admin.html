@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d0f13">
 <title>Touli Admin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%9B%8D%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="./config.js"></script>
 <style>
@@ -26,15 +27,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 /* ---------- login / lock screens ---------- */
 .center{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 50% -10%,#e8b24a1c,transparent 70%)}
 .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px 26px;width:100%;max-width:400px;display:grid;gap:12px;text-align:center;box-shadow:0 20px 60px #0008}
-.box h1{margin:0;font-size:23px;letter-spacing:-.01em}.box .logo{width:58px;height:58px;margin:0 auto;border-radius:16px;background:linear-gradient(145deg,var(--ac2),var(--ac));display:grid;place-items:center;color:#1a1405}
-.box .logo svg{width:28px;height:28px}
+.box h1{margin:0;font-size:23px;letter-spacing:-.01em}.box .logo{font-size:46px;line-height:1;margin:0 auto}
 .langpick{position:fixed;top:14px;right:14px;z-index:30;width:auto}.langpick select{padding:8px 30px 8px 12px;font-size:13px;background-color:var(--card);border-radius:99px}
 
 /* ---------- app shell ---------- */
 .shell{display:grid;grid-template-columns:var(--side-w) 1fr;min-height:100vh;min-height:100dvh}
 .side{background:var(--side);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:11px;padding:6px 8px 16px}
-.brand .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,var(--ac2),var(--ac));display:grid;place-items:center;color:#1a1405}
+.brand .mark{width:40px;height:40px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:22px;line-height:1}
 .brand b{font-size:16px;line-height:1.15;display:block}.brand small{color:var(--mu);font-size:12px}
 .nav{display:flex;flex-direction:column;gap:3px}
 .nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;border:0;background:none;color:var(--mu);cursor:pointer;text-align:left;font-weight:600;position:relative;transition:background .15s,color .15s}
@@ -100,6 +100,17 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 40px}
   .toast{bottom:92px}
 }
 @media(min-width:861px){.bottomnav{display:none}}
+
+/* login help: error panel, diagnostic, password eye */
+.pwwrap{position:relative}.pwwrap input{padding-right:46px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mu);cursor:pointer;padding:8px;border-radius:8px;display:grid;place-items:center}.eye:hover{color:var(--tx)}
+.caps{color:var(--ac2);font-size:12.5px;text-align:left;display:none}
+.errbox{text-align:left;background:#ef5b5b12;border:1px solid #ef5b5b55;border-radius:12px;padding:12px 14px;font-size:13.5px;display:grid;gap:6px}
+.errbox b{color:var(--bad)}.errbox code{display:block;background:#0f1217;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px;color:var(--mu);word-break:break-word;font-family:ui-monospace,Menlo,monospace}
+.linkbtn{background:none;border:0;color:var(--ac2);cursor:pointer;font-size:13px;text-decoration:underline;padding:4px}
+.diag{text-align:left;background:#0f1217;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;font-size:13.5px}
+.dg{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}.dg small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
+.dg>span{font-weight:800;text-align:center}.dg.ok>span{color:var(--ok)}.dg.bad>span{color:var(--bad)}.dg.warn>span{color:var(--ac2)}
 </style></head><body>
 <div id="app"></div><div class="toast" id="t"></div>
 <script>
@@ -133,7 +144,7 @@ en:{
  bannerTitle:'Home page headline',bannerSub:'Sub-headline',announce:'Announcement (top bar of the store)',announceHint:'Leave empty to hide the announcement bar.',
  spaceDesc:'Photos not used by any product anymore (old photos, unfinished uploads) can be deleted after checking. Photos newer than 1 hour are never touched. Deleting only happens when you press the button and confirm.',analyzing:'Analyzing…',totalFiles:'Total files',inUse:'In use',unused:'Unused',deleteN:'Delete {n} unused files',confirmN:'Permanently delete {n} files ({size}) from R2? This cannot be undone.',deletedN:'Deleted {n} files · {size} freed ✓',errPrefix:'Error: ',
  imgInvalid:'Choose a valid photo.',imgCompress:'Photo compression failed.',imgBig:'Photo is too big. Maximum is 8 MB after compression.',sessionEnd:'Admin session expired. Sign in again.',uploadPrep:'Could not prepare the Cloudflare R2 upload.',uploadFail:'Cloudflare R2 upload failed ({status}). Check the R2 bucket CORS.',imgRead:'The photo cannot be read.',
- api_login:'Admin login required.',api_only:'Admin access only.',api_size:'Photo must be smaller than 8 MB.',api_cfg:'Supabase/R2 configuration is incomplete in Vercel (check R2_PUBLIC_URL).',api_del:'Could not delete the photo from R2.',api_link:'Could not create the R2 upload link.',api_clean:'R2 cleanup failed.',api_webp:'Only WebP photos are accepted.',api_folder:'Only photos in the products folder can be deleted.',api_session:'Admin session is not valid.',api_bucket:'Photo URL is not from the configured R2 bucket.'},
+ api_login:'Admin login required.',api_only:'Admin access only.',api_size:'Photo must be smaller than 8 MB.',api_cfg:'Supabase/R2 configuration is incomplete in Vercel (check R2_PUBLIC_URL).',api_del:'Could not delete the photo from R2.',api_link:'Could not create the R2 upload link.',api_clean:'R2 cleanup failed.',api_webp:'Only WebP photos are accepted.',api_folder:'Only photos in the products folder can be deleted.',api_session:'Admin session is not valid.',api_bucket:'Photo URL is not from the configured R2 bucket.',failTitle:'Sign-in failed',techDetail:'Technical detail',trouble:'Having trouble signing in? Run a check',diagTitle:'Sign-in check',diagRun:'Run the check',showPw:'Show password',hidePw:'Hide password',capsOn:'Caps Lock is on.',why_invalid:'Supabase says this email + password pair does not match any user (for security it never says which of the two is wrong). Check: 1) the user exists in Supabase → Authentication → Users with exactly this email; 2) set a new password there (⋯ menu → Send password recovery, or delete and re-create the user with Auto Confirm); 3) type the Supabase password, not your Google or Chrome one — use the eye icon to see what you typed.',why_unconfirmed:'The email is not confirmed yet. In Supabase → Authentication → Users, open the user and confirm it (or re-create it with Auto Confirm User ticked).',why_rate:'Too many attempts. Wait 5–10 minutes, then try once more.',why_banned:'This user is blocked in Supabase → Authentication → Users. Unblock it there.',why_network:'This page cannot reach Supabase. Check your internet. If the internet is fine, the Supabase project may be paused (free projects pause after inactivity — open the Supabase dashboard and press Restore), or an ad-blocker/VPN is blocking it.',why_apikey:'Supabase rejected the key in config.js. Copy the anon/publishable key again from Supabase → Project Settings → API Keys and paste it in config.js.',why_unknown:'Unexpected error. Copy the technical detail below and send it to your developer.',dg_cfg_ok:'config.js is loaded — project {ref}',dg_cfg_bad:'config.js is missing or wrong (URL or key).',dg_cfg_hint:'Compare the project name above with the one in your Supabase dashboard URL. They must be identical.',dg_auth_ok:'Supabase sign-in service answers',dg_auth_status:'Supabase sign-in service answered with status {status}',dg_net:'Cannot reach Supabase at all',dg_db_ok:'Database reachable and tables exist',dg_db_tables:'Tables are missing — run SUPABASE-FULL-SETUP.sql in Supabase → SQL Editor.',dg_db_other:'Database answered with an error: ',dg_rpc_ok:'Function is_admin() exists',dg_rpc_missing:'Function is_admin() does not exist — run SUPABASE-FULL-SETUP.sql.',dg_rpc_perm:'is_admin() exists (permission check will happen after sign-in).',dg_email_bad:'The email does not look valid.',dg_pw_empty:'Type your email and password above to also test the sign-in.',dg_pw_space:'Your password starts or ends with a space — remove it.',dg_pw_short:'Your password is very short ({n} characters). Check that you typed it fully.',dg_signin_fail:'Sign-in rejected — code: {code} · status: {status}',dg_signin_ok:'Sign-in works ✓',dg_admin_yes:'This account is an admin ✓ — opening the admin…',dg_admin_no:'The account signs in correctly but is NOT an admin. Run SUPABASE-FULL-SETUP.sql (it adds toulistorellc@gmail.com to public.admins).',dg_admin_err:'Admin check failed: ',notAdmin2:'This account signs in correctly but is not in the admins table. Run SUPABASE-FULL-SETUP.sql in Supabase → SQL Editor, then sign in again.'},
 es:{
  brand:'Touli Admin',store:'Gestión de la tienda',language:'Idioma',signOut:'Cerrar sesión',viewStore:'Ver tienda',loading:'Cargando…',save:'Guardar',saving:'Guardando…',saved:'Guardado ✓',add:'Añadir',remove:'Eliminar',removing:'Eliminando…',
  nav_dash:'Panel',nav_orders:'Pedidos',nav_prod:'Productos',nav_car:'Envíos',nav_page:'Página',nav_space:'Espacio',
@@ -157,7 +168,7 @@ es:{
  bannerTitle:'Título de la página de inicio',bannerSub:'Subtítulo',announce:'Anuncio (barra superior de la tienda)',announceHint:'Déjalo vacío para ocultar la barra de anuncio.',
  spaceDesc:'Las fotos que ya no usa ningún producto (fotos antiguas, subidas sin terminar) se pueden eliminar tras revisarlas. Las fotos de menos de 1 hora nunca se tocan. Solo se elimina cuando pulsas el botón y confirmas.',analyzing:'Analizando…',totalFiles:'Archivos totales',inUse:'En uso',unused:'Sin usar',deleteN:'Eliminar {n} archivos sin usar',confirmN:'¿Eliminar definitivamente {n} archivos ({size}) de R2? No se puede deshacer.',deletedN:'Eliminados {n} archivos · {size} liberados ✓',errPrefix:'Error: ',
  imgInvalid:'Elige una foto válida.',imgCompress:'Falló la compresión de la foto.',imgBig:'La foto es demasiado grande. El máximo es 8 MB tras la compresión.',sessionEnd:'La sesión de administrador caducó. Inicia sesión de nuevo.',uploadPrep:'No se pudo preparar la subida a Cloudflare R2.',uploadFail:'Falló la subida a Cloudflare R2 ({status}). Revisa el CORS del bucket R2.',imgRead:'No se puede leer la foto.',
- api_login:'Se requiere iniciar sesión como administrador.',api_only:'Solo acceso de administrador.',api_size:'La foto debe pesar menos de 8 MB.',api_cfg:'La configuración de Supabase/R2 está incompleta en Vercel (revisa R2_PUBLIC_URL).',api_del:'No se pudo eliminar la foto de R2.',api_link:'No se pudo crear el enlace de subida a R2.',api_clean:'Falló la limpieza de R2.',api_webp:'Solo se aceptan fotos WebP.',api_folder:'Solo se pueden eliminar fotos de la carpeta products.',api_session:'La sesión de administrador no es válida.',api_bucket:'La URL de la foto no pertenece al bucket R2 configurado.'},
+ api_login:'Se requiere iniciar sesión como administrador.',api_only:'Solo acceso de administrador.',api_size:'La foto debe pesar menos de 8 MB.',api_cfg:'La configuración de Supabase/R2 está incompleta en Vercel (revisa R2_PUBLIC_URL).',api_del:'No se pudo eliminar la foto de R2.',api_link:'No se pudo crear el enlace de subida a R2.',api_clean:'Falló la limpieza de R2.',api_webp:'Solo se aceptan fotos WebP.',api_folder:'Solo se pueden eliminar fotos de la carpeta products.',api_session:'La sesión de administrador no es válida.',api_bucket:'La URL de la foto no pertenece al bucket R2 configurado.',failTitle:'No se pudo iniciar sesión',techDetail:'Detalle técnico',trouble:'¿Problemas para entrar? Ejecuta una revisión',diagTitle:'Revisión de inicio de sesión',diagRun:'Ejecutar revisión',showPw:'Mostrar contraseña',hidePw:'Ocultar contraseña',capsOn:'Bloq Mayús está activado.',why_invalid:'Supabase dice que este correo + contraseña no coinciden con ningún usuario (por seguridad nunca dice cuál de los dos está mal). Revisa: 1) que el usuario exista en Supabase → Authentication → Users con exactamente este correo; 2) pon una contraseña nueva allí (menú ⋯ → Send password recovery, o borra y vuelve a crear el usuario con Auto Confirm); 3) escribe la contraseña de Supabase, no la de Google ni la de Chrome — usa el ojo para ver lo que escribiste.',why_unconfirmed:'El correo aún no está confirmado. En Supabase → Authentication → Users, abre el usuario y confírmalo (o vuelve a crearlo con Auto Confirm User marcado).',why_rate:'Demasiados intentos. Espera 5–10 minutos y prueba una vez más.',why_banned:'Este usuario está bloqueado en Supabase → Authentication → Users. Desbloquéalo allí.',why_network:'Esta página no puede conectar con Supabase. Revisa tu internet. Si el internet va bien, el proyecto de Supabase puede estar en pausa (los proyectos gratuitos se pausan por inactividad — abre el panel de Supabase y pulsa Restore), o un bloqueador de anuncios/VPN lo bloquea.',why_apikey:'Supabase rechazó la clave de config.js. Copia otra vez la clave anon/publishable desde Supabase → Project Settings → API Keys y pégala en config.js.',why_unknown:'Error inesperado. Copia el detalle técnico de abajo y envíalo a tu desarrollador.',dg_cfg_ok:'config.js cargado — proyecto {ref}',dg_cfg_bad:'config.js falta o es incorrecto (URL o clave).',dg_cfg_hint:'Compara el nombre del proyecto de arriba con la URL de tu panel de Supabase. Deben ser idénticos.',dg_auth_ok:'El servicio de inicio de sesión de Supabase responde',dg_auth_status:'El servicio de inicio de sesión respondió con estado {status}',dg_net:'No se puede conectar con Supabase',dg_db_ok:'Base de datos accesible y las tablas existen',dg_db_tables:'Faltan las tablas — ejecuta SUPABASE-FULL-SETUP.sql en Supabase → SQL Editor.',dg_db_other:'La base de datos respondió con un error: ',dg_rpc_ok:'La función is_admin() existe',dg_rpc_missing:'La función is_admin() no existe — ejecuta SUPABASE-FULL-SETUP.sql.',dg_rpc_perm:'is_admin() existe (el permiso se comprobará tras iniciar sesión).',dg_email_bad:'El correo no parece válido.',dg_pw_empty:'Escribe tu correo y contraseña arriba para probar también el inicio de sesión.',dg_pw_space:'Tu contraseña empieza o termina con un espacio — quítalo.',dg_pw_short:'Tu contraseña es muy corta ({n} caracteres). Comprueba que la escribiste completa.',dg_signin_fail:'Inicio de sesión rechazado — código: {code} · estado: {status}',dg_signin_ok:'El inicio de sesión funciona ✓',dg_admin_yes:'Esta cuenta es administradora ✓ — abriendo el panel…',dg_admin_no:'La cuenta inicia sesión bien pero NO es administradora. Ejecuta SUPABASE-FULL-SETUP.sql (añade toulistorellc@gmail.com a public.admins).',dg_admin_err:'Falló la comprobación de administrador: ',notAdmin2:'Esta cuenta inicia sesión bien pero no está en la tabla de administradores. Ejecuta SUPABASE-FULL-SETUP.sql en Supabase → SQL Editor y vuelve a entrar.'},
 fr:{
  brand:'Touli Admin',store:'Gestion de la boutique',language:'Langue',signOut:'Se déconnecter',viewStore:'Voir la boutique',loading:'Chargement…',save:'Enregistrer',saving:'Enregistrement…',saved:'Enregistré ✓',add:'Ajouter',remove:'Supprimer',removing:'Suppression…',
  nav_dash:'Tableau de bord',nav_orders:'Commandes',nav_prod:'Produits',nav_car:'Livraison',nav_page:'Page',nav_space:'Stockage',
@@ -181,7 +192,7 @@ fr:{
  bannerTitle:'Titre de la page d’accueil',bannerSub:'Sous-titre',announce:'Annonce (bandeau en haut de la boutique)',announceHint:'Laissez vide pour masquer le bandeau d’annonce.',
  spaceDesc:'Les photos qui ne sont plus utilisées par aucun produit (anciennes photos, envois inachevés) peuvent être supprimées après vérification. Les photos de moins d’1 heure ne sont jamais touchées. La suppression n’a lieu que si vous appuyez sur le bouton et confirmez.',analyzing:'Analyse…',totalFiles:'Fichiers au total',inUse:'Utilisés',unused:'Inutilisés',deleteN:'Supprimer {n} fichiers inutilisés',confirmN:'Supprimer définitivement {n} fichiers ({size}) de R2 ? Action irréversible.',deletedN:'{n} fichiers supprimés · {size} libérés ✓',errPrefix:'Erreur : ',
  imgInvalid:'Choisissez une photo valide.',imgCompress:'La compression de la photo a échoué.',imgBig:'La photo est trop grande. Maximum 8 Mo après compression.',sessionEnd:'La session administrateur a expiré. Reconnectez-vous.',uploadPrep:'Impossible de préparer l’envoi vers Cloudflare R2.',uploadFail:'Échec de l’envoi vers Cloudflare R2 ({status}). Vérifiez le CORS du bucket R2.',imgRead:'La photo est illisible.',
- api_login:'Connexion administrateur requise.',api_only:'Accès réservé à l’administrateur.',api_size:'La photo doit faire moins de 8 Mo.',api_cfg:'La configuration Supabase/R2 est incomplète dans Vercel (vérifiez R2_PUBLIC_URL).',api_del:'Impossible de supprimer la photo de R2.',api_link:'Impossible de créer le lien d’envoi R2.',api_clean:'Le nettoyage de R2 a échoué.',api_webp:'Seules les photos WebP sont acceptées.',api_folder:'Seules les photos du dossier products peuvent être supprimées.',api_session:'La session administrateur n’est pas valide.',api_bucket:'L’URL de la photo ne vient pas du bucket R2 configuré.'},
+ api_login:'Connexion administrateur requise.',api_only:'Accès réservé à l’administrateur.',api_size:'La photo doit faire moins de 8 Mo.',api_cfg:'La configuration Supabase/R2 est incomplète dans Vercel (vérifiez R2_PUBLIC_URL).',api_del:'Impossible de supprimer la photo de R2.',api_link:'Impossible de créer le lien d’envoi R2.',api_clean:'Le nettoyage de R2 a échoué.',api_webp:'Seules les photos WebP sont acceptées.',api_folder:'Seules les photos du dossier products peuvent être supprimées.',api_session:'La session administrateur n’est pas valide.',api_bucket:'L’URL de la photo ne vient pas du bucket R2 configuré.',failTitle:'Connexion impossible',techDetail:'Détail technique',trouble:'Un problème de connexion ? Lancer une vérification',diagTitle:'Vérification de la connexion',diagRun:'Lancer la vérification',showPw:'Afficher le mot de passe',hidePw:'Masquer le mot de passe',capsOn:'Le verrouillage majuscules est activé.',why_invalid:'Supabase indique que ce couple e-mail + mot de passe ne correspond à aucun utilisateur (pour des raisons de sécurité, il ne dit jamais lequel des deux est faux). Vérifiez : 1) que l’utilisateur existe dans Supabase → Authentication → Users avec exactement cet e-mail ; 2) définissez-y un nouveau mot de passe (menu ⋯ → Send password recovery, ou supprimez puis recréez l’utilisateur avec Auto Confirm) ; 3) saisissez le mot de passe Supabase, pas celui de Google ou de Chrome — utilisez l’œil pour voir ce que vous avez tapé.',why_unconfirmed:'L’e-mail n’est pas encore confirmé. Dans Supabase → Authentication → Users, ouvrez l’utilisateur et confirmez-le (ou recréez-le avec Auto Confirm User coché).',why_rate:'Trop de tentatives. Attendez 5 à 10 minutes puis réessayez une fois.',why_banned:'Cet utilisateur est bloqué dans Supabase → Authentication → Users. Débloquez-le là-bas.',why_network:'Cette page ne peut pas joindre Supabase. Vérifiez votre connexion. Si elle fonctionne, le projet Supabase est peut-être en pause (les projets gratuits se mettent en pause après inactivité — ouvrez le tableau de bord Supabase et cliquez sur Restore), ou un bloqueur de publicité/VPN le bloque.',why_apikey:'Supabase a refusé la clé de config.js. Recopiez la clé anon/publishable depuis Supabase → Project Settings → API Keys et collez-la dans config.js.',why_unknown:'Erreur inattendue. Copiez le détail technique ci-dessous et envoyez-le à votre développeur.',dg_cfg_ok:'config.js chargé — projet {ref}',dg_cfg_bad:'config.js est absent ou incorrect (URL ou clé).',dg_cfg_hint:'Comparez le nom du projet ci-dessus avec l’URL de votre tableau de bord Supabase. Ils doivent être identiques.',dg_auth_ok:'Le service de connexion Supabase répond',dg_auth_status:'Le service de connexion a répondu avec le statut {status}',dg_net:'Impossible de joindre Supabase',dg_db_ok:'Base de données accessible et tables présentes',dg_db_tables:'Les tables sont absentes — exécutez SUPABASE-FULL-SETUP.sql dans Supabase → SQL Editor.',dg_db_other:'La base de données a répondu par une erreur : ',dg_rpc_ok:'La fonction is_admin() existe',dg_rpc_missing:'La fonction is_admin() n’existe pas — exécutez SUPABASE-FULL-SETUP.sql.',dg_rpc_perm:'is_admin() existe (la permission sera vérifiée après connexion).',dg_email_bad:'L’e-mail ne semble pas valide.',dg_pw_empty:'Saisissez votre e-mail et votre mot de passe ci-dessus pour tester aussi la connexion.',dg_pw_space:'Votre mot de passe commence ou finit par une espace — supprimez-la.',dg_pw_short:'Votre mot de passe est très court ({n} caractères). Vérifiez qu’il est complet.',dg_signin_fail:'Connexion refusée — code : {code} · statut : {status}',dg_signin_ok:'La connexion fonctionne ✓',dg_admin_yes:'Ce compte est administrateur ✓ — ouverture de l’admin…',dg_admin_no:'Le compte se connecte bien mais n’est PAS administrateur. Exécutez SUPABASE-FULL-SETUP.sql (il ajoute toulistorellc@gmail.com à public.admins).',dg_admin_err:'La vérification administrateur a échoué : ',notAdmin2:'Ce compte se connecte bien mais n’est pas dans la table des administrateurs. Exécutez SUPABASE-FULL-SETUP.sql dans Supabase → SQL Editor, puis reconnectez-vous.'},
 ht:{
  brand:'Touli Admin',store:'Jesyon boutik la',language:'Lang',signOut:'Soti',viewStore:'Gade boutik la',loading:'Ap chaje…',save:'Sove',saving:'Ap sove…',saved:'Sove ✓',add:'Ajoute',remove:'Efase',removing:'Ap efase…',
  nav_dash:'Tablo',nav_orders:'Kòmand',nav_prod:'Pwodwi',nav_car:'Livrezon',nav_page:'Paj',nav_space:'Espas',
@@ -205,7 +216,7 @@ ht:{
  bannerTitle:'Gwo tit paj dakèy',bannerSub:'Sou-tit',announce:'Anons (ba anwo sit la)',announceHint:'Kite l vid pou kache ba anons lan.',
  spaceDesc:'Foto ki pa nan okenn pwodwi ankò (ansyen foto, upload ki pa fini) ka efase apre verifikasyon. Foto ki gen mwens pase 1 è pa janm touche. Efasman fèt sèlman lè ou peze bouton an epi konfime.',analyzing:'Ap analize…',totalFiles:'Fichye total',inUse:'Ap itilize',unused:'Pa itilize',deleteN:'Efase {n} fichye ki pa itilize',confirmN:'Efase {n} fichye ({size}) nèt nan R2? Sa pa ka anile.',deletedN:'Efase {n} fichye · {size} libere ✓',errPrefix:'Erè: ',
  imgInvalid:'Chwazi yon foto valab.',imgCompress:'Konpresyon foto a echwe.',imgBig:'Foto a twò gwo. Maksimòm lan se 8 MB apre konpresyon.',sessionEnd:'Sesyon admin lan fini. Rekonekte.',uploadPrep:'Pa kapab prepare upload Cloudflare R2.',uploadFail:'Upload Cloudflare R2 echwe ({status}). Verifye CORS bucket R2 la.',imgRead:'Foto a pa ka li.',
- api_login:'Admin login nesesè.',api_only:'Aksè admin sèlman.',api_size:'Foto a dwe pi piti pase 8 MB.',api_cfg:'Konfigirasyon Supabase/R2 la pa konplè nan Vercel (verifye R2_PUBLIC_URL).',api_del:'Pa kapab efase foto a nan R2.',api_link:'Pa kapab kreye lyen upload R2 la.',api_clean:'Pa kapab netwaye R2.',api_webp:'Se foto WebP sèlman ki aksepte.',api_folder:'Se foto ki nan folder products la sèlman Admin ka efase.',api_session:'Sesyon admin lan pa valab.',api_bucket:'URL foto a pa soti nan bucket R2 ki konfigire a.'}
+ api_login:'Admin login nesesè.',api_only:'Aksè admin sèlman.',api_size:'Foto a dwe pi piti pase 8 MB.',api_cfg:'Konfigirasyon Supabase/R2 la pa konplè nan Vercel (verifye R2_PUBLIC_URL).',api_del:'Pa kapab efase foto a nan R2.',api_link:'Pa kapab kreye lyen upload R2 la.',api_clean:'Pa kapab netwaye R2.',api_webp:'Se foto WebP sèlman ki aksepte.',api_folder:'Se foto ki nan folder products la sèlman Admin ka efase.',api_session:'Sesyon admin lan pa valab.',api_bucket:'URL foto a pa soti nan bucket R2 ki konfigire a.',failTitle:'Koneksyon an echwe',techDetail:'Detay teknik',trouble:'Gen pwoblèm pou konekte? Fè yon verifikasyon',diagTitle:'Verifikasyon koneksyon',diagRun:'Fè verifikasyon an',showPw:'Montre modpas la',hidePw:'Kache modpas la',capsOn:'Caps Lock limen.',why_invalid:'Supabase di konbinezon imèl + modpas sa a pa koresponn ak okenn itilizatè (pou sekirite, li pa janm di kilès nan de yo ki move). Verifye: 1) itilizatè a egziste nan Supabase → Authentication → Users ak egzakteman imèl sa a; 2) mete yon nouvo modpas la (menu ⋯ → Send password recovery, oswa efase epi kreye itilizatè a ankò ak Auto Confirm); 3) tape modpas Supabase la, pa sa Google oswa Chrome sove a — itilize je a pou wè sa ou tape.',why_unconfirmed:'Imèl la poko konfime. Nan Supabase → Authentication → Users, louvri itilizatè a epi konfime l (oswa kreye l ankò ak Auto Confirm User make).',why_rate:'Twòp esè. Tann 5 a 10 minit epi eseye yon sèl fwa ankò.',why_banned:'Itilizatè sa a bloke nan Supabase → Authentication → Users. Debloke l la.',why_network:'Paj sa a pa ka rive jwenn Supabase. Verifye entènèt ou. Si entènèt la bon, pwojè Supabase a ka an poz (pwojè gratis yo fè poz lè pa gen aktivite — louvri dashboard Supabase epi peze Restore), oswa yon blokè piblisite/VPN ap bloke l.',why_apikey:'Supabase refize kle ki nan config.js la. Kopye anon/publishable key la ankò nan Supabase → Project Settings → API Keys epi kole l nan config.js.',why_unknown:'Erè ki pa prevwa. Kopye detay teknik ki anba a epi voye l bay devlopè ou.',dg_cfg_ok:'config.js chaje — pwojè {ref}',dg_cfg_bad:'config.js manke oswa pa bon (URL oswa kle).',dg_cfg_hint:'Konpare non pwojè ki anlè a ak URL dashboard Supabase ou. Yo dwe menm.',dg_auth_ok:'Sèvis koneksyon Supabase la reponn',dg_auth_status:'Sèvis koneksyon an reponn ak estati {status}',dg_net:'Pa ka rive jwenn Supabase menm',dg_db_ok:'Baz done a aksesib epi tab yo egziste',dg_db_tables:'Tab yo manke — kouri SUPABASE-FULL-SETUP.sql nan Supabase → SQL Editor.',dg_db_other:'Baz done a reponn ak yon erè: ',dg_rpc_ok:'Fonksyon is_admin() egziste',dg_rpc_missing:'Fonksyon is_admin() pa egziste — kouri SUPABASE-FULL-SETUP.sql.',dg_rpc_perm:'is_admin() egziste (n ap verifye pèmisyon an apre koneksyon).',dg_email_bad:'Imèl la pa sanble valab.',dg_pw_empty:'Tape imèl ak modpas ou anlè a pou teste koneksyon an tou.',dg_pw_space:'Modpas ou kòmanse oswa fini ak yon espas — retire l.',dg_pw_short:'Modpas ou a trè kout ({n} karaktè). Verifye ou tape l nèt.',dg_signin_fail:'Koneksyon an refize — kòd: {code} · estati: {status}',dg_signin_ok:'Koneksyon an mache ✓',dg_admin_yes:'Kont sa a se admin ✓ — ap louvri admin lan…',dg_admin_no:'Kont lan konekte byen men li PA admin. Kouri SUPABASE-FULL-SETUP.sql (li ajoute toulistorellc@gmail.com nan public.admins).',dg_admin_err:'Verifikasyon admin echwe: ',notAdmin2:'Kont sa a konekte byen men li pa nan tab admin yo. Kouri SUPABASE-FULL-SETUP.sql nan Supabase → SQL Editor, epi konekte ankò.'}
 };
 const CATN={Rings:{en:'Rings',es:'Anillos',fr:'Bagues',ht:'Bag'},Drinkware:{en:'Drinkware',es:'Bebidas',fr:'Boissons',ht:'Veso bwè'},Apparel:{en:'Apparel',es:'Ropa',fr:'Vêtements',ht:'Rad'},Prints:{en:'Prints',es:'Impresiones',fr:'Impressions',ht:'Enprime'},Accessories:{en:'Accessories',es:'Accesorios',fr:'Accessoires',ht:'Akseswa'},Bags:{en:'Bags',es:'Bolsas',fr:'Sacs',ht:'Sak'}};
 const CATS=Object.keys(CATN);
@@ -271,25 +282,80 @@ async function bioCheck(){
 
 /* ---------- Screens before login ---------- */
 function configScreen(){screen={name:'config'};
-  app.innerHTML=`<div class="langpick">${langSelect('lg')}</div><div class="center"><div class="box"><div class="logo">${ico('key')}</div><h1>${t('cfgTitle')}</h1><p class="mu">${esc(t('cfg1'))}</p><p class="mu">${esc(t('cfg2'))}</p></div></div>`;bindLang('lg')}
+  app.innerHTML=`<div class="langpick">${langSelect('lg')}</div><div class="center"><div class="box"><div class="logo">⚙️</div><h1>${t('cfgTitle')}</h1><p class="mu">${esc(t('cfg1'))}</p><p class="mu">${esc(t('cfg2'))}</p></div></div>`;bindLang('lg')}
 function lockScreen(){screen={name:'lock'};
-  app.innerHTML=`<div class="langpick">${langSelect('lg')}</div><div class="center"><div class="box"><div class="logo">${ico('face')}</div><h1>${t('brand')}</h1><p class="mu">${esc(t('lockText'))}</p>
+  app.innerHTML=`<div class="langpick">${langSelect('lg')}</div><div class="center"><div class="box"><div class="logo">🔒</div><h1>${t('brand')}</h1><p class="mu">${esc(t('lockText'))}</p>
   <button class="btn" id="unl">${t('bioUnlock')}</button><button class="btn g" id="pwlogin">${t('usePassword')}</button></div></div>`;bindLang('lg');
   $('unl').onclick=async()=>{const b=$('unl');b.disabled=true;b.textContent=t('verifying');if(await bioCheck())start();else{toast(t('bioFailed'));b.disabled=false;b.textContent=t('bioUnlock')}};
   $('pwlogin').onclick=async()=>{await sb.auth.signOut();localStorage.removeItem('bioId');loginScreen()}}
+/* ---- find out WHY a sign-in fails ---- */
+function whyError(e){const m=String(e&&e.message||''),c=(e&&e.code)||'',st=e&&e.status;
+  if(c==='invalid_credentials'||/Invalid login credentials/i.test(m))return 'why_invalid';
+  if(c==='email_not_confirmed'||/not confirmed/i.test(m))return 'why_unconfirmed';
+  if(st===429||c==='over_request_rate_limit'||/rate limit|too many/i.test(m))return 'why_rate';
+  if(c==='user_banned'||/banned/i.test(m))return 'why_banned';
+  if(/api key|apikey/i.test(m)||st===401)return 'why_apikey';
+  if(!st||/fetch|network|load failed/i.test(m))return 'why_network';
+  return 'why_unknown'}
+const techLine=e=>[(e&&e.code)?'code='+e.code:'',(e&&e.status)?'status='+e.status:'status=none',(e&&e.message)?'message="'+e.message+'"':''].filter(Boolean).join(' · ');
+function showErr(e){const el=$('err');if(!el)return;
+  el.innerHTML=`<div class="errbox"><b>${esc(t('failTitle'))}</b><span>${esc(t(whyError(e)))}</span><small class="mu">${esc(t('techDetail'))}</small><code>${esc(techLine(e))}</code><button class="linkbtn" id="rd" type="button">${esc(t('diagRun'))}</button></div>`;
+  $('rd').onclick=()=>diagnose()}
+async function diagnose(){
+  const box=$('diag');if(!box)return;
+  const email=($('em')?.value||'').trim(),password=$('pw')?.value||'';
+  box.innerHTML=`<div class="diag"><b>${esc(t('diagTitle'))}</b><div id="dl" style="display:grid;gap:8px"></div></div>`;
+  const L=$('dl'),add=(ok,txt,hint)=>L.insertAdjacentHTML('beforeend',`<div class="dg ${ok===true?'ok':ok===false?'bad':'warn'}"><span>${ok===true?'✓':ok===false?'✗':'!'}</span><div>${esc(txt)}${hint?`<small>${esc(hint)}</small>`:''}</div></div>`);
+  const ref=SUPA_URL.replace(/^https?:\/\//,'').split('.')[0];
+  add(CONFIG_OK,CONFIG_OK?t('dg_cfg_ok',{ref}):t('dg_cfg_bad'),CONFIG_OK?t('dg_cfg_hint'):'');
+  if(!CONFIG_OK)return;
+  const H={apikey:SUPA_KEY};
+  try{const r=await fetch(SUPA_URL+'/auth/v1/health',{headers:H});
+    add(r.ok,r.ok?t('dg_auth_ok'):t('dg_auth_status',{status:r.status}),r.ok?'':(r.status===401||r.status===403?t('why_apikey'):''));
+    if(!r.ok&&(r.status===401||r.status===403))return;
+  }catch(e){add(false,t('dg_net'),t('why_network'));return}
+  try{const r=await fetch(SUPA_URL+'/rest/v1/settings?select=key&limit=1',{headers:H});
+    if(r.ok)add(true,t('dg_db_ok'));
+    else{const j=await r.json().catch(()=>({}));
+      if(r.status===401)add(false,t('dg_db_other')+r.status,t('why_apikey'));
+      else if(r.status===404||['PGRST205','42P01'].includes(j.code))add(false,t('dg_db_tables'));
+      else add(false,t('dg_db_other')+(j.message||r.status))}
+  }catch(e){add(false,t('dg_net'))}
+  try{const r=await fetch(SUPA_URL+'/rest/v1/rpc/is_admin',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:'{}'});
+    if(r.ok)add(true,t('dg_rpc_ok'));else if(r.status===404)add(false,t('dg_rpc_missing'));else add(null,t('dg_rpc_perm'))}
+  catch(e){add(false,t('dg_net'))}
+  if(!email||!password){add(null,t('dg_pw_empty'));return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))add(false,t('dg_email_bad'));
+  if(password!==password.trim())add(null,t('dg_pw_space'));
+  if(password.length<8)add(null,t('dg_pw_short',{n:password.length}));
+  const{error}=await sb.auth.signInWithPassword({email,password});
+  if(error){add(false,t('dg_signin_fail',{code:error.code||'—',status:error.status||'—'}),t(whyError(error)));return}
+  add(true,t('dg_signin_ok'));
+  const{data:ok,error:ae}=await sb.rpc('is_admin');
+  if(ae){add(false,t('dg_admin_err')+ae.message);return}
+  if(ok===true){add(true,t('dg_admin_yes'));localStorage.setItem('adminEmail',email);setTimeout(start,900)}
+  else{add(false,t('dg_admin_no'));await sb.auth.signOut()}}
+
 function loginScreen(msg,detail){screen={name:'login',msg,detail};
   const note=msg?(t(msg)+(detail||'')):t('loginSub');
-  app.innerHTML=`<div class="langpick">${langSelect('lg')}</div><div class="center"><div class="box"><div class="logo">${ico('bag')}</div><h1>${t('brand')}</h1><p class="mu" id="note">${esc(note)}</p>
-  <input id="em" type="email" placeholder="${esc(t('adminEmail'))}" autocomplete="username" value="${esc(localStorage.getItem('adminEmail')||'')}">
-  <input id="pw" type="password" placeholder="${esc(t('supaPassword'))}" autocomplete="current-password">
+  app.innerHTML=`<div class="langpick">${langSelect('lg')}</div><div class="center"><div class="box"><div class="logo">🛍️</div><h1>${t('brand')}</h1><p class="mu" id="note">${esc(note)}</p>
+  <input id="em" type="email" placeholder="${esc(t('adminEmail'))}" autocomplete="username" autocapitalize="none" value="${esc(localStorage.getItem('adminEmail')||'')}">
+  <div class="pwwrap"><input id="pw" type="password" placeholder="${esc(t('supaPassword'))}" autocomplete="current-password"><button class="eye" id="eye" type="button" aria-label="${esc(t('showPw'))}">${ico('eye')}</button></div>
+  <div class="caps" id="caps">${esc(t('capsOn'))}</div>
+  <div id="err"></div>
   <button class="btn" id="go">${t('signIn')}</button>
   <button class="btn g" id="forgot">${t('forgot')}</button>
+  <button class="linkbtn" id="trouble" type="button">${esc(t('trouble'))}</button>
+  <div id="diag"></div>
   <p class="mu">${esc(t('bioHint'))}</p></div></div>`;bindLang('lg');
-  const submit=async()=>{const email=$('em').value.trim(),password=$('pw').value;
+  $('eye').onclick=()=>{const pw=$('pw'),show=pw.type==='password';pw.type=show?'text':'password';$('eye').setAttribute('aria-label',t(show?'hidePw':'showPw'));$('eye').style.color=show?'var(--ac2)':''};
+  $('pw').addEventListener('keyup',e=>{$('caps').style.display=(e.getModifierState&&e.getModifierState('CapsLock'))?'block':'none'});
+  $('trouble').onclick=()=>diagnose();
+  const submit=async()=>{const email=$('em').value.trim(),password=$('pw').value;$('err').innerHTML='';
     if(!email||!password)return toast(t('enterBoth'));
     const b=$('go');b.disabled=true;b.textContent=t('signingIn');
-    const{error}=await sb.auth.signInWithPassword({email,password});
-    if(error){toast(error.message==='Invalid login credentials'?t('invalidLogin'):error.message);b.disabled=false;b.textContent=t('signIn')}
+    let res;try{res=await sb.auth.signInWithPassword({email,password})}catch(ex){res={error:{message:String(ex&&ex.message||ex)}}}
+    if(res.error){console.warn('Sign-in error',res.error);showErr(res.error);b.disabled=false;b.textContent=t('signIn')}
     else{localStorage.setItem('adminEmail',email);start()}};
   $('go').onclick=submit;$('pw').onkeydown=e=>{if(e.key==='Enter')submit()};
   $('forgot').onclick=async()=>{const email=$('em').value.trim();if(!email)return toast(t('enterEmail'));
@@ -297,7 +363,7 @@ function loginScreen(msg,detail){screen={name:'login',msg,detail};
     const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
     toast(error?error.message:t('resetSent'));b.disabled=false;b.textContent=t('forgot')}}
 function recoveryScreen(){screen={name:'recovery'};
-  app.innerHTML=`<div class="langpick">${langSelect('lg')}</div><div class="center"><div class="box"><div class="logo">${ico('key')}</div><h1>${t('newPwTitle')}</h1><p class="mu">${esc(t('newPwSub'))}</p>
+  app.innerHTML=`<div class="langpick">${langSelect('lg')}</div><div class="center"><div class="box"><div class="logo">🔑</div><h1>${t('newPwTitle')}</h1><p class="mu">${esc(t('newPwSub'))}</p>
   <input id="np" type="password" placeholder="${esc(t('newPw'))}" autocomplete="new-password"><button class="btn" id="sp">${t('savePw')}</button></div></div>`;bindLang('lg');
   $('sp').onclick=async()=>{const p=$('np').value;if(p.length<8)return toast(t('pwShort'));const b=$('sp');b.disabled=true;
     const{error}=await sb.auth.updateUser({password:p});
@@ -308,7 +374,7 @@ async function start(){
   const{data:{session}}=await sb.auth.getSession();if(!session)return loginScreen();
   const{data:ok,error:adminCheckError}=await sb.rpc('is_admin');
   if(adminCheckError)return loginScreen('adminFail',adminCheckError.message);
-  if(ok!==true){await sb.auth.signOut();return loginScreen('notAdmin')}
+  if(ok!==true){await sb.auth.signOut();return loginScreen('notAdmin2')}
   const{data,error:carrierError}=await sb.from('carriers').select('*').order('name');
   if(carrierError&&carrierError.code!=='42P01')console.warn('Carriers table:',carrierError.message);
   carriers=data||[];
@@ -322,10 +388,10 @@ function render(){screen={name:'app'};
   const dot=k=>k==='orders'&&newOrders?`<span class="dot">${newOrders}</span>`:'';
   const bio=localStorage.getItem('bioId')?'':`<button class="btn g sm" id="bio">${ico('face')}${t('bioEnable')}</button>`;
   app.innerHTML=`<div class="shell">
-  <aside class="side"><div class="brand"><div class="mark">${ico('bag')}</div><div><b>${t('brand')}</b><small>${t('store')}</small></div></div>
+  <aside class="side"><div class="brand"><div class="mark">🛍️</div><div><b>${t('brand')}</b><small>${t('store')}</small></div></div>
    <nav class="nav">${TABS.map(k=>`<button data-t="${k}" class="${tab===k?'on':''}">${ico(k)}<span>${t('nav_'+k)}</span>${badge(k)}</button>`).join('')}</nav>
    <div class="sidefoot">${langSelect('lg')}${bio}<a class="btn g sm" href="/" target="_blank" rel="noopener" style="text-decoration:none">${ico('store')}${t('viewStore')}</a><button class="btn g sm" id="so">${ico('out')}${t('signOut')}</button></div></aside>
-  <div class="content"><div class="topbar"><div class="brand"><div class="mark">${ico('bag')}</div><div><b>${t('brand')}</b></div></div>${langSelect('lg2')}<button class="btn g" id="so2" aria-label="${esc(t('signOut'))}">${ico('out')}</button></div>
+  <div class="content"><div class="topbar"><div class="brand"><div class="mark">🛍️</div><div><b>${t('brand')}</b></div></div>${langSelect('lg2')}<button class="btn g" id="so2" aria-label="${esc(t('signOut'))}">${ico('out')}</button></div>
    <main id="m"></main></div></div>
   <nav class="bottomnav">${TABS.map(k=>`<button data-t="${k}" class="${tab===k?'on':''}">${ico(k)}<span>${t('nav_'+k)}</span>${dot(k)}</button>`).join('')}</nav>`;
   bindLang('lg');bindLang('lg2');
