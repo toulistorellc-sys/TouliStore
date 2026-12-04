@@ -617,9 +617,9 @@ function pgProduct(id){let p=products.find(x=>x.id===id);if(!p)return pgHome();s
  let rv=reviews[id]||[],avg=rate(id);
  let similar=products.filter(x=>x.id!==id).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)).slice(0,4);
  $('app').innerHTML=`<div class="wrap"><div class="crumbs"><a href="#/">${t('home')}</a> › <a href="#/shop?cat=${p.cat}">${p.cat}</a> › ${esc(p.name)}</div>
- <div class="pp"><div class="gal"><div id="gview"></div><div class="thumbs" id="thumbs"></div></div>
- <div class="pi"><h1>${esc(p.name)}</h1><div class="ratingrow">${rv.length?`<span class="stars">${stars(avg)}</span> <a href="#rev">${rv.length} ${t('reviews').toLowerCase()}</a>`:`<span class="muted">${t('noRev').split('.')[0]}.</span>`}</div>
- <div class="big" id="pprice"></div><p class="muted">${esc(p.desc)}</p><span class="pill">${ic('gift')} ${t('bonusL')}: ${esc(p.bonus)}</span>
+ <div class="pp"><div class="gal"><div id="gview" data-pf="photos"></div><div class="thumbs" id="thumbs"></div></div>
+ <div class="pi"><h1 data-pf="name">${esc(p.name)}</h1><div class="ratingrow">${rv.length?`<span class="stars">${stars(avg)}</span> <a href="#rev">${rv.length} ${t('reviews').toLowerCase()}</a>`:`<span class="muted">${t('noRev').split('.')[0]}.</span>`}</div>
+ <div class="big" id="pprice" data-pf="price"></div><p class="muted" data-pf="descr">${esc(p.desc)}</p><span class="pill">${ic('gift')} ${t('bonusL')}: <span data-pf="bonus">${esc(p.bonus)}</span></span>
  ${p.colors.length?`<div class="opt"><label>${p.colorLabel||t('color')}: <span id="clbl"></span></label><div class="sw">${p.colors.map(c=>`<button type="button" title="${CL[c][0]}" style="background:${CL[c][1]}" data-c="${c}" onclick="pick('color','${c}')"></button>`).join('')}</div></div>`:''}
  ${p.models?`<div class="opt"><label>${t('model')}</label><div class="chips brand"><button type="button" data-b="iphone" onclick="setBrand('iphone')">iPhone</button><button type="button" data-b="android" onclick="setBrand('android')">Android</button></div><select class="field" id="msel" style="margin-top:10px" onchange="draft.model=this.value;drawPrev()"></select></div>`:''}
  ${p.sizes?`<div class="opt"><label>${p.sizeLabel||t('size')}</label><div class="chips">${p.sizes.map((s,i)=>`<button type="button" data-s="${i}" onclick="pick('size',${i})">${s[0]}${s[1]?` <span class="small">+${money(s[1])}</span>`:''}</button>`).join('')}</div></div>`:''}
@@ -998,7 +998,35 @@ if(new URLSearchParams(location.search).has('preview')){addEventListener('messag
   p.gallery=Array.isArray(r.images)?r.images.filter(u=>typeof u==='string'&&/^https?:\/\//.test(u)):[];
   p.noPhoto=r.allow_photo===false;p.noText=r.allow_text===false;p.photoLabel=r.photo_label||'';p.textLabel=r.text_label||''}
  try{applyCfg(p,r.config)}catch(x){console.warn(x)}
- if(!/^#\/checkout/.test(location.hash))route()})}
+ if(!/^#\/checkout/.test(location.hash)&&!(document.activeElement&&document.activeElement.isContentEditable))route()})}
+
+/* ===== click-to-edit a PRODUCT inside the admin preview (?preview=1&pedit=1) ===== */
+if(new URLSearchParams(location.search).get('pedit')==='1'){(function(){
+ const st=document.createElement('style');st.textContent=`[data-pf]{cursor:pointer;border-radius:6px;transition:outline-color .15s}
+ [data-pf]:hover{outline:2px dashed #ff7900;outline-offset:4px}
+ [data-pf][contenteditable=true]{outline:2px solid #ff7900!important;outline-offset:4px;background:#fff8f0;cursor:text}
+ #pfTip{position:fixed;z-index:99999;pointer-events:none;background:#111a2e;color:#fff;font:600 12px/1.2 system-ui,sans-serif;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .12s;white-space:nowrap}`;
+ document.head.appendChild(st);
+ const tip=document.createElement('div');tip.id='pfTip';document.body.appendChild(tip);
+ const LBL={fr:{name:'✏ Modifier le nom',descr:'✏ Modifier la description',bonus:'✏ Modifier le bonus',price:'💲 Modifier le prix',photos:'📷 Changer les photos'},es:{name:'✏ Editar el nombre',descr:'✏ Editar la descripción',bonus:'✏ Editar el bono',price:'💲 Editar el precio',photos:'📷 Cambiar fotos'},en:{name:'✏ Edit name',descr:'✏ Edit description',bonus:'✏ Edit bonus',price:'💲 Edit price',photos:'📷 Change photos'}};
+ const lb=f=>{const L=LBL[(window.__adminLang||document.documentElement.lang||'en').slice(0,2)]||LBL.en;return L[f]||''};
+ const pid=()=>{const m=location.hash.match(/#\/product\/(\d+)/);return m?+m[1]:0};
+ const send=m=>parent.postMessage(Object.assign({id:pid()},m),location.origin);
+ const TEXT=['name','descr','bonus'];
+ document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.closest('[data-pf]');if(!el||el.isContentEditable){tip.style.opacity=0;return}tip.textContent=lb(el.dataset.pf);tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-6)+'px';tip.style.top=(e.clientY+16)+'px';tip.style.opacity=1});
+ document.addEventListener('click',e=>{const el=e.target.closest('[data-pf]');if(!el)return;const f=el.dataset.pf;
+  if(el.isContentEditable)return;e.preventDefault();e.stopPropagation();tip.style.opacity=0;
+  if(!TEXT.includes(f)){send({type:'touli-pfocus',field:f});return}
+  el.contentEditable='true';el.focus();
+  const r=document.createRange();r.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+  const max={name:120,bonus:80,descr:2000}[f];
+  const push=()=>{let v=String(el.innerText??el.textContent).replace(/\s+\n/g,'\n');if(f!=='descr')v=v.replace(/\s+/g,' ');send({type:'touli-pedit',field:f,value:v.slice(0,max).trim()})};
+  const done=()=>{el.contentEditable='false';el.removeEventListener('input',push);push()};
+  el.addEventListener('input',push);
+  el.addEventListener('keydown',k=>{if(k.key==='Escape'||(k.key==='Enter'&&(f!=='descr'||k.metaKey||k.ctrlKey))){k.preventDefault();el.blur()}});
+  el.addEventListener('blur',done,{once:true})},true);
+ addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='touli-admin-lang')window.__adminLang=e.data.lang});
+})()}
 
 /* ===== click-to-edit inside the admin preview (?preview=1&edit=1) ===== */
 if(new URLSearchParams(location.search).get('edit')==='1'){(function(){
