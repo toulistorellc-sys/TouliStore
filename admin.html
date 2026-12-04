@@ -428,7 +428,7 @@ const t=(k,v)=>{let s=(I18N[lang]&&I18N[lang][k])??I18N.en[k]??k;if(v)for(const 
 const apiErr=(m,fallback)=>{m=String(m||'');const k=API_MAP[m];return k?t(k):(m||fallback)};
 const catName=c=>(CATN[c]&&CATN[c][lang])||c;
 const langSelect=id=>`<select id="${id}" aria-label="${esc(t('language'))}">${Object.entries(LANGS).map(([k,n])=>`<option value="${k}" ${k===lang?'selected':''}>${n}</option>`).join('')}</select>`;
-function bindLang(id){const el=$(id);if(el)el.onchange=()=>{lang=el.value;try{localStorage.setItem('adminLang',lang)}catch(e){}document.documentElement.lang=lang;redraw()}}
+function bindLang(id){const el=$(id);if(el)el.onchange=()=>{lang=el.value;try{UNDO.paint&&UNDO.paint()}catch(e){}try{localStorage.setItem('adminLang',lang)}catch(e){}document.documentElement.lang=lang;redraw()}}
 
 /* ---------- Supabase ---------- */
 const SUPA_URL=String(window.TOULI_CONFIG?.supabaseUrl||'').trim();
@@ -440,11 +440,22 @@ const $=id=>document.getElementById(id),app=$('app');
 const UNDO=(()=>{
   const PK={products:'id',orders:'id',carriers:'id',settings:'key',messages:'id',claims:'id',product_sources:'product_id'};
   const FILT=['eq','neq','gt','gte','lt','lte','like','ilike','is','in','match','not','or','filter','contains','containedBy','overlaps'];
+  const U={
+   en:{undo:'Undo',redo:'Redo',nothingU:'Nothing to undo',nothingR:'Nothing to redo',undone:'Undone',redone:'Redone',err:'Error',
+       op:{update:'Edited',upsert:'Saved',insert:'Added',delete:'Deleted'},
+       tb:{products:'product',orders:'order',carriers:'carrier',settings:'setting',messages:'message',claims:'claim',product_sources:'supplier info'}},
+   fr:{undo:'Annuler',redo:'Rétablir',nothingU:'Rien à annuler',nothingR:'Rien à rétablir',undone:'Annulé',redone:'Rétabli',err:'Erreur',
+       op:{update:'Modifié',upsert:'Enregistré',insert:'Ajouté',delete:'Supprimé'},
+       tb:{products:'produit',orders:'commande',carriers:'transporteur',settings:'réglage',messages:'message',claims:'réclamation',product_sources:'infos fournisseur'}},
+   es:{undo:'Deshacer',redo:'Rehacer',nothingU:'Nada que deshacer',nothingR:'Nada que rehacer',undone:'Deshecho',redone:'Rehecho',err:'Error',
+       op:{update:'Editado',upsert:'Guardado',insert:'Añadido',delete:'Eliminado'},
+       tb:{products:'producto',orders:'pedido',carriers:'transportista',settings:'ajuste',messages:'mensaje',claims:'reclamación',product_sources:'datos del proveedor'}}};
+  const L=()=>{let l='en';try{l=lang}catch(e){}return U[l]||U.en};
   const undoStack=[],redoStack=[],MAX=40;
   let busy=false;
   if(!sb)return{};
   const rawFrom=sb.from.bind(sb);
-  const label=(op,table,n)=>({update:'Modifye',upsert:'Sove',insert:'Ajoute',delete:'Efase'}[op]||op)+' · '+table+(n>1?' ('+n+')':'');
+  const label=(op,table,n)=>{const d=L();return(d.op[op]||op)+' · '+(d.tb[table]||table)+(n>1?' ('+n+')':'')};
   const clean=r=>JSON.parse(JSON.stringify(r));
   async function selectByPk(table,pk,ids){
     if(!ids.length)return[];
@@ -492,7 +503,7 @@ const UNDO=(()=>{
             const after=await selectByPk(table,pk,ids);
             entry={undo:()=>restore(table,pk,clean(before)),redo:()=>restore(table,pk,clean(after))}}
           else entry={undo:()=>restore(table,pk,clean(before)),redo:()=>removeRows(table,pk,ids)};
-          entry.label=label(op,table,before.length)}
+          entry.parts=[op,table,before.length]}
         else if(op==='upsert'){
           const arr=[].concat(payload).filter(Boolean);
           const ids=arr.map(x=>x[pk]).filter(x=>x!==undefined&&x!==null);
@@ -500,7 +511,7 @@ const UNDO=(()=>{
           const had=new Set(before.map(r=>String(r[pk])));
           const newIds=ids.filter(i=>!had.has(String(i)));
           const after=await selectByPk(table,pk,ids);
-          entry={label:label(op,table,ids.length),
+          entry={parts:[op,table,ids.length],
             undo:async()=>{if(before.length)await restore(table,pk,clean(before));if(newIds.length)await removeRows(table,pk,newIds)},
             redo:()=>restore(table,pk,clean(after))}}
         else if(op==='insert'){
@@ -512,7 +523,7 @@ const UNDO=(()=>{
           if(!rows.length)return result;
           const ids=rows.map(r=>r[pk]).filter(x=>x!==undefined);
           if(!ids.length)return result;
-          entry={label:label(op,table,ids.length),
+          entry={parts:[op,table,ids.length],
             undo:()=>removeRows(table,pk,ids),
             redo:()=>restore(table,pk,clean(rows))}}
         if(entry){push(entry)}
@@ -528,22 +539,23 @@ const UNDO=(()=>{
         return(...args)=>wrapBuilder(table,prop,args[0],v.apply(t,args));
       return typeof v==='function'?v.bind(t):v}})};
 
+  const lbl=e=>label(...e.parts);
   function push(e){undoStack.push(e);if(undoStack.length>MAX)undoStack.shift();redoStack.length=0;paint();
-    notify(e.label)}
+    notify(lbl(e))}
   function notify(msg){
     const el=document.getElementById('t');if(!el)return;
     clearTimeout(window.__undoToast);
     el.innerHTML='';el.append(msg+' ');
-    const b=document.createElement('button');b.type='button';b.textContent='↶ Defèt';
+    const b=document.createElement('button');b.type='button';b.textContent='↶ '+L().undo;
     b.style.cssText='margin-left:8px;border:0;background:#111;color:#fff;border-radius:99px;padding:4px 12px;font-weight:700;cursor:pointer';
     b.onclick=()=>undo();el.append(b);el.style.display='block';
     window.__undoToast=setTimeout(()=>{el.style.display='none'},6000)}
   async function step(from,to,word){
-    if(busy)return;const e=from.pop();
-    if(!e)return flash('Pa gen anyen pou '+word);
+    if(busy)return;const e=from.pop();const isU=word==='defèt';
+    if(!e)return flash(isU?L().nothingU:L().nothingR);
     busy=true;
-    try{await(word==='defèt'?e.undo():e.redo());to.push(e);flash((word==='defèt'?'↶ Defèt: ':'↷ Refè: ')+e.label);refresh()}
-    catch(err){from.push(e);flash('Erè: '+(err.message||err))}
+    try{await(isU?e.undo():e.redo());to.push(e);flash((isU?'↶ '+L().undone:'↷ '+L().redone)+': '+lbl(e));refresh()}
+    catch(err){from.push(e);flash(L().err+': '+(err.message||err))}
     busy=false;paint()}
   const undo=()=>step(undoStack,redoStack,'defèt');
   const redo=()=>step(redoStack,undoStack,'refè');
@@ -556,9 +568,10 @@ const UNDO=(()=>{
     let box=document.getElementById('undobar');
     if(!box){box=document.createElement('div');box.id='undobar';
       box.style.cssText='position:fixed;right:14px;bottom:86px;z-index:98;display:none;gap:6px';
-      box.innerHTML='<button type="button" id="ubU" title="Ctrl+Z" style="border:0;border-radius:99px;padding:10px 14px;background:#111;color:#fff;font-weight:700;box-shadow:0 4px 16px #0005;cursor:pointer">↶ Defèt</button><button type="button" id="ubR" title="Ctrl+Y" style="border:0;border-radius:99px;padding:10px 14px;background:#fff;color:#111;font-weight:700;box-shadow:0 4px 16px #0005;cursor:pointer">↷</button>';
+      box.innerHTML='<button type="button" id="ubU" title="Ctrl+Z" style="border:0;border-radius:99px;padding:10px 14px;background:#111;color:#fff;font-weight:700;box-shadow:0 4px 16px #0005;cursor:pointer"></button><button type="button" id="ubR" title="Ctrl+Y" style="border:0;border-radius:99px;padding:10px 14px;background:#fff;color:#111;font-weight:700;box-shadow:0 4px 16px #0005;cursor:pointer"></button>';
       document.body.appendChild(box);
       box.querySelector('#ubU').onclick=undo;box.querySelector('#ubR').onclick=redo}
+    box.querySelector('#ubU').textContent='↶ '+L().undo;box.querySelector('#ubR').textContent='↷ '+L().redo;box.querySelector('#ubR').title='Ctrl+Y';
     box.style.display=(undoStack.length||redoStack.length)?'flex':'none';
     box.querySelector('#ubU').disabled=!undoStack.length;box.querySelector('#ubU').style.opacity=undoStack.length?1:.4;
     box.querySelector('#ubR').disabled=!redoStack.length;box.querySelector('#ubR').style.opacity=redoStack.length?1:.4}
@@ -573,7 +586,7 @@ const UNDO=(()=>{
     if(typing)return;
     e.preventDefault();
     (k==='y'||e.shiftKey)?redo():undo()});
-  return{undo,redo,stack:undoStack}
+  return{undo,redo,paint,stack:undoStack}
 })();
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
