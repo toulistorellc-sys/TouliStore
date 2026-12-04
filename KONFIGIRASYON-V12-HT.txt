@@ -1,0 +1,56 @@
+TOULI STORE — V12: AVI KLIYAN, DAT LIVREZON, KONEKSYON API
+============================================================
+
+ETAP 1 — Supabase (yon sèl fwa)
+  Supabase → SQL Editor → kole tout SUPABASE-UPDATE-V12.sql → Run.
+
+ETAP 2 — GitHub
+  Ranplase/ajoute fichye sa yo:
+    admin.html, index.html, _dropship.js,
+    api/_dropship.js, api/integrations.js (NOUVO), SUPABASE-UPDATE-V12.sql
+  Vercel ap redeplwaye poukont li.
+  NÒT: ak api/integrations.js, ou gen egzakteman 12 fonksyon nan dosye api/.
+  Plan gratis Vercel (Hobby) pa aksepte plis pase 12. Pa ajoute lòt fichye nan api/ san ou pa retire youn.
+
+ETAP 3 — Kle API yo (Vercel → Project → Settings → Environment Variables)
+  Mete kle yo SÈLMAN la a. Pa janm mete yo nan kòd la, nan config.js, ni nan GitHub.
+  Apre chak chanjman: Deployments → ⋯ → Redeploy.
+  Apre sa: Admin → Connexions API → "Tester la connexion".
+
+  SHIPPO (rekòmande an premye — li bay USPS + UPS + FedEx ansanm)
+    Kote: https://apps.goshippo.com/join  →  Settings → Advanced → API
+    SHIPPO_API_TOKEN       (kòmanse ak shippo_test_ pou teste, shippo_live_ pou tout bon)
+    SHIPPO_FROM_NAME, SHIPPO_FROM_STREET, SHIPPO_FROM_CITY, SHIPPO_FROM_STATE,
+    SHIPPO_FROM_ZIP, SHIPPO_FROM_PHONE, SHIPPO_FROM_EMAIL   (adrès kote w voye koli yo)
+
+  USPS (dirèk)       https://developers.usps.com
+    USPS_CLIENT_ID (= Consumer Key), USPS_CLIENT_SECRET (= Consumer Secret)
+    USPS_ENV=prod lè USPS apwouve w. Etikèt mande yon kont EPS + apwobasyon.
+
+  UPS (dirèk)        https://developer.ups.com
+    UPS_CLIENT_ID, UPS_CLIENT_SECRET, UPS_ACCOUNT_NUMBER   ·  UPS_ENV=prod pou tout bon
+
+  FEDEX (dirèk)      https://developer.fedex.com
+    FEDEX_CLIENT_ID (= API Key), FEDEX_CLIENT_SECRET (= Secret Key), FEDEX_ACCOUNT_NUMBER
+    FEDEX_ENV=prod lè w gen "Production Key"
+
+  CJDROPSHIPPING     https://www.cjdropshipping.com/my.html#/authorize/API
+    CJ_API_KEY
+    SUPABASE_SERVICE_ROLE_KEY   (Supabase → Settings → API → service_role — SEKRÈ)
+    Opsyonèl: CJ_PAY_TYPE=2 (peye otomatikman ak balans CJ ou; si w pa mete l, kòmand lan
+              tann ou peye l nan CJ), CJ_LOGISTIC_NAME (egz. CJPacket Ordinary),
+              CJ_FROM_COUNTRY (CN, US…), CJ_SANDBOX=1 pou teste.
+    Nan Admin → Produits → onglet Livraison: mode Dropship, tcheke "automatique",
+    API = CJdropshipping, SKU = ID varyant CJ (vid).
+
+  PRODIGI            https://dashboard.prodigi.com  →  Settings → Integrations → API
+    PRODIGI_API_KEY, SUPABASE_SERVICE_ROLE_KEY
+    PRODIGI_ENV vid = sandbox (tès). PRODIGI_ENV=live pou tout bon.
+    PRODIGI_SHIPPING = Budget, Standard oswa Express
+    Nan Admin → Produits → Livraison: API = Prodigi, SKU Prodigi, ak lyen fichye pou enprime.
+    Pwodwi ki gen foto kliyan an: ou voye yo ak men nan Prodigi (sit la make sa nan kòmand lan).
+
+ETAP 4 — Admin
+  Avis clients ......... reponn, kache (ak yon rezon), efase, ajoute avi yon kliyan voye w
+  Livraison & délais ... transpòtè + jou preparasyon + jou livrezon pou chak pwodwi
+  Connexions API ....... eta chak sèvis, etap yo, bouton Tester, swiv yon koli

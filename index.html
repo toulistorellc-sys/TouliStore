@@ -379,7 +379,7 @@ function sbBlank(r){const isR=(r.cat==='Rings');return{...(isR?{ring:'name',kw:R
 async function sbSync(){
   if(!SB_OK)return;
   try{
-    let [pr,st]=await Promise.all([sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock,images,allow_photo,allow_text,photo_label,text_label,config&order=id'),sbFetch('settings?select=key,value')]);
+    let [pr,st,rvRows]=await Promise.all([sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock,images,allow_photo,allow_text,photo_label,text_label,config&order=id'),sbFetch('settings?select=key,value'),loadReviewsDB()]);
     if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock,images,allow_photo,allow_text,photo_label,text_label&order=id');   // before V8
     if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock&order=id');   // before V5
     if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active&order=id');   // older database without new columns
@@ -387,7 +387,7 @@ async function sbSync(){
     let __rowsTxt=null,__stTxt=null;
     if(pr.ok){try{__rowsTxt=JSON.stringify(await pr.clone().json())}catch(e){}}
     if(st.ok){try{__stTxt=JSON.stringify(await st.clone().json())}catch(e){}}
-    const __sig=__rowsTxt+'|'+__stTxt;
+    const __rvTxt=rvRows?JSON.stringify(rvRows):'';const __sig=__rowsTxt+'|'+__stTxt+'|'+__rvTxt;
     if(window.__sbSig&&window.__sbSig===__sig)return;   // nothing changed in admin: do not re-render
     window.__sbSig=__sig;
     if(pr.ok){let rows=await pr.json();if(Array.isArray(rows))rows=rows.filter(r=>r.stock==null||Number(r.stock)>0);   // sold out = hidden
@@ -403,10 +403,11 @@ async function sbSync(){
             if(r.photo_label)p.photoLabel=r.photo_label;if(r.text_label)p.textLabel=r.text_label;changed=true}
           applyCfg(p,r.config)});
       }}
+    if(rvRows){setReviews(rvRows);changed=true}
     if(st.ok){const rows=await st.json();if(Array.isArray(rows)){rows.forEach(r=>{if(!(window.__prev&&r.key in window.__prev))SET[r.key]=r.value});
       const a=document.getElementById('announce');if(a){a.textContent=SET.announce||'';a.hidden=!SET.announce}
       applyExtras();applyTheme();applyApps();try{renderChrome()}catch(e){}changed=true}}
-    if(changed&&!/^#\/checkout/.test(location.hash))route();
+    if(changed&&!/^#\/checkout/.test(location.hash)&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.revform,.pi')))route();
   }catch(e){console.warn('Supabase sync skipped:',e&&e.message||e)}
 }
 
@@ -527,7 +528,7 @@ const $=id=>document.getElementById(id);
 /* ================= STATE ================= */
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Storage full — try a smaller photo')}};
-let cart=load('touliCart',[]),user=load('touliUser',null),orders=load('touliOrders',[]),reviews=load('touliReviews',{});
+let cart=load('touliCart',[]),user=load('touliUser',null),orders=load('touliOrders',[]),reviews={};
 const total=()=>cart.reduce((a,b)=>a+b.price*b.qty,0);
 const count=()=>cart.reduce((a,b)=>a+b.qty,0);
 let draft={};   // current customizer state
@@ -626,13 +627,13 @@ function pgProduct(id){let p=products.find(x=>x.id===id);if(!p)return pgHome();s
  ${(p.extra||[]).map(e=>e.opts?`<div class="opt"><label>${esc(e.label)}</label><select class="field" onchange="draft.x['${e.k}']=this.value;upd();drawPrev()">${e.opts.map(o=>`<option value="${esc(o[0])}">${esc(o[0])}${o[1]?' (+'+money(o[1])+')':''}</option>`).join('')}</select></div>`:`<div class="opt"><label>${esc(e.label)} ${e.req?'':'<span>(optional)</span>'}</label><input class="field" maxlength="${e.max||30}" placeholder="${esc(e.ph||'')}" oninput="draft.x['${e.k}']=this.value"></div>`).join('')}
  ${p.noText?'':''}<div class="opt" ${p.noText?'style="display:none"':''}><label>${p.textLabel||t('yourText')}${/optional/i.test(p.textLabel||'')||p.ring?'':' <span>(optional)</span>'}</label>${p.ring?`<input class="field" maxlength="${p.textMax||20}" onkeydown="if(event.key==='Enter'){event.preventDefault();addDraft()}" oninput="draft.text=this.value;drawPrev()" placeholder="${esc(p.textPh||'')}">`:`<textarea class="field" maxlength="80" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();addDraft()}" oninput="draft.text=this.value;drawPrev()" placeholder="e.g. Happy Birthday Vanessa 🎉"></textarea>`}</div>
  ${p.noPhoto?'':`<div class="opt"><label>${p.photoLabel||(t('yourPhoto')+' <span>(optional)</span>')}</label><input class="field" type="file" accept="image/*" onchange="onPhoto(this)"></div>`}
- <div class="buybox"><div class="price" id="bprice"></div><p class="green">${ic('truck')} ${t('freeUS')}</p>${p.shipText?`<p class="small">📦 ${esc(p.shipText)}</p>`:''}${p.noText&&p.noPhoto&&!(p.extra||[]).some(e=>!e.opts)?'':'<p class="small">Final design is confirmed with you before printing.</p>'}
+ <div class="buybox"><div class="price" id="bprice"></div><p class="green">${ic('truck')} ${t('freeUS')}</p>${p.shipText?`<p class="small">📦 ${esc(p.shipText)}</p>`:''}${typeof etaHtml==='function'?etaHtml(p):''}${p.noText&&p.noPhoto&&!(p.extra||[]).some(e=>!e.opts)?'':'<p class="small">Final design is confirmed with you before printing.</p>'}
  <div class="row"><span class="qtysel"><button onclick="dq(-1)">−</button><span id="dq">1</span><button onclick="dq(1)">+</button></span></div>
  <button class="btn block" onclick="addDraft()">${ic('cart')} ${t('addCart')}</button><button class="btn dark block" style="margin-top:8px" onclick="addDraft(true)">${t('buyNow')}</button><div class="secure">${ic('lock')} ${t('secure')}</div></div></div></div>
  <div class="card tabs-sec"><h3>${t('desc')}</h3><ul class="det">${p.det.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>
  ${p.ring?ringTrust(p):''}
  ${p.specs?`<div class="card tabs-sec"><h3>Product details</h3><table class="spec">${p.specs.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table></div>`:''}
- <div class="card tabs-sec" id="rev"><h3>${t('reviews')}</h3><div class="reviews"><div><div class="big" style="font-size:40px;font-weight:800">${rv.length?avg.toFixed(1):'–'}</div><div class="stars">${rv.length?stars(avg):''}</div><p class="small">${rv.length} reviews</p><button class="btn ghost" onclick="reviewForm(${id})">${t('writeRev')}</button></div><div id="revlist">${rv.length?rv.map(r=>`<div class="rev"><div class="stars">${stars(r.stars)}</div><b>${esc(r.name)}</b> <span class="small">· verified account</span><p>${esc(r.text)}</p></div>`).join(''):`<p class="muted">${t('noRev')}</p>`}</div></div></div>
+ ${typeof revSection==='function'?revSection(id):''}
  <div class="sechead"><h2>${t('similar')}</h2></div><div class="grid">${similar.map(card).join('')}</div></div>`;
  pick('color',draft.color,1);pick('size',draft.size,1);if(p.models)setBrand('iphone');else gtab('preview');upd()}
 function pick(k,v,silent){draft[k]=v;let p=products.find(x=>x.id===draft.id);
@@ -743,8 +744,6 @@ function addDraft(buy){let p=products.find(x=>x.id===draft.id);
  cart.push(o);save('touliCart',cart);$('cn').textContent=count();toast('Added to your cart ✓');if(buy)location.hash='#/cart'}
 function thumbOf(d){return d}
 const ringThumb=()=>{let p=products.find(x=>x.id===draft.id);return 'data:image/svg+xml;utf8,'+encodeURIComponent(ringSVG(p,'preview',draft).replace('<svg ','<svg width="360" height="360" '))}   // already downscaled to 700px
-function reviewForm(id){if(!user){toast('Please sign in to write a review');return location.hash='#/account?next=product/'+id}
- let txt=prompt('Your review:');if(!txt)return;let s=+prompt('Rating 1–5:','5');if(!(s>=1&&s<=5))return;(reviews[id]=reviews[id]||[]).push({name:user.name,stars:s,text:txt.slice(0,600)});save('touliReviews',reviews);pgProduct(id)}
 
 /* ================= CART ================= */
 function lineOpts(x){return [x.color&&(x.cn||CL[x.color])?(x.cl||'Color')+': '+esc(x.cn||CL[x.color][0]):'',x.size?(x.sl||'Size')+': '+x.size:'',x.model?'Model: '+x.model:'',...Object.entries(x.x||{}).map(([k,v])=>esc(k)+': '+esc(v)),x.text?esc(x.tl||'Text')+': “'+esc(x.text)+'”':'',x.photo?'Photo attached':''].filter(Boolean).join(' · ')}
@@ -1064,5 +1063,58 @@ function applySocials(){document.querySelectorAll('.soc').forEach(box=>{
  [['YouTube','soc_youtube'],['Pinterest','soc_pinterest'],['WhatsApp','soc_whatsapp']].forEach(([l,k])=>{const u=SET[k];if(!/^https?:\/\//.test(u||'')||box.querySelector('[data-x="'+k+'"]'))return;const a=document.createElement('a');a.dataset.x=k;a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;a.setAttribute('aria-label',l);a.style.cssText='font-size:12px;font-weight:600;padding:0 6px';box.appendChild(a)})})}
 {let tm;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(applySocials,120)}).observe(document.body,{childList:true,subtree:true})}
 addEventListener('hashchange',()=>{if(SET.svc_store==='0'&&/^#\/checkout/.test(location.hash))location.hash='#/shop'});
+</script>
+<script>
+/* ===== V12 storefront: real customer reviews (Supabase) + estimated delivery date ===== */
+Object.assign(T.en,{rvVerified:'Verified purchase',rvReply:'Reply from Touli Store',rvOut:'out of 5',rvBased:'Based on {n} review(s)',rvName:'Your name',rvText:'Your review',rvTextPh:'What did you like? How was the quality and the delivery?',rvRate:'Your rating',rvOrder:'Order number (optional)',rvEmail:'Email used for the order (optional)',rvVerHint:'Add your order number and email to get the “Verified purchase” badge.',rvSend:'Publish my review',rvSending:'Sending…',rvThanks:'Thank you! Your review is published.',rvThanksV:'Thank you! Your review is published as a verified purchase.',rvErr:'Could not send your review. Please try again.',rvDup:'This review was already sent.',rvMany:'Too many reviews right now — please try again later.',rvAlready:'You already reviewed this product for this order.',rvFill:'Please write your name, pick the stars and write at least a few words.',rvMore:'Show more reviews',rvCancel:'Cancel',
+ etaT:'Estimated delivery',etaOrder:'Order today, arrives',etaBy:'Shipped by',etaSup:'our partner',etaBiz:'Business days, US addresses.'});
+Object.assign(T.fr,{rvVerified:'Achat vérifié',rvReply:'Réponse de Touli Store',rvOut:'sur 5',rvBased:'Basé sur {n} avis',rvName:'Votre nom',rvText:'Votre avis',rvTextPh:'Qu’avez-vous aimé ? Comment étaient la qualité et la livraison ?',rvRate:'Votre note',rvOrder:'N° de commande (facultatif)',rvEmail:'E-mail de la commande (facultatif)',rvVerHint:'Ajoutez votre n° de commande et votre e-mail pour obtenir le badge « Achat vérifié ».',rvSend:'Publier mon avis',rvSending:'Envoi…',rvThanks:'Merci ! Votre avis est publié.',rvThanksV:'Merci ! Votre avis est publié comme achat vérifié.',rvErr:'Impossible d’envoyer votre avis. Réessayez.',rvDup:'Cet avis a déjà été envoyé.',rvMany:'Trop d’avis en ce moment — réessayez plus tard.',rvAlready:'Vous avez déjà donné votre avis sur ce produit pour cette commande.',rvFill:'Écrivez votre nom, choisissez les étoiles et écrivez quelques mots.',rvMore:'Voir plus d’avis',rvCancel:'Annuler',
+ etaT:'Livraison estimée',etaOrder:'Commandez aujourd’hui, arrivée',etaBy:'Expédié par',etaSup:'notre partenaire',etaBiz:'Jours ouvrables, adresses aux États-Unis.'});
+Object.assign(T.es,{rvVerified:'Compra verificada',rvReply:'Respuesta de Touli Store',rvOut:'de 5',rvBased:'Basado en {n} opinión(es)',rvName:'Tu nombre',rvText:'Tu opinión',rvTextPh:'¿Qué te gustó? ¿Cómo fue la calidad y la entrega?',rvRate:'Tu nota',rvOrder:'Número de pedido (opcional)',rvEmail:'Email del pedido (opcional)',rvVerHint:'Añade tu número de pedido y email para obtener «Compra verificada».',rvSend:'Publicar mi opinión',rvSending:'Enviando…',rvThanks:'¡Gracias! Tu opinión está publicada.',rvThanksV:'¡Gracias! Tu opinión está publicada como compra verificada.',rvErr:'No se pudo enviar. Inténtalo de nuevo.',rvDup:'Esta opinión ya fue enviada.',rvMany:'Demasiadas opiniones ahora — inténtalo más tarde.',rvAlready:'Ya opinaste sobre este producto para este pedido.',rvFill:'Escribe tu nombre, elige las estrellas y escribe unas palabras.',rvMore:'Ver más opiniones',rvCancel:'Cancelar',
+ etaT:'Entrega estimada',etaOrder:'Pide hoy, llega',etaBy:'Enviado por',etaSup:'nuestro socio',etaBiz:'Días hábiles, direcciones en EE. UU.'});
+const rvDate=d=>{try{return new Date(d).toLocaleDateString(lang==='fr'?'fr-FR':lang==='es'?'es-ES':'en-US',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
+const shortD=d=>d.toLocaleDateString(lang==='fr'?'fr-FR':lang==='es'?'es-ES':'en-US',{weekday:'short',day:'numeric',month:'short'});
+async function loadReviewsDB(){if(!SB_OK)return null;try{const r=await sbFetch('reviews?select=id,created_at,product_id,name,stars,body,reply,reply_at,verified&status=eq.published&order=created_at.desc&limit=2000');if(!r.ok)return null;return await r.json()}catch(e){return null}}
+function setReviews(rows){if(!Array.isArray(rows))return;const m={};rows.forEach(x=>{(m[x.product_id]=m[x.product_id]||[]).push({name:x.name,stars:+x.stars,text:x.body,date:x.created_at,verified:!!x.verified,reply:x.reply||'',replyAt:x.reply_at})});reviews=m}
+/* rating breakdown + list + form (called from pgProduct) */
+function revSection(id){const rv=reviews[id]||[],avg=rate(id),N=rv.length,show=window.__rvAll===id?rv:rv.slice(0,6);
+ const bars=[5,4,3,2,1].map(s=>{const c=rv.filter(r=>r.stars===s).length,pc=N?Math.round(c/N*100):0;return `<div class="rvbar"><span>${s} ★</span><i><b style="width:${pc}%"></b></i><span>${c}</span></div>`}).join('');
+ return `<div class="card tabs-sec" id="rev"><h3>${t('reviews')}</h3><div class="reviews"><div>
+  <div style="display:flex;align-items:baseline;gap:8px"><span class="big" style="font-size:40px;font-weight:800">${N?avg.toFixed(1):'–'}</span><span class="small">${t('rvOut')}</span></div>
+  <div class="stars" style="font-size:18px">${N?stars(avg):'☆☆☆☆☆'}</div><p class="small">${t('rvBased').replace('{n}',N)}</p>${bars}
+  <button class="btn ghost block" style="margin-top:12px" onclick="reviewForm(${id})">${t('writeRev')}</button></div>
+  <div><div id="revform"></div><div id="revlist">${N?show.map(r=>`<div class="rev"><div class="revh"><span class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span><b>${esc(r.name)}</b>${r.verified?`<span class="rvok">✓ ${t('rvVerified')}</span>`:''}<span class="small rvd">${rvDate(r.date)}</span></div><p>${esc(r.text)}</p>${r.reply?`<div class="rvrep"><b>${t('rvReply')}</b><p>${esc(r.reply)}</p></div>`:''}</div>`).join('')+(N>show.length?`<button class="btn ghost" onclick="window.__rvAll=${id};pgProduct(${id});location.hash='#/product/${id}'">${t('rvMore')} (${N-show.length})</button>`:''):`<p class="muted">${t('noRev')}</p>`}</div></div></div></div>`}
+function reviewForm(id){const box=$('revform');if(!box)return;if(box.innerHTML){box.innerHTML='';return}
+ box.innerHTML=`<div class="revform card"><label class="small"><b>${t('rvRate')}</b></label><div class="spick" id="rvs" data-v="0">${[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-label="${i}/5">★</button>`).join('')}</div>
+  <input class="field" id="rvn" maxlength="60" placeholder="${esc(t('rvName'))}" value="${esc(user&&user.name||'')}">
+  <textarea class="field" id="rvt" rows="4" maxlength="1500" placeholder="${esc(t('rvTextPh'))}"></textarea>
+  <p class="small muted" style="margin:4px 0">${t('rvVerHint')}</p><div class="rvgrid"><input class="field" id="rvo" maxlength="60" placeholder="${esc(t('rvOrder'))}"><input class="field" id="rve" type="email" maxlength="120" placeholder="${esc(t('rvEmail'))}" value="${esc(user&&user.email||'')}"></div>
+  <p id="rvmsg" class="small" style="min-height:1em"></p><div class="row"><button class="btn" id="rvgo" type="button">${t('rvSend')}</button><button class="btn ghost" type="button" onclick="$('revform').innerHTML=''">${t('rvCancel')}</button></div></div>`;
+ const sp=$('rvs');sp.querySelectorAll('button').forEach(b=>{b.onclick=()=>{sp.dataset.v=b.dataset.s;sp.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.s<=+b.dataset.s))};b.onmouseenter=()=>sp.querySelectorAll('button').forEach(x=>x.classList.toggle('hov',+x.dataset.s<=+b.dataset.s))});sp.onmouseleave=()=>sp.querySelectorAll('button').forEach(x=>x.classList.remove('hov'));
+ $('rvn').focus();
+ $('rvgo').onclick=async()=>{const s=+sp.dataset.v,name=$('rvn').value.trim(),body=$('rvt').value.trim(),msg=$('rvmsg');
+  if(!s||!name||body.length<3){msg.style.color='#c0392b';msg.textContent=t('rvFill');return}
+  if(!SB_OK){msg.textContent=t('rvErr');return}
+  const b=$('rvgo');b.disabled=true;b.textContent=t('rvSending');
+  try{const r=await sbFetch('rpc/submit_review',{method:'POST',body:JSON.stringify({p_product:id,p_name:name,p_stars:s,p_body:body,p_order:$('rvo').value.trim(),p_email:$('rve').value.trim()})});const d=await r.json().catch(()=>({}));
+   if(!r.ok){const m=String(d.message||'');throw new Error(/duplicate/.test(m)?t('rvDup'):/too_many/.test(m)?t('rvMany'):/already/.test(m)?t('rvAlready'):/name|stars|short/.test(m)?t('rvFill'):t('rvErr'))}
+   const rows=await loadReviewsDB();if(rows)setReviews(rows);else (reviews[id]=reviews[id]||[]).unshift({name,stars:s,text:body,date:new Date().toISOString(),verified:!!d.verified});
+   toast(d.verified?t('rvThanksV'):t('rvThanks'));pgProduct(id);setTimeout(()=>{const e=$('rev');e&&e.scrollIntoView({behavior:'smooth'})},50)}
+  catch(e){msg.style.color='#c0392b';msg.textContent=e.message||t('rvErr');b.disabled=false;b.textContent=t('rvSend')}}}
+/* delivery estimate from Admin > Delivery & dates (settings key "delivery") */
+function etaFor(p){let D={};try{D=JSON.parse(SET.delivery||'{}')||{}}catch(e){}if(!D.def&&!(D.p||{})[p.id])return null;
+ const c=Object.assign({carrier:'USPS',pmin:2,pmax:4,smin:3,smax:5,cut:14},D.def||{},(D.p||{})[p.id]||{});
+ const add=(d,n)=>{const x=new Date(d);while(n>0){x.setDate(x.getDate()+1);if(x.getDay()%6)n--}return x};
+ let s=new Date();if(s.getHours()>=(+c.cut||14)||!(s.getDay()%6))s=add(s,1);
+ return{a:add(s,(+c.pmin||0)+(+c.smin||0)),b:add(s,(+c.pmax||0)+(+c.smax||0)),carrier:c.carrier==='__sup'?t('etaSup'):c.carrier}}
+function etaHtml(p){const e=etaFor(p);if(!e)return'';return `<div class="eta">${ic('truck')}<div><b>${t('etaOrder')} ${shortD(e.a)} – ${shortD(e.b)}</b><span class="small">${e.carrier?t('etaBy')+' '+esc(e.carrier)+' · ':''}${t('etaBiz')}</span></div></div>`}
+(function(){const st=document.createElement('style');st.textContent=`.rvbar{display:grid;grid-template-columns:34px 1fr 28px;gap:8px;align-items:center;font-size:12px;margin:4px 0}.rvbar i{height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:block}.rvbar b{display:block;height:100%;background:#f5a300}
+.revh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rvd{margin-left:auto;opacity:.75}.rvok{font-size:11px;font-weight:700;color:#18794e;background:#e6f6ee;border-radius:99px;padding:2px 8px}
+.rvrep{margin:8px 0 0 14px;padding:10px 12px;border-left:3px solid #f5a300;background:rgba(245,163,0,.08);border-radius:8px;font-size:14px}.rvrep p{margin:4px 0 0}
+.revform{display:grid;gap:8px;margin-bottom:14px;padding:16px}.rvgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spick{display:flex;gap:2px}.spick button{background:none;border:0;font-size:32px;line-height:1;color:#d5d5d5;cursor:pointer;padding:0 2px;transition:transform .1s}.spick button.on,.spick button.hov{color:#f5a300}.spick button:hover{transform:scale(1.15)}
+.eta{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(24,121,78,.06)}.eta b{display:block;font-size:14px}.eta svg{flex:none;margin-top:2px}
+@media(max-width:600px){.rvgrid{grid-template-columns:1fr}}`;document.head.appendChild(st)})();
+if(/^#\/product\//.test(location.hash))try{route()}catch(e){}
 </script>
 </body></html>
