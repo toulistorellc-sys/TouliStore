@@ -207,6 +207,42 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 40px}
 .aimsgs{height:min(56vh,480px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}.aib{max-width:88%;padding:10px 14px;border-radius:14px;line-height:1.5}.aib.a{background:var(--card2);align-self:flex-start}.aib.u{background:var(--ac);color:#fff;align-self:flex-end}
 .aiin{display:flex;gap:8px;margin-top:12px}.aiact{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:10px}.aiact span{flex:1;min-width:160px;color:var(--mu);font-size:13px}
 @media(max-width:700px){.prow{grid-template-columns:1fr 1fr}.prow b{grid-column:1/-1}}
+
+/* ---------- Top countries (2026) ---------- */
+.geo{position:relative;overflow:hidden;margin-bottom:14px;padding:18px;background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--ac) 16%,transparent),transparent 60%),var(--card);backdrop-filter:blur(12px)}
+.geo-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.geo-h b{font-size:16px;letter-spacing:-.01em}.geo-h small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
+.seg{display:inline-flex;padding:3px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
+.seg button{border:0;background:none;color:var(--mu);font:inherit;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:99px;cursor:pointer;transition:background .25s,color .25s}
+.seg button.on{background:var(--ac);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 45%,transparent)}
+.geo-hero{display:flex;align-items:center;gap:16px;padding:14px 16px;margin-bottom:12px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 24%,transparent),color-mix(in srgb,var(--ac) 4%,transparent));border:1px solid color-mix(in srgb,var(--ac) 40%,var(--line))}
+.geo-hero .fl{width:64px;height:46px;border-radius:10px;box-shadow:0 8px 24px #0006}
+.geo-hero .nm{font-size:20px;font-weight:800;letter-spacing:-.02em}.geo-hero .mu{font-size:12.5px;color:var(--mu)}
+.geo-hero .big{margin-left:auto;text-align:right;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.geo-hero .up{display:inline-block;font-size:11px;font-weight:800;color:var(--ok);background:#3ecf8e1f;border-radius:99px;padding:2px 9px;margin-bottom:4px}
+.geo-list{position:relative;display:grid;gap:8px}
+.geo-row{display:grid;grid-template-columns:26px 38px 1fr auto;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);animation:geoIn .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms);will-change:transform}
+@keyframes geoIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.geo-rk{font-weight:800;font-size:13px;color:var(--mu);text-align:center}
+.geo-row.r1 .geo-rk{color:#f5c04a}.geo-row.r2 .geo-rk{color:#c9d1dc}.geo-row.r3 .geo-rk{color:#d99058}
+.geo-row.r1{border-color:color-mix(in srgb,#f5c04a 50%,var(--line))}
+.geo-row .fl{width:38px;height:27px;border-radius:7px;object-fit:cover;box-shadow:0 2px 8px #0005;background:var(--line)}
+.fl-em{display:grid;place-items:center;font-size:20px}
+.geo-mid{min-width:0}.geo-nm{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
+.geo-nm span:last-child{color:var(--mu);font-weight:600;font-size:12px}
+.geo-track{height:8px;border-radius:99px;background:#ffffff0d;margin-top:7px;overflow:hidden}
+.geo-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2));box-shadow:0 0 14px color-mix(in srgb,var(--ac) 60%,transparent);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.geo-v{font-weight:800;font-size:14.5px;text-align:right;min-width:64px}
+.geo-empty{padding:22px;text-align:center;color:var(--mu)}
+@media(max-width:520px){.geo-hero .big{font-size:19px}.geo-hero .fl{width:52px;height:38px}.geo-row{gap:9px;padding:9px 10px}}
+@media(prefers-reduced-motion:reduce){.geo-row{animation:none}.geo-fill{transition:none}}
+
+/* ---------- Visitors by place + data ---------- */
+.vtabs{display:flex;gap:8px;flex-wrap:wrap}.vtabs .seg{max-width:100%}
+.geo-row.nof{animation:none}
+.dtl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btn.danger{background:linear-gradient(180deg,#ff7b7b,var(--bad));color:#fff}
+.dmeter{height:6px;border-radius:99px;background:#ffffff0d;overflow:hidden;margin-top:10px}.dmeter i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--info));border-radius:99px}
 </style></head><body>
 <div id="app"></div><div class="toast" id="t"></div>
 <script>
@@ -332,6 +368,8 @@ Object.assign(V2.fr,{prodFilterAll:'Tous les produits',prodFilterLive:'Visibles'
 Object.assign(V2.es,{prodFilterAll:'Todos los productos',prodFilterLive:'Visibles',prodFilterHidden:'Ocultos',prodFilterLow:'Poco stock',prodExport:'Exportar productos',prodCount:'productos'});
 Object.assign(V2.en,{nav_cust:'Customers',sub_cust:'Everyone who ordered, and how much they spent',search:'Search…',exportCsv:'Export CSV',printSlip:'Print packing slip',adminNote:'Internal note (only you see it)',avgOrder:'Average order',topProd:'Best sellers',lowStock:'Low stock (5 or less)',stockL:'Stock (empty = unlimited)',nOrders:'orders',spent:'Spent',noCust:'No customers yet.',filterProd:'Filter products…',soldOut:'Sold out — hidden from store'});
 Object.assign(V2.ht,{nav_cust:'Kliyan',sub_cust:'Tout moun ki achte, ak konbe yo depanse',search:'Chèche…',exportCsv:'Ekspòte CSV',printSlip:'Enprime bòdwo kolis',adminNote:'Nòt entèn (se sèlman ou k ap wè l)',avgOrder:'Kòmand mwayèn',topProd:'Pwodwi ki vann plis',lowStock:'Stòk ki ba (5 oswa mwens)',stockL:'Stòk (vid = san limit)',nOrders:'kòmand',spent:'Depanse',noCust:'Poko gen kliyan.',filterProd:'Filtre pwodwi…',soldOut:'Fini — kache sou boutik la'});
+Object.assign(V2.en,{geoTitle:'Top countries',geoSub:'Where your best customers are ordering from',geoTop:'#1 COUNTRY',geoEmpty:'No orders yet — countries will appear here as soon as customers order.',geoUnknown:'Unknown'});Object.assign(V2.ht,{geoTitle:'Pi bon peyi yo',geoSub:'Kote pi bon kliyan ou yo ap kòmande',geoTop:'PEYI #1',geoEmpty:'Poko gen kòmand — peyi yo ap parèt isit la le kliyan yo kòmande.',geoUnknown:'Enkoni'});Object.assign(V2.fr,{geoTitle:'Meilleurs pays',geoSub:'D’où commandent vos meilleurs clients',geoTop:'PAYS N°1',geoEmpty:'Pas encore de commandes — les pays apparaîtront ici dès la première commande.',geoUnknown:'Inconnu'});Object.assign(V2.es,{geoTitle:'Mejores países',geoSub:'Desde dónde piden tus mejores clientes',geoTop:'PAÍS N.º 1',geoEmpty:'Aún no hay pedidos — los países aparecerán aquí con el primer pedido.',geoUnknown:'Desconocido'});
+Object.assign(V2.en,{visTitle:'Visitors by location',visSub:'Where people visit your store from',visCountry:'Country',visState:'State',visCity:'City',visToday:'Today',visD:'d',visTop:'TOP LOCATION',visVisits:'of visits',visEmpty:'No visits recorded for this period yet.',visRun:'Run SUPABASE-UPDATE-V11.sql in Supabase → SQL Editor, then refresh.',vdTitle:'Visit data',vdHint:'Only one small row per day and place is stored. Rows older than 90 days are deleted automatically.',vdRows:'rows stored',vdOld:'Delete data older than 30 days',vdAll:'Delete all visit data',vdConfirmOld:'Delete visit data older than 30 days?',vdConfirmAll:'Delete ALL visit data? This cannot be undone.',vdDone:'Deleted ✓'});Object.assign(V2.ht,{visTitle:'Vizitè pa kote yo ye',visSub:'Kote moun yo ap vizite boutik ou a',visCountry:'Peyi',visState:'Eta',visCity:'Vil',visToday:'Jodi a',visD:'j',visTop:'PI GRAN KOTE',visVisits:'nan vizit yo',visEmpty:'Poko gen vizit ki anrejistre pou peryòd sa a.',visRun:'Kouri SUPABASE-UPDATE-V11.sql nan Supabase → SQL Editor, apre sa rafrechi paj la.',vdTitle:'Done vizit yo',vdHint:'Yo kenbe yon sèl ti liy pa jou ak pa kote. Sa ki gen plis pase 90 jou efase pou kont yo.',vdRows:'liy ki estoke',vdOld:'Efase done ki gen plis pase 30 jou',vdAll:'Efase tout done vizit yo',vdConfirmOld:'Efase done vizit ki gen plis pase 30 jou?',vdConfirmAll:'Efase TOUT done vizit yo? Ou pa ka defèt sa.',vdDone:'Efase ✓'});Object.assign(V2.fr,{visTitle:'Visiteurs par lieu',visSub:'D’où l’on visite votre boutique',visCountry:'Pays',visState:'État',visCity:'Ville',visToday:'Aujourd’hui',visD:'j',visTop:'TOP LIEU',visVisits:'des visites',visEmpty:'Aucune visite enregistrée pour cette période.',visRun:'Exécutez SUPABASE-UPDATE-V11.sql dans Supabase → SQL Editor, puis actualisez.',vdTitle:'Données de visites',vdHint:'Une seule petite ligne par jour et par lieu. Les lignes de plus de 90 jours sont supprimées automatiquement.',vdRows:'lignes stockées',vdOld:'Supprimer les données de plus de 30 jours',vdAll:'Supprimer toutes les données',vdConfirmOld:'Supprimer les données de visites de plus de 30 jours ?',vdConfirmAll:'Supprimer TOUTES les données de visites ? Action irréversible.',vdDone:'Supprimé ✓'});Object.assign(V2.es,{visTitle:'Visitantes por lugar',visSub:'Desde dónde visitan tu tienda',visCountry:'País',visState:'Estado',visCity:'Ciudad',visToday:'Hoy',visD:'d',visTop:'TOP LUGAR',visVisits:'de las visitas',visEmpty:'Aún no hay visitas en este período.',visRun:'Ejecuta SUPABASE-UPDATE-V11.sql en Supabase → SQL Editor y actualiza.',vdTitle:'Datos de visitas',vdHint:'Solo se guarda una fila pequeña por día y lugar. Las de más de 90 días se borran solas.',vdRows:'filas guardadas',vdOld:'Borrar datos de más de 30 días',vdAll:'Borrar todos los datos',vdConfirmOld:'¿Borrar datos de visitas de más de 30 días?',vdConfirmAll:'¿Borrar TODOS los datos de visitas? No se puede deshacer.',vdDone:'Borrado ✓'});
 Object.assign(V2.fr,{nav_cust:'Clients'});Object.assign(V2.es,{nav_cust:'Clientes'});
 Object.assign(V2.en,{nav_claims:'Refund requests',sub_claims:'Problems and refund requests, with customer proof',newClaimAlert:'⚠️ New refund request',
  cr_damaged:'Arrived damaged',cr_lost:'Not delivered / lost',cr_wrong:'Wrong item / our mistake',cr_quality:'Quality problem',cr_other:'Other',
@@ -717,19 +755,74 @@ async function accountView(){
       toast(t('ac_changed'));$('pc').value=$('pn').value=$('pn2').value=''}
     finally{b.disabled=false;b.textContent=t('ac_change')}}}
 
+/* ---------- Top countries ---------- */
+let CTRY=null;const CTRY_BAD=/^(FX|XX|ZZ|EU|UN|EZ|AC|CP|DG|EA|IC|TA|QO|XA|XB|XK)$/;
+function ctryMap(){if(CTRY)return CTRY;CTRY={};const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',norm=x=>String(x).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();CTRY.norm=norm;
+  for(const l of ['en','fr','es']){let dn;try{dn=new Intl.DisplayNames([l],{type:'region'})}catch(e){continue}
+    for(const a of A)for(const b of A){const c=a+b;let n;try{n=dn.of(c)}catch(e){continue}if(n&&n!==c&&!CTRY_BAD.test(c)&&!CTRY[norm(n)])CTRY[norm(n)]=c}}
+  Object.assign(CTRY,{usa:'US',us:'US','u s a':'US','u s':'US',america:'US','united states of america':'US','etats unis':'US','estados unidos':'US','ee uu':'US',uk:'GB','great britain':'GB',england:'GB','royaume uni':'GB',ayiti:'HT',haiti:'HT',dr:'DO','republica dominicana':'DO','dominican republic':'DO',canada:'CA',mexico:'MX'});return CTRY}
+const ctryCode=raw=>{const m=ctryMap(),v=String(raw||'').trim();if(!v)return'';if(/^[A-Za-z]{2}$/.test(v)){const c=v.toUpperCase();try{if(!CTRY_BAD.test(c)&&new Intl.DisplayNames(['en'],{type:'region'}).of(c)!==c)return c}catch(e){}return''}return m[m.norm(v)]||''};
+const ctryName=(c,fb)=>{try{return new Intl.DisplayNames([LOC[lang]||'en'],{type:'region'}).of(c)||fb}catch(e){return fb}};
+const flagEmoji=c=>c.replace(/./g,ch=>String.fromCodePoint(127397+ch.charCodeAt(0)));
+const flagImg=c=>c?`<img class="fl" alt="" loading="lazy" src="https://flagcdn.com/w80/${c.toLowerCase()}.png" srcset="https://flagcdn.com/w160/${c.toLowerCase()}.png 2x" onerror="this.outerHTML='<span class=&quot;fl fl-em&quot;>${flagEmoji(c)}</span>'">`:`<span class="fl fl-em">🌍</span>`;
+function geoCard(good){
+  const m={};good.forEach(x=>{const k=ctryCode((x.customer||{}).k)||'??',r=m[k]||(m[k]={c:k,o:0,v:0});r.o++;r.v+=Number(x.total||0)});
+  const rows=Object.values(m);if(!rows.length)return`<div class="card geo"><div class="geo-h"><div><b>🌍 ${t('geoTitle')}</b></div></div><div class="geo-empty">${t('geoEmpty')}</div></div>`;
+  window._geoRows=rows;window._geoMode=window._geoMode||'v';
+  return`<div class="card geo" id="geo"><div class="geo-h"><div><b>🌍 ${t('geoTitle')}</b><small>${t('geoSub')}</small></div><div class="seg"><button data-m="v">${t('revenue')}</button><button data-m="o">${t('oTotal')}</button></div></div><div id="geoHero"></div><div class="geo-list" id="geoList"></div></div>`}
+function geoDraw(first){
+  const el=$('geo');if(!el)return;const mode=window._geoMode,rows=[...window._geoRows].sort((a,b)=>b[mode]-a[mode]||b.o-a.o),mx=Math.max(1,rows[0][mode]),tot=rows.reduce((s,r)=>s+r[mode],0)||1,
+    fmt=r=>mode==='v'?money(r.v):String(r.o),nm=r=>r.c==='??'?t('geoUnknown'):ctryName(r.c,r.c),top=rows.slice(0,8);
+  el.querySelectorAll('.seg button').forEach(b=>{b.classList.toggle('on',b.dataset.m===mode);b.onclick=()=>{window._geoMode=b.dataset.m;geoDraw(false)}});
+  const h=rows[0];$('geoHero').innerHTML=`<div class="geo-hero">${flagImg(h.c==='??'?'':h.c)}<div><span class="up">▲ ${t('geoTop')}</span><div class="nm">${esc(nm(h))}</div><div class="mu">${h.o} ${t('nav_orders').toLowerCase()} · ${Math.round(h[mode]/tot*100)}%</div></div><div class="big">${fmt(h)}</div></div>`;
+  const L=$('geoList'),old={};if(!first)L.querySelectorAll('.geo-row').forEach(r=>old[r.dataset.c]=r.getBoundingClientRect().top);
+  L.innerHTML=top.map((r,i)=>`<div class="geo-row r${i+1}" data-c="${r.c}" style="--i:${first?i:0}"><div class="geo-rk">${i+1}</div>${flagImg(r.c==='??'?'':r.c)}<div class="geo-mid"><div class="geo-nm"><span>${esc(nm(r))}</span><span>${r.o} · ${Math.round(r[mode]/tot*100)}%</span></div><div class="geo-track"><div class="geo-fill" data-w="${Math.max(4,Math.round(r[mode]/mx*100))}"></div></div></div><div class="geo-v">${fmt(r)}</div></div>`).join('');
+  if(!first)L.querySelectorAll('.geo-row').forEach(r=>{r.style.animation='none';const o=old[r.dataset.c];if(o==null)return;const d=o-r.getBoundingClientRect().top;if(!d)return;r.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'})});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>L.querySelectorAll('.geo-fill').forEach(f=>f.style.width=f.dataset.w+'%')))}
+
+/* ---------- Visitors by country / state / city ---------- */
+const dayKey=d=>new Date(Date.now()-d*864e5).toLocaleDateString('en-CA',{timeZone:'America/Santo_Domingo'});
+const VIS={lvl:'country',rng:7,rows:[]};
+function visCard(vs,err){
+  if(err)return`<div class="card geo"><div class="geo-h"><div><b>📍 ${t('visTitle')}</b></div></div><div class="geo-empty">${t('visRun')}</div></div>`;
+  VIS.rows=vs||[];
+  return`<div class="card geo" id="vis"><div class="geo-h"><div><b>📍 ${t('visTitle')}</b><small>${t('visSub')}</small></div><div class="vtabs"><div class="seg" data-k="lvl"><button data-v="country">${t('visCountry')}</button><button data-v="region">${t('visState')}</button><button data-v="city">${t('visCity')}</button></div><div class="seg" data-k="rng"><button data-v="1">${t('visToday')}</button><button data-v="7">7${t('visD')}</button><button data-v="30">30${t('visD')}</button></div></div></div><div id="visHero"></div><div class="geo-list" id="visList"></div></div>`}
+function visDraw(first){
+  const el=$('vis');if(!el)return;
+  el.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',String(VIS[g.dataset.k])===b.dataset.v);b.onclick=()=>{VIS[g.dataset.k]=g.dataset.k==='rng'?+b.dataset.v:b.dataset.v;visDraw(false)}}));
+  const from=dayKey(VIS.rng-1),m={};
+  VIS.rows.filter(r=>r.day>=from).forEach(r=>{const c=r.country||'',rg=VIS.lvl==='country'?'':r.region||'',ci=VIS.lvl==='city'?r.city||'':'',k=c+'|'+rg+'|'+ci,o=m[k]||(m[k]={c,rg,ci,n:0});o.n+=r.hits});
+  const rows=Object.values(m).sort((a,b)=>b.n-a.n),L=$('visList'),H=$('visHero');
+  if(!rows.length){H.innerHTML='';L.innerHTML=`<div class="geo-empty">${t('visEmpty')}</div>`;return}
+  const mx=rows[0].n,tot=rows.reduce((s,r)=>s+r.n,0)||1,cn=r=>r.c?ctryName(r.c,r.c):t('geoUnknown'),
+    nm=r=>VIS.lvl==='country'?cn(r):VIS.lvl==='region'?(r.rg||t('geoUnknown'))+(r.c?' · '+cn(r):''):(r.ci?r.ci+(r.rg?', '+r.rg:''):t('geoUnknown'))+(r.c?' · '+cn(r):''),
+    key=r=>r.c+'|'+r.rg+'|'+r.ci,top=rows.slice(0,8),h=rows[0];
+  H.innerHTML=`<div class="geo-hero">${flagImg(h.c)}<div><span class="up">▲ ${t('visTop')}</span><div class="nm">${esc(nm(h))}</div><div class="mu">${Math.round(h.n/tot*100)}% · ${t('visVisits')}</div></div><div class="big">${h.n}</div></div>`;
+  const old={};if(!first)L.querySelectorAll('.geo-row').forEach(r=>old[r.dataset.c]=r.getBoundingClientRect().top);
+  L.innerHTML=top.map((r,i)=>`<div class="geo-row r${i+1}${first?'':' nof'}" data-c="${esc(key(r))}" style="--i:${first?i:0}"><div class="geo-rk">${i+1}</div>${flagImg(r.c)}<div class="geo-mid"><div class="geo-nm"><span>${esc(nm(r))}</span><span>${Math.round(r.n/tot*100)}%</span></div><div class="geo-track"><div class="geo-fill" data-w="${Math.max(4,Math.round(r.n/mx*100))}"></div></div></div><div class="geo-v">${r.n}</div></div>`).join('');
+  if(!first)L.querySelectorAll('.geo-row').forEach(r=>{const o=old[r.dataset.c];if(o==null)return;const d=o-r.getBoundingClientRect().top;if(d)r.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'})});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>L.querySelectorAll('.geo-fill').forEach(f=>f.style.width=f.dataset.w+'%')))}
+async function dataCard(){
+  const{count,error}=await sb.from('visit_stats').select('*',{count:'exact',head:true});if(error)return'';
+  const n=count||0,pct=Math.min(100,n/50000*100);
+  return`<div class="card" style="margin-top:14px" id="vdata"><b>🗄 ${t('vdTitle')}</b><div class="mu" style="margin-top:4px;font-size:13px">${t('vdHint')}</div><div class="mu" style="margin-top:8px;font-size:13px"><b style="color:var(--tx)">${n}</b> ${t('vdRows')}</div><div class="dmeter"><i style="width:${Math.max(2,pct)}%"></i></div><div class="dtl"><button class="btn g sm" data-p="30">${t('vdOld')}</button><button class="btn danger sm" data-p="0">${t('vdAll')}</button></div></div>`}
+function bindData(){const c=$('vdata');if(!c)return;c.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{const p=+b.dataset.p;if(!confirm(t(p?'vdConfirmOld':'vdConfirmAll')))return;b.disabled=true;const{error}=await sb.rpc('purge_visits',{p_days:p});toast(error?error.message:t('vdDone'));if(!error)dash()})}
+
 /* ---------- Dashboard ---------- */
 async function dash(){
   const day=d=>{const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-d);return x};
-  const cnt=async(a,b)=>{let q=sb.from('page_views').select('*',{count:'exact',head:true}).gte('created_at',a.toISOString());if(b)q=q.lt('created_at',b.toISOString());return(await q).count||0};
-  const days=await Promise.all([6,5,4,3,2,1,0].map(d=>cnt(day(d),d?day(d-1):null)));
+  const{data:vs,error:ve}=await sb.from('visit_stats').select('day,country,region,city,hits').gte('day',dayKey(29)).limit(5000);
+  const days=[6,5,4,3,2,1,0].map(d=>(vs||[]).filter(r=>r.day===dayKey(d)).reduce((a,r)=>a+r.hits,0));
   const{data:os}=await sb.from('orders').select('total,status,created_at,items');const o=os||[];
   const{data:low}=await sb.from('products').select('name,stock').not('stock','is',null).lte('stock',5);
   const good=o.filter(x=>x.status!=='anile'),rev=good.reduce((s,x)=>s+Number(x.total||0),0),avg=good.length?rev/good.length:0,tp={};good.forEach(x=>(x.items||[]).forEach(i=>{tp[i.name]=(tp[i.name]||0)+(Number(i.qty||i.q)||1)}));const top=Object.entries(tp).sort((a,b)=>b[1]-a[1]).slice(0,5),nw=o.filter(x=>x.status==='nouvo').length,mx=Math.max(1,...days);
   newOrders=nw;
   const st=(ic,cls,l,n)=>`<div class="card stat"><div class="ico ${cls}">${ico(ic)}</div><div><small>${l}</small><div class="n">${n}</div></div></div>`;
   $('v').innerHTML=notifBtn()+`<div class="grid">${st('eye','info',t('vToday'),days[6])}${st('week','info',t('v7'),days.reduce((a,b)=>a+b,0))}${st('orders','',t('oTotal'),o.length)}${st('bell','',t('oNew'),nw)}${st('msg','',t('unreadN'),msgUnread)}${st('cash','ok',t('revenue'),money(rev))}${st('cash','info',t('avgOrder'),money(avg))}</div>
+  ${visCard(vs,ve)}
+  ${geoCard(good)}
   ${(low&&low.length)?`<div class="card" style="margin-bottom:14px;border-color:var(--bad)"><b>⚠ ${t('lowStock')}</b><br>${low.map(x=>esc(x.name)+' — <b>'+x.stock+'</b>').join('<br>')}</div>`:''}${top.length?`<div class="card" style="margin-bottom:14px"><b>${t('topProd')}</b>${top.map(([n,q])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)"><span>${esc(n)}</span><b>${q}</b></div>`).join('')}</div>`:''}
-  <div class="card"><small class="mu">${t('vDaily')}</small><div class="bars">${days.map((v,i)=>`<div><b>${v}</b><i style="height:${Math.round(v/mx*100)}px"></i>${day(6-i).toLocaleDateString(LOC[lang],{weekday:'short'})}</div>`).join('')}</div></div>`;bindNotif()}
+  <div class="card"><small class="mu">${t('vDaily')}</small><div class="bars">${days.map((v,i)=>`<div><b>${v}</b><i style="height:${Math.round(v/mx*100)}px"></i>${new Date(dayKey(6-i)+'T12:00:00').toLocaleDateString(LOC[lang],{weekday:'short'})}</div>`).join('')}</div></div>`+(ve?'':await dataCard());bindNotif();bindData();visDraw(true);geoDraw(true)}
 
 /* ---------- Orders ---------- */
 const ST=['nouvo','peye','nan fabrikasyon','voye','livre','anile'];

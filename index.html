@@ -499,7 +499,7 @@ function applyTheme(){
   if(g('float')==='0')css+='.hero-art img{animation:none!important}';
   let st=document.getElementById('siteTheme');if(!st){st=document.createElement('style');st.id='siteTheme';document.head.appendChild(st)}st.textContent=css}
 function sbVisit(){if(!SB_OK)return;try{if(sessionStorage.getItem('touliVisit'))return;sessionStorage.setItem('touliVisit','1')}catch(e){}
-  sbFetch('page_views',{method:'POST',headers:{Prefer:'return=minimal'},keepalive:true,body:JSON.stringify({path:location.pathname||'/'})}).catch(()=>{})}
+  fetch('/api/track',{method:'POST',keepalive:true}).catch(()=>{})}
 function sbOrder(o){if(!SB_OK)return;
   const items=(o.items||[]).map(it=>JSON.parse(JSON.stringify(it,(k,v)=>typeof v==='string'&&v.length>500&&!(/^data:image\//.test(v)&&v.length<400000)?'[photo]':v)));
   const row={id:o.id,total:o.total,status:'nouvo',method:o.method||'',customer:o.addr||{},items,meta:{sub:o.sub,ship:o.ship,tax:o.tax||0,paypal:o.pp||'',service:o.service||'',email:o.email||''}};
