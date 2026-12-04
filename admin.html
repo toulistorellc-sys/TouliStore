@@ -436,6 +436,146 @@ const SUPA_KEY=String(window.TOULI_CONFIG?.supabaseAnonKey||'').trim();
 const CONFIG_OK=/^https:\/\/[^\s]+\.supabase\.co$/i.test(SUPA_URL)&&SUPA_KEY.length>20;
 const sb=(CONFIG_OK&&window.supabase?.createClient)?window.supabase.createClient(SUPA_URL,SUPA_KEY):null;
 const $=id=>document.getElementById(id),app=$('app');
+/* ===== UNDO / REDO (Ctrl+Z, Ctrl+Y) : retounen sou yon erè ===== */
+const UNDO=(()=>{
+  const PK={products:'id',orders:'id',carriers:'id',settings:'key',messages:'id',claims:'id',product_sources:'product_id'};
+  const FILT=['eq','neq','gt','gte','lt','lte','like','ilike','is','in','match','not','or','filter','contains','containedBy','overlaps'];
+  const undoStack=[],redoStack=[],MAX=40;
+  let busy=false;
+  if(!sb)return{};
+  const rawFrom=sb.from.bind(sb);
+  const label=(op,table,n)=>({update:'Modifye',upsert:'Sove',insert:'Ajoute',delete:'Efase'}[op]||op)+' · '+table+(n>1?' ('+n+')':'');
+  const clean=r=>JSON.parse(JSON.stringify(r));
+  async function selectByPk(table,pk,ids){
+    if(!ids.length)return[];
+    const{data,error}=await rawFrom(table).select('*').in(pk,ids);
+    if(error)throw error;return data||[]}
+  async function restore(table,pk,rows){ /* mete liy yo tounen jan yo te ye (kreye si yo pa la) */
+    for(const r of rows){const{error}=await rawFrom(table).upsert(r);if(error)throw error}}
+  async function removeRows(table,pk,ids){
+    for(const id of ids){const{error}=await rawFrom(table).delete().eq(pk,id);if(error)throw error}}
+
+  function wrapBuilder(table,op,payload,builder){
+    const calls=[];let selectCalled=false;
+    const proxy=new Proxy(builder,{
+      get(target,prop){
+        const v=target[prop];
+        if(prop==='then'){
+          return(res,rej)=>run().then(res,rej)}
+        if(typeof v!=='function')return v;
+        return(...args)=>{
+          if(FILT.includes(prop))calls.push([prop,args]);
+          if(prop==='select')selectCalled=true;
+          const out=v.apply(target,args);
+          return out===target?proxy:out}}});
+    async function run(){
+      const pk=PK[table];
+      let before=[];
+      try{
+        if(pk&&op==='update'||pk&&op==='delete'){
+          let q=rawFrom(table).select('*');
+          calls.forEach(([m,a])=>{q=q[m](...a)});
+          const r=await q;before=r.data||[]}
+        else if(pk&&op==='upsert'){
+          const arr=[].concat(payload).filter(Boolean);
+          const ids=arr.map(x=>x[pk]).filter(x=>x!==undefined&&x!==null);
+          before=await selectByPk(table,pk,ids)}
+      }catch(e){before=null}
+      const result=await builder; /* bay vrè lòd la */
+      if(!result||result.error||!pk||before===null)return result;
+      try{
+        let entry=null;
+        if(op==='update'||op==='delete'){
+          if(!before.length)return result;
+          const ids=before.map(r=>r[pk]);
+          if(op==='update'){
+            const after=await selectByPk(table,pk,ids);
+            entry={undo:()=>restore(table,pk,clean(before)),redo:()=>restore(table,pk,clean(after))}}
+          else entry={undo:()=>restore(table,pk,clean(before)),redo:()=>removeRows(table,pk,ids)};
+          entry.label=label(op,table,before.length)}
+        else if(op==='upsert'){
+          const arr=[].concat(payload).filter(Boolean);
+          const ids=arr.map(x=>x[pk]).filter(x=>x!==undefined&&x!==null);
+          if(!ids.length)return result;
+          const had=new Set(before.map(r=>String(r[pk])));
+          const newIds=ids.filter(i=>!had.has(String(i)));
+          const after=await selectByPk(table,pk,ids);
+          entry={label:label(op,table,ids.length),
+            undo:async()=>{if(before.length)await restore(table,pk,clean(before));if(newIds.length)await removeRows(table,pk,newIds)},
+            redo:()=>restore(table,pk,clean(after))}}
+        else if(op==='insert'){
+          let rows=Array.isArray(result.data)?result.data:(result.data?[result.data]:[]);
+          if(!rows.length){ /* pa gen done retounen: eseye jwenn liy la nan payload */
+            const arr=[].concat(payload).filter(Boolean);
+            const ids=arr.map(x=>x[pk]).filter(x=>x!==undefined&&x!==null);
+            if(ids.length)rows=await selectByPk(table,pk,ids)}
+          if(!rows.length)return result;
+          const ids=rows.map(r=>r[pk]).filter(x=>x!==undefined);
+          if(!ids.length)return result;
+          entry={label:label(op,table,ids.length),
+            undo:()=>removeRows(table,pk,ids),
+            redo:()=>restore(table,pk,clean(rows))}}
+        if(entry){push(entry)}
+      }catch(e){console.warn('undo snapshot',e)}
+      return result}
+    return proxy}
+
+  sb.from=table=>{
+    const base=rawFrom(table);
+    return new Proxy(base,{get(t,prop){
+      const v=t[prop];
+      if(['update','upsert','insert','delete'].includes(prop)&&typeof v==='function')
+        return(...args)=>wrapBuilder(table,prop,args[0],v.apply(t,args));
+      return typeof v==='function'?v.bind(t):v}})};
+
+  function push(e){undoStack.push(e);if(undoStack.length>MAX)undoStack.shift();redoStack.length=0;paint();
+    notify(e.label)}
+  function notify(msg){
+    const el=document.getElementById('t');if(!el)return;
+    clearTimeout(window.__undoToast);
+    el.innerHTML='';el.append(msg+' ');
+    const b=document.createElement('button');b.type='button';b.textContent='↶ Defèt';
+    b.style.cssText='margin-left:8px;border:0;background:#111;color:#fff;border-radius:99px;padding:4px 12px;font-weight:700;cursor:pointer';
+    b.onclick=()=>undo();el.append(b);el.style.display='block';
+    window.__undoToast=setTimeout(()=>{el.style.display='none'},6000)}
+  async function step(from,to,word){
+    if(busy)return;const e=from.pop();
+    if(!e)return flash('Pa gen anyen pou '+word);
+    busy=true;
+    try{await(word==='defèt'?e.undo():e.redo());to.push(e);flash((word==='defèt'?'↶ Defèt: ':'↷ Refè: ')+e.label);refresh()}
+    catch(err){from.push(e);flash('Erè: '+(err.message||err))}
+    busy=false;paint()}
+  const undo=()=>step(undoStack,redoStack,'defèt');
+  const redo=()=>step(redoStack,undoStack,'refè');
+  function flash(m){const el=document.getElementById('t');if(!el)return;el.textContent=m;el.style.display='block';
+    clearTimeout(window.__undoToast);window.__undoToast=setTimeout(()=>{el.style.display='none'},3200)}
+  function refresh(){try{if(typeof render==='function'&&screen&&screen.name==='app')render()}catch(e){}}
+
+  /* bouton flotan (itil sou telefòn, kote pa gen Ctrl+Z) */
+  function paint(){
+    let box=document.getElementById('undobar');
+    if(!box){box=document.createElement('div');box.id='undobar';
+      box.style.cssText='position:fixed;right:14px;bottom:86px;z-index:98;display:none;gap:6px';
+      box.innerHTML='<button type="button" id="ubU" title="Ctrl+Z" style="border:0;border-radius:99px;padding:10px 14px;background:#111;color:#fff;font-weight:700;box-shadow:0 4px 16px #0005;cursor:pointer">↶ Defèt</button><button type="button" id="ubR" title="Ctrl+Y" style="border:0;border-radius:99px;padding:10px 14px;background:#fff;color:#111;font-weight:700;box-shadow:0 4px 16px #0005;cursor:pointer">↷</button>';
+      document.body.appendChild(box);
+      box.querySelector('#ubU').onclick=undo;box.querySelector('#ubR').onclick=redo}
+    box.style.display=(undoStack.length||redoStack.length)?'flex':'none';
+    box.querySelector('#ubU').disabled=!undoStack.length;box.querySelector('#ubU').style.opacity=undoStack.length?1:.4;
+    box.querySelector('#ubR').disabled=!redoStack.length;box.querySelector('#ubR').style.opacity=redoStack.length?1:.4}
+
+  /* Ctrl+Z / Cmd+Z = defèt · Ctrl+Y oswa Ctrl+Shift+Z = refè
+     Si w ap tape nan yon chan tèks, Ctrl+Z kontinye defèt tèks la sèlman. */
+  document.addEventListener('keydown',e=>{
+    if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+    const k=String(e.key).toLowerCase();
+    if(k!=='z'&&k!=='y')return;
+    const a=document.activeElement,typing=a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(checkbox|radio|button|range)$/.test(a.type||''));
+    if(typing)return;
+    e.preventDefault();
+    (k==='y'||e.shiftKey)?redo():undo()});
+  return{undo,redo,stack:undoStack}
+})();
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastTimer;const toast=m=>{const el=$('t');el.textContent=m;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',3200)};
 const money=n=>'$'+Number(n||0).toFixed(2);
