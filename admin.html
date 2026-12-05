@@ -1243,11 +1243,15 @@ async function dataCard(){
 function bindData(){const c=$('vdata');if(!c)return;c.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{const p=+b.dataset.p;if(!confirm(t(p?'vdConfirmOld':'vdConfirmAll')))return;b.disabled=true;const{error}=await sb.rpc('purge_visits',{p_days:p});toast(error?error.message:t('vdDone'));if(!error)dash()})}
 
 /* ---------- Dashboard ---------- */
+/* Supabase free plan: read orders without the customer photos (view orders_lite, SUPABASE-UPDATE-V13.sql).
+   Before V13 is installed it falls back to the full table, exactly as before. */
+async function ordersLite(fallbackCols,build){const r=await build(sb.from('orders_lite').select('row'));
+  if(!r.error)return{data:(r.data||[]).map(x=>x.row),error:null};return build(sb.from('orders').select(fallbackCols))}
 async function dash(){
   const day=d=>{const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-d);return x};
   const{data:vs,error:ve}=await sb.from('visit_stats').select('day,country,region,city,hits').gte('day',dayKey(29)).limit(5000);
   const days=[6,5,4,3,2,1,0].map(d=>(vs||[]).filter(r=>r.day===dayKey(d)).reduce((a,r)=>a+r.hits,0));
-  const{data:os}=await sb.from('orders').select('total,status,created_at,items');const o=os||[];
+  const{data:os}=await ordersLite('total,status,created_at,items',q=>q);const o=os||[];
   const{data:low}=await sb.from('products').select('name,stock').not('stock','is',null).lte('stock',5);
   const good=o.filter(x=>x.status!=='anile'),rev=good.reduce((s,x)=>s+Number(x.total||0),0),avg=good.length?rev/good.length:0,tp={};good.forEach(x=>(x.items||[]).forEach(i=>{tp[i.name]=(tp[i.name]||0)+(Number(i.qty||i.q)||1)}));const top=Object.entries(tp).sort((a,b)=>b[1]-a[1]).slice(0,5),nw=o.filter(x=>x.status==='nouvo').length,mx=Math.max(1,...days);
   newOrders=nw;
@@ -1265,10 +1269,10 @@ const stCls=s=>({nouvo:'new',peye:'paid','nan fabrikasyon':'prod',voye:'ship',li
 const SHIPCO=['UPS','USPS','FedEx'];let ordFilter='all';
 const trackUrl=(c,n)=>c==='USPS'?'https://tools.usps.com/go/TrackConfirmAction?tLabels='+encodeURIComponent(n):c==='FedEx'?'https://www.fedex.com/fedextrack/?trknbr='+encodeURIComponent(n):'https://www.ups.com/track?tracknum='+encodeURIComponent(n);
 const itemText=i=>String(i.tx||i.text||i.t||'').trim().slice(0,200);
-const itemPhoto=i=>{const p=(i.photo&&i.photo!=='yes'?i.photo:'')||i.thumb||'';return typeof p==='string'&&/^data:image\//.test(p)?p:''};
+const itemPhoto=i=>{const p=(i.photo&&i.photo!=='yes'?i.photo:'')||i.thumb||'';return typeof p==='string'&&/^(data:image\/|https:\/\/)/.test(p)?p:''};
 const itemOpts=i=>[i.color&&((i.cl||'Color')+': '+(i.cn||i.color)),i.size&&((i.sl||'Size')+': '+i.size),i.model&&('Model: '+i.model),i.cl,i.sl,i.tl,...Object.entries(i.x||{}).map(([k,v])=>k+': '+v)].filter(x=>x&&typeof x==='string'&&!x.startsWith('data:')).join(' · ');
 async function orders(){
-  const{data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(150);
+  const{data,error}=await ordersLite('*',q=>q.order('created_at',{ascending:false}).limit(150));
   if(error){$('v').innerHTML=`<div class="item">${esc(error.message)}</div>`;return}
   const{data:dsRows}=await sb.from('dropship_orders').select('*'),DSO=(dsRows||[]).reduce((m,r)=>{(m[r.order_id+'|'+r.product_id]=m[r.order_id+'|'+r.product_id]||[]).push(r);return m},{});
   const{data:srcRows}=await sb.from('product_sources').select('*'),SRC=Object.fromEntries((srcRows||[]).map(r=>[String(r.product_id),r]));
@@ -1284,7 +1288,7 @@ async function orders(){
   <div class="card" style="margin:10px 0;padding:12px;background:var(--card2)"><b>${t('cust')}:</b> ${esc(c.n||'—')}<br>
    ${em?`✉ <a style="color:var(--ac2)" href="mailto:${esc(em)}?subject=${encodeURIComponent('Touli Store · '+t('msgOrder')+' '+o.id)}">${esc(em)}</a>`:''}${ph?` · ☎ <a style="color:var(--ac2)" href="tel:+${ph}">${esc(c.p)}</a> · <a style="color:var(--ac2)" target="_blank" rel="noopener" href="https://wa.me/${ph}">WhatsApp</a>`:''}<br>
    <span class="mu">${t('shipTo')}:</span> ${esc(addr)||'—'} <button class="linkbtn cp" data-a="${esc(addr)}">⧉</button></div>
-  <div style="margin:4px 0 12px;font-size:14px">${(o.items||[]).map(i=>`<div>• <b>${esc(i.name)}</b> ×${i.qty||i.q||1}${itemOpts(i)?`<div class="mu" style="margin-left:12px">${esc(itemOpts(i))}</div>`:''}${srcLine(i,o)}${itemText(i)?`<div style="margin:4px 0 0 12px"><span class="mu">${esc(t('custText'))}:</span> <b>${esc(itemText(i))}</b></div>`:''}${itemPhoto(i)?`<div style="margin:6px 0 0 12px"><img src="${esc(itemPhoto(i))}" style="max-width:140px;max-height:140px;border-radius:10px;border:1px solid var(--line);cursor:zoom-in" onclick="lightbox(this.src)"> <a class="btn g sm" style="text-decoration:none" download="touli-${esc(o.id)}.jpg" href="${esc(itemPhoto(i))}">${esc(t('custDl'))}</a></div>`:''}</div>`).join('')}</div>
+  <div style="margin:4px 0 12px;font-size:14px">${(o.items||[]).map((i,ix)=>`<div>• <b>${esc(i.name)}</b> ×${i.qty||i.q||1}${itemOpts(i)?`<div class="mu" style="margin-left:12px">${esc(itemOpts(i))}</div>`:''}${srcLine(i,o)}${itemText(i)?`<div style="margin:4px 0 0 12px"><span class="mu">${esc(t('custText'))}:</span> <b>${esc(itemText(i))}</b></div>`:''}${itemPhoto(i)?`<div style="margin:6px 0 0 12px"><img src="${esc(itemPhoto(i))}" style="max-width:140px;max-height:140px;border-radius:10px;border:1px solid var(--line);cursor:zoom-in" onclick="lightbox(this.src)"> <a class="btn g sm" style="text-decoration:none" download="touli-${esc(o.id)}.jpg" target="_blank" rel="noopener" href="${esc(itemPhoto(i))}">${esc(t('custDl'))}</a></div>`:''}${i.photo==='db'?`<div style="margin:6px 0 0 12px" class="phslot"><button type="button" class="btn g sm loadph" data-o="${esc(o.id)}" data-i="${ix}">📷 ${esc(lang==='fr'?'Voir la photo du client':lang==='es'?'Ver la foto del cliente':'Show customer photo')}</button></div>`:''}</div>`).join('')}</div>
   <div class="row"><label class="lbl">${t('nav_orders')}<select class="st">${ST.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${esc(t(stKey(s)))}</option>`).join('')}</select></label>
    <label class="lbl">${t('shipCarrier')}<select class="sc">${SHIPCO.map(x=>`<option ${x===sc?'selected':''}>${x}</option>`).join('')}</select></label>
    <label class="lbl">${t('trackNo')}<input class="tr" value="${esc(o.tracking||'')}"></label>
@@ -1344,14 +1348,14 @@ function paintCounts(){[['msg',msgUnread],['orders',newOrders],['claims',claimsN
   document.querySelectorAll(`.nav [data-t=${k}] .badge,.bottomnav [data-t=${k}] .dot`).forEach(e=>e.remove());if(!n)return;
   const a=document.querySelector(`.nav [data-t=${k}]`);if(a)a.insertAdjacentHTML('beforeend',`<span class="badge">${n}</span>`);
   const b=document.querySelector(`.bottomnav [data-t=${k}]`);if(b)b.insertAdjacentHTML('beforeend',`<span class="dot">${n}</span>`)})}
-async function checkAlerts(){if(screen.name!=='app'||!sb)return;
+async function checkAlerts(){if(screen.name!=='app'||!sb||document.hidden)return;
   try{const a=await sb.from('messages').select('id',{count:'exact',head:true}).eq('is_read',false),b=await sb.from('orders').select('id',{count:'exact',head:true}).eq('status','nouvo');
     const cl=await sb.from('claims').select('id',{count:'exact',head:true}).eq('status','nouvo');const c={m:a.error?0:(a.count||0),o:b.error?0:(b.count||0),c:cl.error?0:(cl.count||0)};
     if(alertBase){if(c.m>alertBase.m)notify('msg',t('newMsgAlert'));if(c.o>alertBase.o)notify('order',t('newOrderAlert'));if(c.c>alertBase.c)notify('claim',t('newClaimAlert'))}
     alertBase=c;msgUnread=c.m;newOrders=c.o;claimsNew=c.c;paintCounts()}catch(e){}}
-function startAlerts(){stopAlerts();alertBase=null;checkAlerts();pollT=setInterval(checkAlerts,25000);
+function startAlerts(){stopAlerts();alertBase=null;checkAlerts();pollT=setInterval(checkAlerts,60000);if(!window.__alVis){window.__alVis=1;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pollT)checkAlerts()})}
   try{rtCh=sb.channel('touli-alerts').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},checkAlerts).on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},checkAlerts).on('postgres_changes',{event:'INSERT',schema:'public',table:'claims'},checkAlerts).subscribe()}catch(e){}}
-function stopAlerts(){clearInterval(pollT);if(rtCh){try{sb.removeChannel(rtCh)}catch(e){}rtCh=null}}
+function stopAlerts(){clearInterval(pollT);pollT=null;if(rtCh){try{sb.removeChannel(rtCh)}catch(e){}rtCh=null}}
 const notifBtn=()=>('Notification' in window&&Notification.permission!=='granted')?`<div class="card" style="margin-bottom:14px"><button class="btn g sm" id="en">${ico('bell')}${t('enableNotif')}</button></div>`:'';
 function bindNotif(){const b=$('en');if(b)b.onclick=async()=>{const p=await Notification.requestPermission();toast(p==='granted'?t('notifOn'):t('notifNo'));if(p==='granted')b.parentElement.remove()}}
 
@@ -1376,12 +1380,16 @@ async function msgView(){
     el.querySelector('.dl').onclick=async()=>{if(!confirm(t('delMsg')))return;await sb.from('messages').delete().eq('id',id);await msgView();checkAlerts()}})}
 
 /* ---------- Refund requests (claims) with customer proof ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('.loadph');if(!b)return;b.disabled=true;
+  const{data,error}=await sb.from('orders').select('items').eq('id',b.dataset.o).maybeSingle();if(error||!data){b.disabled=false;return toast(error?error.message:t('err'))}
+  const ph=((data.items||[])[+b.dataset.i]||{}).photo||'';if(!/^(data:image\/|https:\/\/)/.test(ph)){b.textContent='—';return}
+  b.parentElement.innerHTML=`<img src="${esc(ph)}" style="max-width:140px;max-height:140px;border-radius:10px;border:1px solid var(--line);cursor:zoom-in" onclick="lightbox(this.src)"> <a class="btn g sm" style="text-decoration:none" download="touli-${esc(b.dataset.o)}.jpg" target="_blank" rel="noopener" href="${esc(ph)}">${esc(t('custDl'))}</a>`});
 function lightbox(src){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000d;z-index:200;display:grid;place-items:center;padding:16px;cursor:zoom-out';d.innerHTML=`<img src="${src}" style="max-width:100%;max-height:100%;border-radius:10px">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
 async function claimsView(){
   const{data,error}=await sb.from('claims').select('*').order('created_at',{ascending:false}).limit(200);
   if(error){$('v').innerHTML=`<div class="item">${esc(t('v4Err')+error.message)}</div>`;return}
   const list=data||[],ids=[...new Set(list.map(c=>c.order_id))];
-  const{data:os}=ids.length?await sb.from('orders').select('*').in('id',ids):{data:[]};const OM=Object.fromEntries((os||[]).map(o=>[o.id,o]));
+  const{data:os}=ids.length?await ordersLite('*',q=>q.in('id',ids)):{data:[]};const OM=Object.fromEntries((os||[]).map(o=>[o.id,o]));
   const CS=['nouvo','verifye','apwouve','rejte'],pc={nouvo:'new',verifye:'prod',apwouve:'done',rejte:'cancel'};
   $('v').innerHTML=notifBtn()+(list.map(c=>{const o=OM[c.order_id]||{},cu=o.customer||{},sc=o.ship_carrier||'UPS',ph=(c.photos||[]);
    const carrierRisk=c.reason==='lost'||c.reason==='damaged';
@@ -1815,9 +1823,43 @@ async function r2Cleanup(mode){
   const p=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(apiErr(p.error,t('api_clean')));
   return p}
+
+/* ---------- Supabase free plan: database size + move old customer photos to R2 ---------- */
+const SBU={fr:{t:'Base de données Supabase (plan gratuit)',db:'Taille de la base',of:'sur 500 Mo gratuits',ph:'Commandes avec la photo DANS la base',phD:'Ces photos prennent de la place et sont lourdes à charger. Déplacez-les vers R2 (gratuit jusqu’à 10 Go) : la commande garde un lien vers la photo.',mv:'Déplacer les photos vers R2',mvN:'Déplacement {a}/{b}…',done:'{n} photo(s) déplacée(s) ✓',none:'Toutes les photos sont déjà sur R2 ✓',need:'Exécutez SUPABASE-UPDATE-V13.sql dans Supabase → SQL Editor pour voir ces chiffres.',tips:'Le plan gratuit donne 500 Mo de base, 5 Go de données envoyées par mois et met le projet en pause après 7 jours sans visite. Le site lit maintenant les données une fois toutes les 5 minutes par visiteur, l’admin charge les commandes sans les photos, et Vercel réveille la base chaque jour.',usage:'Voir la consommation dans Supabase'},
+ en:{t:'Supabase database (free plan)',db:'Database size',of:'of 500 MB free',ph:'Orders with the photo INSIDE the database',phD:'These photos take space and are heavy to load. Move them to R2 (free up to 10 GB): the order keeps a link to the photo.',mv:'Move photos to R2',mvN:'Moving {a}/{b}…',done:'{n} photo(s) moved ✓',none:'All photos are already on R2 ✓',need:'Run SUPABASE-UPDATE-V13.sql in Supabase → SQL Editor to see these numbers.',tips:'The free plan gives a 500 MB database, 5 GB of data sent per month, and pauses the project after 7 days without visits. The site now reads data once every 5 minutes per visitor, the admin loads orders without photos, and Vercel wakes the database every day.',usage:'See usage in Supabase'},
+ es:{t:'Base de datos Supabase (plan gratis)',db:'Tamaño de la base',of:'de 500 MB gratis',ph:'Pedidos con la foto DENTRO de la base',phD:'Estas fotos ocupan espacio y pesan al cargar. Muévalas a R2 (gratis hasta 10 GB): el pedido guarda un enlace a la foto.',mv:'Mover las fotos a R2',mvN:'Moviendo {a}/{b}…',done:'{n} foto(s) movida(s) ✓',none:'Todas las fotos ya están en R2 ✓',need:'Ejecute SUPABASE-UPDATE-V13.sql en Supabase → SQL Editor para ver estas cifras.',tips:'El plan gratis da 500 MB de base, 5 GB de datos enviados al mes y pausa el proyecto tras 7 días sin visitas. El sitio ahora lee los datos una vez cada 5 minutos por visitante, el admin carga los pedidos sin fotos y Vercel despierta la base cada día.',usage:'Ver el consumo en Supabase'}};
+const sbu=(k,v={})=>String((SBU[lang]||SBU.en)[k]??SBU.en[k]).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+async function sbUsageCard(box){
+  const ref=(String(SUPA_URL||'').match(/https:\/\/([a-z0-9]+)\.supabase\.co/)||[])[1]||'';
+  const link=ref?`<a class="btn g sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://supabase.com/dashboard/project/${ref}/settings/usage">${esc(sbu('usage'))} ↗</a>`:'';
+  const{data:u,error}=await sb.rpc('supabase_usage');
+  if(error){box.innerHTML=`<b>${esc(sbu('t'))}</b><p class="mu" style="margin:6px 0">${esc(sbu('need'))}</p><p class="mu" style="font-size:13px;margin:0 0 8px">${esc(sbu('tips'))}</p>${link}`;return}
+  const pc=Math.min(100,Math.round(u.db_bytes/(500*1048576)*100)),col=pc>85?'var(--bad)':pc>60?'var(--ac)':'var(--ok)';
+  box.innerHTML=`<b>${esc(sbu('t'))}</b>
+   <div style="display:flex;justify-content:space-between;margin:10px 0 4px;font-size:13px"><span>${esc(sbu('db'))}: <b>${fmtMB(u.db_bytes)}</b> ${esc(sbu('of'))}</span><b style="color:${col}">${pc}%</b></div>
+   <div style="height:10px;border-radius:99px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.max(2,pc)}%;background:${col}"></div></div>
+   <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>${esc(sbu('ph'))}: <b>${u.orders_with_db_photo}</b></span>${u.orders_with_db_photo?`<button class="btn sm" id="mvph">${esc(sbu('mv'))}</button>`:`<span class="pill done">${esc(sbu('none'))}</span>`}</div>
+   ${u.orders_with_db_photo?`<p class="mu" style="font-size:13px;margin:6px 0 0">${esc(sbu('phD'))}</p>`:''}
+   <p class="mu" style="font-size:13px;margin:12px 0 8px">${esc(sbu('tips'))}</p>${link}`;
+  const b=$('mvph');if(b)b.onclick=()=>moveDbPhotos(b,box)}
+async function moveDbPhotos(b,box){b.disabled=true;
+  const{data:rows,error}=await sb.from('orders_lite').select('id').eq('has_db_photo',true).limit(1000);if(error){b.disabled=false;return toast(error.message)}
+  let moved=0,k=0;const auth='Bearer '+await tok();
+  for(const r of rows||[]){k++;b.textContent=sbu('mvN',{a:k,b:rows.length});
+    const{data:o}=await sb.from('orders').select('items').eq('id',r.id).maybeSingle();if(!o||!Array.isArray(o.items))continue;
+    const items=o.items;let changed=false;
+    for(let i=0;i<items.length;i++){const ph=items[i]&&items[i].photo;if(typeof ph!=='string'||!/^data:image\/(jpeg|png|webp)/.test(ph))continue;
+      try{const blob=await (await fetch(ph)).blob();
+        const u=await fetch('/api/r2-upload-url',{method:'POST',headers:{'Content-Type':'application/json',Authorization:auth},body:JSON.stringify({purpose:'order',orderId:r.id,contentType:blob.type,size:blob.size})});
+        const d=await u.json().catch(()=>({}));if(!u.ok)throw new Error(d.error||('HTTP '+u.status));
+        const put=await fetch(d.uploadUrl,{method:'PUT',headers:{'Content-Type':blob.type},body:blob});if(!put.ok)throw new Error('R2 PUT '+put.status);
+        items[i]={...items[i],photo:d.publicUrl};changed=true;moved++}catch(e){toast(e.message);b.disabled=false;b.textContent=sbu('mv');return sbUsageCard(box)}}
+    if(changed){const{error:e2}=await sb.from('orders').update({items}).eq('id',r.id);if(e2){toast(e2.message);break}}}
+  toast(sbu('done',{n:moved}));sbUsageCard(box)}
 async function space(){
   localStorage.removeItem('autoClean'); // never delete automatically
-  $('v').innerHTML=`<p class="mu" style="margin:0 0 14px">${esc(t('spaceDesc'))}</p><div class="item" id="sp-box">${t('analyzing')}</div>`;
+  $('v').innerHTML=`<div class="card" id="sbu-box" style="margin-bottom:14px">${skel(1)}</div><p class="mu" style="margin:0 0 14px">${esc(t('spaceDesc'))}</p><div class="item" id="sp-box">${t('analyzing')}</div>`;
+  sbUsageCard($('sbu-box')).catch(e=>{$('sbu-box').textContent=e.message});
   const box=$('sp-box');
   try{
     const s=await r2Cleanup('scan');

@@ -374,12 +374,18 @@ try{JSON.parse(localStorage.getItem('touliProducts')||'[]').forEach(s=>{let p=pr
    (managed from /admin) is merged on top. If Supabase is down or not set up, nothing breaks. */
 const SB=(window.TOULI_CONFIG||{}),SB_OK=/^https:\/\/[^\s]+\.supabase\.co$/i.test(String(SB.supabaseUrl||''))&&String(SB.supabaseAnonKey||'').length>20;
 let SET={};
-const sbFetch=(path,opt={})=>fetch(SB.supabaseUrl+'/rest/v1/'+path,{cache:'no-store',...opt,headers:{apikey:SB.supabaseAnonKey,'Content-Type':'application/json',...(opt.headers||{})}});
+/* Reads of products / settings / reviews are kept 5 minutes in the browser: Supabase's free plan counts every byte sent.
+   Admin changes still show at once in a browser where the admin is open (BroadcastChannel forces a fresh read). */
+const SB_TTL=5*60*1000,SB_PREVIEW=new URLSearchParams(location.search).has('preview');
+const sbFetch=(path,opt={})=>{const{fresh,...o}=opt,get=!o.method||o.method==='GET',ck=get&&!SB_PREVIEW&&/^(products|settings|reviews)\?/.test(path)?'sbc:'+path:'';
+  if(ck&&!fresh&&!window.__sbForce){try{const c=JSON.parse(localStorage.getItem(ck)||'null');if(c&&Date.now()-c.t<SB_TTL)return Promise.resolve(new Response(c.b,{status:200,headers:{'Content-Type':'application/json'}}))}catch(e){}}
+  return fetch(SB.supabaseUrl+'/rest/v1/'+path,{cache:'no-store',...o,headers:{apikey:SB.supabaseAnonKey,'Content-Type':'application/json',...(o.headers||{})}}).then(r=>{
+    if(ck&&r.ok)r.clone().text().then(b=>{try{if(b.length<1500000)localStorage.setItem(ck,JSON.stringify({t:Date.now(),b}))}catch(e){}}).catch(()=>{});return r})};
 function sbBlank(r){const isR=(r.cat==='Rings');return{...(isR?{ring:'name',kw:RK}:{}),gallery:Array.isArray(r.images)?r.images:[],noPhoto:r.allow_photo===false,noText:r.allow_text===false,photoLabel:r.photo_label||'',textLabel:r.text_label||'',id:r.id,name:r.name,cat:r.cat||'Accessories',price:Number(r.price)||0,bonus:r.bonus||'',img:r.img||'',desc:r.descr||'',colors:[],shape:'round',det:['Made to order','Personalized for you']}}
 async function sbSync(){
   if(!SB_OK)return;
   try{
-    let [pr,st,rvRows]=await Promise.all([sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock,images,allow_photo,allow_text,photo_label,text_label,config&order=id'),sbFetch('settings?select=key,value'),loadReviewsDB()]);
+    let [pr,st,rvRows]=await Promise.all([sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock,images,allow_photo,allow_text,photo_label,text_label,config&order=id'),sbFetch('settings?select=key,value'),typeof loadReviewsDB==='function'?loadReviewsDB():null]);
     if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock,images,allow_photo,allow_text,photo_label,text_label&order=id');   // before V8
     if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active,descr,stock&order=id');   // before V5
     if(!pr.ok)pr=await sbFetch('products?select=id,name,cat,price,bonus,img,active&order=id');   // older database without new columns
@@ -416,12 +422,11 @@ async function sbSync(){
 function sbAutoRefresh(){
   if(!SB_OK||window.__sbAuto)return;window.__sbAuto=1;
   let busy=0;
-  const run=async()=>{if(busy||document.hidden)return;busy=1;try{await sbSync()}finally{busy=0}};
-  setInterval(run,15000);                                   // every 15 seconds while the tab is visible
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()});
-  window.addEventListener('focus',run);
-  window.addEventListener('online',run);
-  try{const bc=new BroadcastChannel('touli-admin');bc.onmessage=()=>run()}catch(e){}   // instant when admin is open in the same browser
+  const run=async force=>{if(busy||document.hidden)return;busy=1;window.__sbForce=!!force;try{await sbSync()}finally{window.__sbForce=false;busy=0}};
+  setInterval(()=>run(),10*60*1000);                        // every 10 minutes (was 15 seconds) — uses the 5-minute cache
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()});   // cache decides if a real request is needed
+  window.addEventListener('online',()=>run());
+  try{const bc=new BroadcastChannel('touli-admin');bc.onmessage=()=>run(true)}catch(e){}   // instant when admin is open in the same browser
 }
 
 /* ---- product options managed in Admin > Products (V8): colors, sizes, styles, extra fields, details ---- */
@@ -501,10 +506,19 @@ function applyTheme(){
   let st=document.getElementById('siteTheme');if(!st){st=document.createElement('style');st.id='siteTheme';document.head.appendChild(st)}st.textContent=css}
 function sbVisit(){if(!SB_OK)return;try{if(sessionStorage.getItem('touliVisit'))return;sessionStorage.setItem('touliVisit','1')}catch(e){}
   fetch('/api/track',{method:'POST',keepalive:true}).catch(()=>{})}
-function sbOrder(o){if(!SB_OK)return;
+async function sbOrder(o){if(!SB_OK)return;
   const items=(o.items||[]).map(it=>JSON.parse(JSON.stringify(it,(k,v)=>typeof v==='string'&&v.length>500&&!(/^data:image\//.test(v)&&v.length<400000)?'[photo]':v)));
   const row={id:o.id,total:o.total,status:'nouvo',method:o.method||'',customer:o.addr||{},items,meta:{sub:o.sub,ship:o.ship,tax:o.tax||0,paypal:o.pp||'',service:o.service||'',email:o.email||''}};
-  sbFetch('orders',{method:'POST',headers:{Prefer:'return=minimal'},keepalive:true,body:JSON.stringify(row)}).then(r=>{if(!r.ok)console.warn('Order not saved to Supabase',r.status)}).catch(()=>{})}
+  const body=JSON.stringify(row);
+  try{const r=await sbFetch('orders',{method:'POST',headers:{Prefer:'return=minimal'},keepalive:body.length<60000,body});   // keepalive only allows ~64 KB
+    if(!r.ok){console.warn('Order not saved to Supabase',r.status);return}}catch(e){console.warn('Order not saved to Supabase',e);return}
+  // Customer photo → Cloudflare R2, then the order keeps only the link (saves Supabase space + bandwidth).
+  // If anything fails, the photo simply stays in the order as before.
+  for(let i=0;i<items.length;i++){const ph=items[i].photo;if(typeof ph!=='string'||!/^data:image\/(jpeg|png|webp)/.test(ph))continue;
+    try{const blob=await (await fetch(ph)).blob();
+      const u=await fetch('/api/r2-upload-url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({purpose:'order',orderId:o.id,email:o.email,contentType:blob.type,size:blob.size})});if(!u.ok)break;
+      const d=await u.json();const put=await fetch(d.uploadUrl,{method:'PUT',headers:{'Content-Type':blob.type},body:blob});if(!put.ok)break;
+      await sbFetch('rpc/set_order_photo',{method:'POST',body:JSON.stringify({p_order:o.id,p_email:o.email,p_line:i,p_url:d.publicUrl})})}catch(e){break}}}
 
 /* ================= i18n ================= */
 const LANGS={en:['United States','us','English'],es:['España','es','Español'],fr:['France','fr','Français']};
@@ -1102,7 +1116,7 @@ Object.assign(T.es,{rvVerified:'Compra verificada',rvReply:'Respuesta de Touli S
  etaT:'Entrega estimada',etaOrder:'Pide hoy, llega',etaBy:'Enviado por',etaSup:'nuestro socio',etaBiz:'Días hábiles, direcciones en EE. UU.'});
 const rvDate=d=>{try{return new Date(d).toLocaleDateString(lang==='fr'?'fr-FR':lang==='es'?'es-ES':'en-US',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
 const shortD=d=>d.toLocaleDateString(lang==='fr'?'fr-FR':lang==='es'?'es-ES':'en-US',{weekday:'short',day:'numeric',month:'short'});
-async function loadReviewsDB(){if(!SB_OK)return null;try{const r=await sbFetch('reviews?select=id,created_at,product_id,name,stars,body,reply,reply_at,verified&status=eq.published&order=created_at.desc&limit=2000');if(!r.ok)return null;return await r.json()}catch(e){return null}}
+async function loadReviewsDB(fresh){if(!SB_OK)return null;try{const r=await sbFetch('reviews?select=id,created_at,product_id,name,stars,body,reply,reply_at,verified&status=eq.published&order=created_at.desc&limit=2000',{fresh});if(!r.ok)return null;return await r.json()}catch(e){return null}}
 function setReviews(rows){if(!Array.isArray(rows))return;const m={};rows.forEach(x=>{(m[x.product_id]=m[x.product_id]||[]).push({name:x.name,stars:+x.stars,text:x.body,date:x.created_at,verified:!!x.verified,reply:x.reply||'',replyAt:x.reply_at})});reviews=m}
 /* rating breakdown + list + form (called from pgProduct) */
 function revSection(id){const rv=reviews[id]||[],avg=rate(id),N=rv.length,show=window.__rvAll===id?rv:rv.slice(0,6);
@@ -1126,7 +1140,7 @@ function reviewForm(id){const box=$('revform');if(!box)return;if(box.innerHTML){
   const b=$('rvgo');b.disabled=true;b.textContent=t('rvSending');
   try{const r=await sbFetch('rpc/submit_review',{method:'POST',body:JSON.stringify({p_product:id,p_name:name,p_stars:s,p_body:body,p_order:$('rvo').value.trim(),p_email:$('rve').value.trim()})});const d=await r.json().catch(()=>({}));
    if(!r.ok){const m=String(d.message||'');throw new Error(/duplicate/.test(m)?t('rvDup'):/too_many/.test(m)?t('rvMany'):/already/.test(m)?t('rvAlready'):/name|stars|short/.test(m)?t('rvFill'):t('rvErr'))}
-   const rows=await loadReviewsDB();if(rows)setReviews(rows);else (reviews[id]=reviews[id]||[]).unshift({name,stars:s,text:body,date:new Date().toISOString(),verified:!!d.verified});
+   const rows=await loadReviewsDB(true);if(rows)setReviews(rows);else (reviews[id]=reviews[id]||[]).unshift({name,stars:s,text:body,date:new Date().toISOString(),verified:!!d.verified});
    toast(d.verified?t('rvThanksV'):t('rvThanks'));pgProduct(id);setTimeout(()=>{const e=$('rev');e&&e.scrollIntoView({behavior:'smooth'})},50)}
   catch(e){msg.style.color='#c0392b';msg.textContent=e.message||t('rvErr');b.disabled=false;b.textContent=t('rvSend')}}}
 /* delivery estimate from Admin > Delivery & dates (settings key "delivery") */
@@ -1143,6 +1157,6 @@ function etaHtml(p){const e=etaFor(p);if(!e)return'';return `<div class="eta">${
 .spick{display:flex;gap:2px}.spick button{background:none;border:0;font-size:32px;line-height:1;color:#d5d5d5;cursor:pointer;padding:0 2px;transition:transform .1s}.spick button.on,.spick button.hov{color:#f5a300}.spick button:hover{transform:scale(1.15)}
 .eta{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(24,121,78,.06)}.eta b{display:block;font-size:14px}.eta svg{flex:none;margin-top:2px}
 @media(max-width:600px){.rvgrid{grid-template-columns:1fr}}`;document.head.appendChild(st)})();
-if(/^#\/product\//.test(location.hash))try{route()}catch(e){}
+loadReviewsDB().then(r=>{if(r){setReviews(r);if(!/^#\/checkout/.test(location.hash))try{route()}catch(e){}}});
 </script>
 </body></html>
