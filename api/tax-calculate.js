@@ -1,9 +1,35 @@
 // Stripe Tax quote for checkout. Keep STRIPE_SECRET_KEY server-side only.
 // Configure STRIPE_TAX_CODE to the correct tax code for the actual products sold.
+//
+// Without Stripe (no STRIPE_SECRET_KEY / STRIPE_TAX_CODE), checkout uses a simple flat rate per state:
+//   TAX_RATES    = "IA:7"  (default) — percent per state, comma separated, e.g. "IA:7,IL:6.25"
+//                  States not listed pay 0 tax. Set TAX_RATES=none to charge no tax anywhere.
+//   TAX_SHIPPING = "1" to also tax the shipping charge (default: shipping not taxed).
+const STATE_CODES = { pennsylvania:'PA', iowa:'IA', 'new york':'NY', 'new jersey':'NJ', california:'CA', texas:'TX', florida:'FL', illinois:'IL', missouri:'MO', nebraska:'NE', minnesota:'MN', wisconsin:'WI' };
+function flatTax(req, res) {
+  const b = req.body || {}, a = b.address || {}, items = Array.isArray(b.items) ? b.items.slice(0, 30) : [];
+  const country = String(a.k || '').toLowerCase();
+  if (!a.a || !a.c || !a.s || !a.z || !/united states|^us$|^usa$/i.test(country) || !items.length) return res.status(400).json({ error: 'A complete US shipping address and cart items are required.' });
+  const state = (STATE_CODES[String(a.s).trim().toLowerCase()] || String(a.s).trim().toUpperCase()).slice(0, 2);
+  const raw = String(process.env.TAX_RATES ?? 'IA:7').trim();
+  const rates = {};
+  if (raw.toLowerCase() !== 'none') raw.split(',').forEach(x => { const [s, r] = x.split(':').map(v => String(v || '').trim()); const n = Number(r); if (/^[A-Za-z]{2}$/.test(s) && n >= 0 && n < 20) rates[s.toUpperCase()] = n; });
+  const pct = rates[state] || 0;
+  let taxable = 0, itemsTotal = 0;
+  for (const it of items) {
+    const amount = Math.round(Number(it.amount)), qty = Math.max(1, Math.min(99, Math.floor(Number(it.quantity) || 1)));
+    if (!Number.isFinite(amount) || amount < 0) return res.status(400).json({ error: 'Invalid cart amount' });
+    taxable += amount * qty; itemsTotal += amount * qty;
+  }
+  const shipping = Math.max(0, Math.round(Number(b.shipping) || 0));
+  if (/^(1|true|yes)$/i.test(String(process.env.TAX_SHIPPING || ''))) taxable += shipping;
+  const tax = Math.round(taxable * pct / 100);
+  return res.status(200).json({ calculation: '', tax_amount: tax, total: itemsTotal + shipping + tax, mode: 'flat', state, rate: pct });
+}
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   const key = process.env.STRIPE_SECRET_KEY, taxCode = process.env.STRIPE_TAX_CODE;
-  if (!key || !taxCode) return res.status(503).json({ error: 'Stripe Tax is not configured. Add STRIPE_SECRET_KEY and STRIPE_TAX_CODE in Vercel.' });
+  if (!key || !taxCode) return flatTax(req, res);
   try {
     const b = req.body || {}, a = b.address || {}, items = Array.isArray(b.items) ? b.items.slice(0, 30) : [];
     const country = String(a.k || '').toLowerCase();
