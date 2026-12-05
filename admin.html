@@ -1327,8 +1327,7 @@ async function orders(){
         toast('Shipping label created');orders();
       }catch(err){toast(err.message||'Shippo error')}
     };
-    el.querySelector('.pr').onclick=()=>{const c=o.customer||{},w=window.open('','_blank');if(!w)return;
-      w.document.write(`<title>${esc(o.id)}</title><body style="font:14px Arial;max-width:680px;margin:30px auto"><h2>Touli Store — ${esc(t('msgOrder'))} #${esc(o.id)}</h2><p><b>SHIP TO</b><br><b>${esc(c.n||'')}</b><br>${esc([c.a,c.c,c.s,c.z,c.k].filter(Boolean).join(', '))}<br>${esc(c.p||'')} ${esc(c.e||'')}</p><p><b>${esc(o.ship_carrier||'UPS')}</b> ${esc(o.tracking||'')}</p><div id="qr" style="margin:12px 0"></div><table width="100%" cellpadding="6" style="border-collapse:collapse">${(o.items||[]).map(i=>`<tr style="border-top:1px solid #ccc"><td><b>${esc(i.name)}</b><br><small>${esc(itemOpts(i))}</small></td><td align="right">×${i.qty||i.q||1}</td></tr>`).join('')}</table><p><b>${money(o.total)}</b></p><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\\/script><script>new QRCode(document.getElementById('qr'),{text:${JSON.stringify(o.tracking?trackUrl(o.ship_carrier||'UPS',o.tracking):location.origin+'/#/order/'+o.id)},width:110,height:110});<\\/script>`);w.document.close();w.print()};
+    el.querySelector('.pr').onclick=()=>printSlip(o);
     el.querySelector('.sv').onclick=()=>done(sb.from('orders').update(get()).eq('id',id),t('saved'));
     el.querySelector('.ev').onclick=()=>{const g=get(),note=el.querySelector('.nt').value.trim();if(!g.location&&!note)return;
       done(sb.from('orders').update({...g,events:[...(o.events||[]),{t:new Date().toISOString(),loc:g.location,note}]}).eq('id',id),t('updAdded'))};
@@ -1337,6 +1336,75 @@ async function orders(){
       const cu=o.customer||{},msg=`${t('msgOrder')} ${id}\n${t('msgCustomer')}: ${cu.n} (${cu.e||''} ${cu.p||''})\n${t('msgAddress')}: ${[cu.a,cu.c,cu.s,cu.z,cu.k].filter(Boolean).join(', ')}\n${t('msgItems')}: ${(o.items||[]).map(i=>i.name+' x'+(i.qty||i.q||1)).join(', ')}`;
       const ph=(c.phone||'').replace(/\D/g,'');
       if(ph)window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg));else if(c.email)location.href='mailto:'+c.email+'?subject='+encodeURIComponent(t('msgOrder')+' '+id)+'&body='+encodeURIComponent(msg);else toast(t('noContact'))}})}
+
+/* ---------- Print order slip: any paper size, product + customer photos, QR code ---------- */
+const PRINT_SIZES=[
+ ['label4x6','4×6 in label — thermal (Rollo, Munbyn, Zebra, Dymo 4XL)','4in 6in',1],
+ ['label4x4','4×4 in label','4in 4in',1],
+ ['half','Half Letter 5.5×8.5 in','5.5in 8.5in',0],
+ ['letter','Letter 8.5×11 in — home / office printer','letter',0],
+ ['a4','A4 210×297 mm','A4',0]];
+function qrDataUrl(text,px){return new Promise(res=>{const go=()=>{try{const d=document.createElement('div');new QRCode(d,{text,width:px,height:px,correctLevel:QRCode.CorrectLevel.M});const c=d.querySelector('canvas');res(c?c.toDataURL('image/png'):'')}catch(e){res('')}};
+  if(window.QRCode)return go();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=go;s.onerror=()=>res('');document.head.appendChild(s)})}
+async function printSlip(o){
+  const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to print');
+  w.document.write('<p style="font:16px Arial;padding:30px">Preparing…</p>');
+  let items=o.items||[];
+  if(items.some(i=>i.photo==='db')){try{const{data}=await sb.from('orders').select('items').eq('id',o.id).maybeSingle();if(data&&Array.isArray(data.items))items=data.items}catch(e){}}
+  const c=o.customer||{},abs=u=>!u?'':/^(https?:|data:)/.test(u)?u:location.origin+'/'+String(u).replace(/^\/+/,'');
+  const carrier=o.ship_carrier||'USPS',link=o.tracking?trackUrl(carrier,o.tracking):location.origin+'/#/order/'+encodeURIComponent(o.id);
+  const qr=await qrDataUrl(link,300);
+  const date=new Date(o.created_at||o.date||Date.now()).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});
+  const rows=items.map(i=>{const ph=/^(data:image\/|https:\/\/)/.test(i.photo||'')?i.photo:'',img=abs(i.img||i.thumb||''),tx=itemText(i);
+    return `<div class="it"><div class="th">${img?`<img src="${esc(img)}" onerror="this.remove()">`:''}</div>
+     <div class="tx"><b>${esc(i.name)}</b> <span class="q">× ${i.qty||i.q||1}</span>${itemOpts(i)?`<div class="op">${esc(itemOpts(i))}</div>`:''}${tx?`<div class="ct">Text: “${esc(tx)}”</div>`:''}</div>
+     ${ph?`<div class="cp"><img src="${esc(ph)}"><small>Customer photo</small></div>`:''}</div>`}).join('');
+  const addr=[c.a,[c.c,c.s,c.z].filter(Boolean).join(', '),c.k].filter(Boolean).map(esc).join('<br>');
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Order ${esc(o.id)}</title><style id="pg"></style><style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:#eee}
+.bar{position:sticky;top:0;background:#1d1f27;color:#fff;padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:9;font-size:14px}
+.bar select,.bar button{font-size:15px;padding:8px 12px;border-radius:8px;border:0}.bar button{background:#ff7a00;color:#fff;font-weight:bold;cursor:pointer}
+.bar label{display:flex;gap:5px;align-items:center}
+.sheet{background:#fff;margin:16px auto;padding:var(--pad);width:var(--w);min-height:var(--h);box-shadow:0 2px 12px #0003}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:2px solid #111;padding-bottom:8px}
+.hd img.logo{height:var(--logo);max-width:45%;object-fit:contain}.hd .no{text-align:right;font-size:var(--fs)}.hd .no b{font-size:calc(var(--fs)*1.5);display:block}
+.mid{display:flex;justify-content:space-between;gap:12px;margin:10px 0}.to{font-size:calc(var(--fs)*1.15);line-height:1.35}.to h4{margin:0 0 3px;font-size:var(--fs);letter-spacing:.08em;color:#555}
+.qr{text-align:center;font-size:calc(var(--fs)*.75);color:#444}.qr img{width:var(--qr);height:var(--qr);display:block;image-rendering:pixelated}
+.it{display:flex;gap:10px;align-items:center;border-top:1px solid #ccc;padding:7px 0;break-inside:avoid;font-size:var(--fs)}
+.th img{width:var(--thumb);height:var(--thumb);object-fit:cover;border-radius:6px;border:1px solid #ddd}.tx{flex:1}.q{font-weight:bold;white-space:nowrap}
+.op{color:#333;margin-top:2px}.ct{margin-top:3px;font-weight:bold}.cp{text-align:center}.cp img{width:var(--cphoto);height:var(--cphoto);object-fit:cover;border:2px solid #111;border-radius:6px;display:block}.cp small{font-size:10px}
+.ft{border-top:2px solid #111;margin-top:8px;padding-top:6px;display:flex;justify-content:space-between;font-size:var(--fs)}.thx{font-size:calc(var(--fs)*.9);margin-top:8px;text-align:center}
+.note{background:#fff6e0;border:1px dashed #c90;padding:6px;margin-top:6px;font-size:var(--fs)}
+body.lbl .hide-lbl{display:none}
+@media print{body{background:#fff}.bar{display:none}.sheet{margin:0;box-shadow:none;width:auto;min-height:0}}
+</style></head><body>
+<div class="bar"><b>🖨 Print</b><select id="sz">${PRINT_SIZES.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('')}</select>
+<label><input type="checkbox" id="pp" checked> Photos</label><label><input type="checkbox" id="pr" checked> Prices</label>
+<button id="go">Print</button><span style="opacity:.75">Tip: in the print window choose your printer, Scale 100% / “Actual size”, Margins: None.</span></div>
+<div class="sheet" id="sh">
+<div class="hd"><img class="logo" src="${esc(location.origin)}/assets/logo.png" onerror="this.outerHTML='<b style=font-size:20px>Touli Store</b>'"><div class="no">ORDER<b>#${esc(o.id)}</b>${esc(date)}<br>${esc(carrier)}${o.tracking?' · '+esc(o.tracking):''}</div></div>
+<div class="mid"><div class="to"><h4>SHIP TO</h4><b>${esc(c.n||'')}</b><br>${addr}${c.p?'<br>☎ '+esc(c.p):''}${c.e?'<br>'+esc(c.e):''}</div>
+<div class="qr">${qr?`<img src="${qr}">`:''}${o.tracking?'Scan to track':'Scan for order'}</div></div>
+<div class="items">${rows}</div>
+${o.admin_note?`<div class="note hide-lbl"><b>Note:</b> ${esc(o.admin_note)}</div>`:''}
+<div class="ft"><span>${items.reduce((n,i)=>n+(Number(i.qty||i.q)||1),0)} item(s)</span><b class="price">Total ${money(o.total)}</b></div>
+<div class="thx hide-lbl">Thank you for shopping with Touli Store! ♥ Questions? toulistorellc@gmail.com</div>
+</div>
+<script>
+const SZ=${JSON.stringify(PRINT_SIZES)};
+const DIM={label4x6:['4in','6in','0.15in','11px','70px','1.05in','0.55in','0.9in'],label4x4:['4in','4in','0.12in','10px','50px','0.9in','0.45in','0.7in'],half:['5.5in','8.5in','0.35in','12px','60px','1.2in','0.7in','1.3in'],letter:['8.5in','11in','0.5in','14px','80px','1.4in','0.9in','1.9in'],a4:['210mm','297mm','12mm','14px','80px','1.4in','0.9in','1.9in']};
+function apply(){const k=document.getElementById('sz').value,d=DIM[k],s=SZ.find(x=>x[0]===k),r=document.documentElement.style;
+ [['--w',d[0]],['--h',d[1]],['--pad',d[2]],['--fs',d[3]],['--logo',d[4]],['--qr',d[5]],['--thumb',d[6]],['--cphoto',d[7]]].forEach(([a,b])=>r.setProperty(a,b));
+ document.getElementById('pg').textContent='@page{size:'+s[2]+';margin:0}';document.body.classList.toggle('lbl',!!s[3]);
+ document.querySelectorAll('.th,.cp').forEach(e=>e.style.display=document.getElementById('pp').checked?'':'none');
+ document.querySelectorAll('.price').forEach(e=>e.style.visibility=document.getElementById('pr').checked?'':'hidden');
+ try{localStorage.setItem('touliPrintSize',k);localStorage.setItem('touliPrintOpts',JSON.stringify({pp:document.getElementById('pp').checked,pr:document.getElementById('pr').checked}))}catch(e){}}
+try{const k=localStorage.getItem('touliPrintSize');if(k&&DIM[k])document.getElementById('sz').value=k;const o=JSON.parse(localStorage.getItem('touliPrintOpts')||'{}');if(o.pp===false)document.getElementById('pp').checked=false;if(o.pr===false)document.getElementById('pr').checked=false}catch(e){}
+['sz','pp','pr'].forEach(i=>document.getElementById(i).onchange=apply);apply();
+const ready=()=>Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+document.getElementById('go').onclick=()=>ready().then(()=>window.print());
+<\/script></body></html>`;
+  w.document.open();w.document.write(html);w.document.close()}
 
 /* ---------- Alerts: new message / new order (sound + pop-up + title flash + live badges) ---------- */
 let claimsNew=0,msgUnread=0,alertBase=null,pollT=null,rtCh=null,flashT=null;const titleBase=document.title;
