@@ -27,8 +27,27 @@ async function cjToken(force) {
   return tok;
 }
 
+// The SKU field holds either one CJ vid, or a JSON map from the customer's options to a vid, e.g.
+//   {"Gold|7":"vid1","Silver|7":"vid2","*":"vid3"}
+// Each key lists option values separated by "|"; the key whose values all appear in the order line's options wins
+// (most values matched first). "*" is the fallback.
+function pickVid(sku, options) {
+  const raw = String(sku || '').trim();
+  if (!raw.startsWith('{')) return raw;
+  let map; try { map = JSON.parse(raw); } catch (e) { throw new Error('CJ SKU map is not valid JSON'); }
+  const vals = String(options || '').split('·').map(x => x.split(':').slice(1).join(':').trim().toLowerCase()).filter(Boolean);
+  let best = '', score = -1;
+  for (const [k, vid] of Object.entries(map)) {
+    if (k === '*') continue;
+    const parts = k.split('|').map(x => x.trim().toLowerCase()).filter(Boolean);
+    if (parts.length && parts.every(p => vals.includes(p)) && parts.length > score) { best = vid; score = parts.length; }
+  }
+  return String(best || map['*'] || '');
+}
+
 async function sendCJ(b, it, s, idx) {
-  if (!s.supplier_sku) throw new Error('CJ variant ID (vid) missing — put it in the SKU field');
+  const vid = pickVid(s.supplier_sku, it.options);
+  if (!vid) throw new Error('CJ variant ID (vid) missing or no variant matches: ' + String(it.options || '').slice(0, 120));
   const a = b.addr || {}, e = process.env;
   const body = {
     orderNumber: String(b.orderId + '-' + idx).slice(0, 50),
@@ -38,7 +57,7 @@ async function sendCJ(b, it, s, idx) {
     logisticName: e.CJ_LOGISTIC_NAME || 'CJPacket Ordinary', fromCountryCode: e.CJ_FROM_COUNTRY || 'CN',
     payType: Number(e.CJ_PAY_TYPE || 3),                       // 3 = create only (you pay in CJ) · 2 = pay automatically from CJ balance
     ...(e.CJ_SANDBOX === '1' ? { isSandbox: 1 } : {}),
-    products: [{ vid: s.supplier_sku, quantity: Number(it.qty) || 1, storeLineItemId: String(b.orderId + '-' + idx) }]
+    products: [{ vid, quantity: Number(it.qty) || 1, storeLineItemId: String(b.orderId + '-' + idx) }]
   };
   const call = tok => fetch('https://developers.cjdropshipping.com/api2.0/v1/shopping/order/createOrderV2', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CJ-Access-Token': tok, platformToken: '' }, body: JSON.stringify(body) });
   let r = await call(await cjToken()), d = await r.json().catch(() => ({}));
