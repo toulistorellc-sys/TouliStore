@@ -1355,9 +1355,9 @@ async function printSlip(o){
   const carrier=o.ship_carrier||'USPS',link=o.tracking?trackUrl(carrier,o.tracking):location.origin+'/#/order/'+encodeURIComponent(o.id);
   const qr=await qrDataUrl(link,300);
   const date=new Date(o.created_at||o.date||Date.now()).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});
-  const rows=items.map(i=>{const ph=/^(data:image\/|https:\/\/)/.test(i.photo||'')?i.photo:'',img=abs(i.img||i.thumb||''),tx=itemText(i);
+  const rows=items.map(i=>{const ph=/^(data:image\/|https:\/\/)/.test(i.photo||'')?i.photo:'',img=abs(i.img||i.thumb||''),tx=itemText(i),op=itemOpts(i).split(' · ').filter(x=>x.includes(':')).join(' · ');
     return `<div class="it"><div class="th">${img?`<img src="${esc(img)}" onerror="this.remove()">`:''}</div>
-     <div class="tx"><b>${esc(i.name)}</b> <span class="q">× ${i.qty||i.q||1}</span>${itemOpts(i)?`<div class="op">${esc(itemOpts(i))}</div>`:''}${tx?`<div class="ct">Text: “${esc(tx)}”</div>`:''}</div>
+     <div class="tx"><b>${esc(i.name)}</b> <span class="q">× ${i.qty||i.q||1}</span>${op?`<div class="op">${esc(op)}</div>`:''}${tx?`<div class="ct">Text: “${esc(tx)}”</div>`:''}</div>
      ${ph?`<div class="cp"><img src="${esc(ph)}"><small>Customer photo</small></div>`:''}</div>`}).join('');
   const addr=[c.a,[c.c,c.s,c.z].filter(Boolean).join(', '),c.k].filter(Boolean).map(esc).join('<br>');
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>Order ${esc(o.id)}</title><style id="pg"></style><style>
